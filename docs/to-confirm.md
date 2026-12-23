@@ -14,7 +14,7 @@ Bassem fills in the last column. Claude Code keeps each value `null` in `src/con
 | Instagram page address | None | Asked for by Bassem. Missing | |
 | Facebook page address | None | Asked for by Bassem. Missing | |
 | Working and support hours, with time zone | [YOUR WORKING HOURS] | Missing | |
-| Where contact messages are sent | None | Not chosen | |
+| Where contact messages are sent | None | Not chosen. Suggested: to the business email, through Cloudflare | |
 | Photo of Bassem | Empty frame | Missing | |
 | Privacy, terms and refund text | None | Needs legal text | |
 | Reply time, urgent | 2 support hours | Draft | |
@@ -38,13 +38,26 @@ While reply times are `null`, hide the reply-time table in a production build. W
 | Firewall course price | EGP 3,000, USD 120 outside Egypt | A guess | |
 | First workshop date | [YOUR DATE] | Missing | |
 | Teaching language | Arabic, with English slides | Assumed | |
-| Recording access | 30 days | Draft | |
+| Recording access | 30 days | Draft. The site does not end access by itself yet | |
 | How students pay | InstaPay | Chosen by Bassem on 23 December 2026. The link itself is missing: add it in the admin console | InstaPay |
 | How students outside Egypt pay | None | Open. InstaPay needs an Egyptian bank account or wallet | |
 
 Course prices, dates and the InstaPay link are set in the admin console, not in `src/config/site.ts`.
 
 If these are open at launch, build the Academy page with a waiting list and no prices.
+
+## Wording on the pages to check
+
+These lines come from the approved design. Bassem has not yet said that they are right.
+
+| Page | Line | Question | Answer |
+| --- | --- | --- | --- |
+| Home, About | "23" and "A university domain and its 22 subdomains" | Fine to publish, or could someone recognise the client? | |
+| About | "including banking and managed services" | Fine to publish? | |
+| Academy | "Ask for an invoice when you reserve your seat" | Can you issue invoices? | |
+| Services, IT partners | The named products | Will you take paid work on all of them? | |
+| Managed services, NOC monitoring | Support by phone, WhatsApp or email | Will you take phone calls? | |
+| NOC monitoring | A separate check on the monitoring system | Is it in place? | |
 
 ## Leave off the site
 
