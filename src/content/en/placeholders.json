@@ -1,7 +1,6 @@
 {
   "note": "This page is not built yet. It only shows the shared header and footer.",
   "pages": [
-    { "path": "/", "title": "Home", "tone": "aqua", "section": "company" },
     { "path": "/services", "title": "Services", "tone": "aqua", "section": "company" },
     { "path": "/managed-services", "title": "Managed services", "tone": "yellow", "section": "company" },
     { "path": "/noc-monitoring", "title": "NOC monitoring", "tone": "navy", "section": "company" },

@@ -1,6 +1,6 @@
 ---
 import { site } from '../config/site';
-import { locales, type Locale, type Section } from '../i18n';
+import { locales, withCompany, type Locale, type Section } from '../i18n';
 import ToConfirm from './ToConfirm.astro';
 
 interface Props {
@@ -13,7 +13,7 @@ const { footerText, footerLinks, showEmail } = locales[locale].common[section];
 
 <footer class="band-navy">
   <div class="wrap">
-    <p class="about">{footerText.replace('{company}', site.companyName)}</p>
+    <p class="about">{withCompany(footerText)}</p>
     {
       showEmail && (site.email || import.meta.env.DEV) && (
         <p>

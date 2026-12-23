@@ -43,6 +43,7 @@ export interface SiteFacts {
     normal: string | null;
     changeRequests: string | null;
   };
+  /** How the sentence starts, for example 'Every quarter'. */
   resultsReview: string | null;
   /** Starting prices for each month. */
   prices: {

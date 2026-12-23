@@ -35,9 +35,11 @@ const { dir, common } = locales[locale];
     <a class="skip" href="#content">{common.skipLink}</a>
     <div class={`band-${tone}`}>
       <Header locale={locale} section={section} />
-      <slot name="hero" />
     </div>
     <main id="content" tabindex="-1">
+      <div class={`band-${tone}`}>
+        <slot name="hero" />
+      </div>
       <slot />
     </main>
     <Footer locale={locale} section={section} />

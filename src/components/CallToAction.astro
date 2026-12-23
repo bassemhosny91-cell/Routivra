@@ -1,0 +1,36 @@
+---
+/** Words on one side, one button on the other. Put the button in the slot. */
+interface Props {
+  heading: string;
+  text: string;
+  large?: boolean;
+}
+const { heading, text, large = false } = Astro.props;
+---
+
+<div class="wrap row">
+  <div class="words">
+    <h2>{heading}</h2>
+    <p class:list={{ lead: large }}>{text}</p>
+  </div>
+  <slot />
+</div>
+
+<style>
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 24px 64px;
+  }
+  .words {
+    flex: 1 1 460px;
+    min-width: 0;
+  }
+  h2 {
+    margin-block-end: 14px;
+  }
+  .lead {
+    max-width: 34em;
+  }
+</style>

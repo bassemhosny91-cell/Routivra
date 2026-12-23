@@ -1,0 +1,32 @@
+---
+/**
+ * One sentence that contains an unconfirmed fact.
+ * Known: the fact fills the {token}. Unknown: a marker in development,
+ * and the wording that does not need the fact in a build.
+ */
+import ToConfirm from './ToConfirm.astro';
+
+interface Props {
+  text: string;
+  value: string | null;
+  /** Name shown in the marker. */
+  name: string;
+  textWithoutFact: string;
+}
+const { text, value, name, textWithoutFact } = Astro.props;
+const [before, after] = text.split(/\{\w+\}/);
+---
+
+{
+  value !== null ? (
+    before + value + after
+  ) : import.meta.env.DEV ? (
+    <Fragment>
+      {before}
+      <ToConfirm name={name} />
+      {after}
+    </Fragment>
+  ) : (
+    textWithoutFact
+  )
+}

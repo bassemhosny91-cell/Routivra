@@ -1,0 +1,60 @@
+---
+/** Slots: actions (buttons and links) and drawing. */
+interface Props {
+  heading: string;
+  text: string;
+  /** The drawing's cables run off the bottom edge of the band. */
+  drawingToEdge?: boolean;
+}
+const { heading, text, drawingToEdge = false } = Astro.props;
+---
+
+<section class:list={['wrap', 'hero', { edge: drawingToEdge }]}>
+  <div class="words">
+    <h1>{heading}</h1>
+    <p class="lead">{text}</p>
+    <div class="actions"><slot name="actions" /></div>
+  </div>
+  <div class="drawing"><slot name="drawing" /></div>
+</section>
+
+<style>
+  .hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 40px;
+    padding-block: 48px 64px;
+  }
+  .words,
+  .drawing {
+    flex: 1 1 440px;
+    min-width: 0;
+  }
+  .edge {
+    padding-block-end: 0;
+  }
+  .edge .words {
+    padding-block-end: 56px;
+  }
+  .edge .drawing {
+    align-self: flex-end;
+  }
+  .lead {
+    max-width: 32em;
+    margin-block: 22px 30px;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+  }
+  /* Drawings keep one direction, so labels stay beside their boxes in Arabic. */
+  .drawing :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+    direction: ltr;
+  }
+</style>

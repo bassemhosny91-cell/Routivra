@@ -1,14 +1,20 @@
-import en from './content/en/common.json';
+import { site } from './config/site';
+import common from './content/en/common.json';
+import home from './content/en/home.json';
+import shared from './content/en/shared.json';
 
 /**
  * To add Arabic later: add src/content/ar/, register it here,
- * and create the pages under src/pages/ar/.
+ * and create short pages like src/pages/index.astro under src/pages/ar/.
  */
 export const locales = {
-  en: { dir: 'ltr', common: en },
+  en: { dir: 'ltr', common, shared, home },
 } as const;
 
 export type Locale = keyof typeof locales;
 export type Section = 'company' | 'academy';
 /** Colour of the band behind the header and hero. */
 export type Tone = 'aqua' | 'yellow' | 'navy' | 'violet';
+
+/** Puts the company name from src/config/site.ts into a line of page text. */
+export const withCompany = (text: string) => text.replaceAll('{company}', site.companyName);

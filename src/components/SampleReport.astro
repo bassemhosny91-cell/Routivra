@@ -1,0 +1,88 @@
+---
+import { locales, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { report } = locales[Astro.props.locale].shared;
+---
+
+<div class="report">
+  <div class="top">
+    <h3>{report.title}</h3>
+    <span class="small">{report.label}</span>
+  </div>
+  <p class="small chart-title">{report.chartTitle}</p>
+  <div class="chart" role="img" aria-label={report.chartAlt}>
+    {
+      report.bars.map((height, index) => (
+        <div class:list={{ busy: index === report.busyBar }} style={`height: ${height}%`} />
+      ))
+    }
+  </div>
+  <dl>
+    {
+      report.rows.map(({ label, value }) => (
+        <div>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))
+    }
+  </dl>
+  <p><strong>{report.nextLabel}</strong> {report.next}</p>
+</div>
+
+<style>
+  .report {
+    padding: 26px;
+    border-radius: var(--radius);
+    background: var(--white);
+    color: var(--navy);
+  }
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 16px;
+  }
+  h3 {
+    font-size: 19px;
+    line-height: var(--line-body);
+  }
+  .small {
+    font-size: var(--size-small);
+  }
+  .chart-title {
+    margin-block: 14px 6px;
+  }
+  .chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 112px;
+    border-block-end: 2px solid var(--navy);
+  }
+  .chart div {
+    flex: 1;
+    border-radius: 3px 3px 0 0;
+    background: var(--aqua);
+  }
+  .chart .busy {
+    background: var(--violet);
+  }
+  dl {
+    margin-block: 14px;
+  }
+  dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 9px;
+    border-block-end: 1px solid var(--line);
+  }
+  dd {
+    margin: 0;
+    font-weight: 700;
+  }
+</style>

@@ -1,0 +1,35 @@
+---
+interface Props {
+  text: { alt: string; headOffice: string; branch: string; servers: string; firewall: string };
+}
+const { text } = Astro.props;
+---
+
+<svg role="img" aria-label={text.alt} viewBox="0 0 560 470">
+  <g fill="none" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M96 96 H190 Q230 96 230 136 V170 Q230 210 270 210 H290" stroke="var(--white)"></path>
+  <path d="M96 350 H190 Q230 350 230 310 V290 Q230 250 270 250 H290" stroke="var(--violet)"></path>
+  <path d="M350 210 H374 Q410 210 410 174 V132 Q410 96 446 96 H470" stroke="var(--navy)"></path>
+  <path d="M350 250 H374 Q410 250 410 286 V480" stroke="var(--yellow)"></path>
+  </g>
+  <g fill="var(--navy)">
+    <rect x="24" y="52" width="96" height="88" rx="6"></rect>
+    <rect x="24" y="306" width="96" height="88" rx="6"></rect>
+    <rect x="450" y="52" width="86" height="88" rx="6"></rect>
+    <rect x="268" y="164" width="104" height="132" rx="6"></rect>
+  </g>
+  <g fill="var(--yellow)">
+    <rect x="40" y="70" width="14" height="14"></rect><rect x="65" y="70" width="14" height="14"></rect><rect x="90" y="70" width="14" height="14"></rect>
+    <rect x="40" y="96" width="14" height="14"></rect><rect x="90" y="96" width="14" height="14"></rect>
+    <rect x="65" y="324" width="14" height="14"></rect><rect x="90" y="324" width="14" height="14"></rect>
+    <rect x="40" y="350" width="14" height="14"></rect><rect x="65" y="350" width="14" height="14"></rect><rect x="90" y="350" width="14" height="14"></rect>
+  </g>
+  <g fill="var(--aqua)">
+    <rect x="466" y="70" width="54" height="8" rx="4"></rect><rect x="466" y="90" width="54" height="8" rx="4"></rect><rect x="466" y="110" width="54" height="8" rx="4"></rect>
+  </g>
+  <path d="M320 192 L350 204 V230 Q350 256 320 270 Q290 256 290 230 V204 Z" fill="var(--white)"></path>
+  <path d="M306 230 L317 242 L336 218" fill="none" stroke="var(--navy)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path>
+  <g fill="var(--navy)" font-size="17" font-weight="500">
+    <text x="24" y="168">{text.headOffice}</text><text x="24" y="422">{text.branch}</text><text x="450" y="168">{text.servers}</text><text x="284" y="152">{text.firewall}</text>
+  </g>
+</svg>

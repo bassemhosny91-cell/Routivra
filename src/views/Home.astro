@@ -1,0 +1,213 @@
+---
+import Button from '../components/Button.astro';
+import CableColumn from '../components/CableColumn.astro';
+import CableSteps from '../components/CableSteps.astro';
+import CallToAction from '../components/CallToAction.astro';
+import FactText from '../components/FactText.astro';
+import Hero from '../components/Hero.astro';
+import HomeDrawing from '../components/HomeDrawing.astro';
+import PlanPrices from '../components/PlanPrices.astro';
+import SampleReport from '../components/SampleReport.astro';
+import { site } from '../config/site';
+import { contactLink } from '../config/topics';
+import { locales, withCompany, type Locale } from '../i18n';
+import Base from '../layouts/Base.astro';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const { home: text, shared } = locales[locale];
+const { essential, professional, enterprise } = site.prices;
+const pricesShown = essential && professional && enterprise;
+const watched =
+  site.serverMonitoring === null
+    ? null
+    : site.serverMonitoring
+      ? text.report.watchedWithServers
+      : text.report.watchedNetworkOnly;
+---
+
+<Base locale={locale} title={withCompany(text.title)} description={text.description} tone="aqua">
+  <Hero slot="hero" heading={text.hero.heading} text={text.hero.text} drawingToEdge>
+    <Fragment slot="actions">
+      <Button href={contactLink('health-check')}>{text.hero.button}</Button>
+      <a class="plain" href="/managed-services">{text.hero.link}</a>
+    </Fragment>
+    <HomeDrawing slot="drawing" text={text.hero.drawing} />
+  </Hero>
+
+  <section class="wrap section">
+    <h2>{text.start.heading}</h2>
+    <div class="columns">
+      {
+        text.start.items.map(({ title, text, receive }, index) => (
+          <CableColumn index={index}>
+            <h3>{title}</h3>
+            <p>{text}</p>
+            <p class="receive">{receive}</p>
+          </CableColumn>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="band-navy">
+    <div class="wrap band-section month">
+      <div>
+        <h2>{text.report.heading}</h2>
+        <p class="lead">
+          <FactText
+            text={text.report.lead}
+            value={watched}
+            name="server monitoring"
+            textWithoutFact={text.report.lead.replace('{watched}', text.report.watchedNetworkOnly)}
+          />
+        </p>
+        <p class="month-text">{text.report.text}</p>
+        <Button href="/noc-monitoring">{text.report.button}</Button>
+      </div>
+      <SampleReport locale={locale} />
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <h2>{text.steps.heading}</h2>
+    <CableSteps steps={shared.takeoverSteps} />
+  </section>
+
+  <section class="band-aqua">
+    <div class="wrap band-section audience">
+      <div>
+        <h2>{text.audience.heading}</h2>
+        <p>{text.audience.text}</p>
+        <p>{text.audience.engineer}{pricesShown && ` ${text.audience.prices}`}</p>
+      </div>
+      <ul role="list">
+        {
+          text.audience.items.map(({ who, text, link, href }) => (
+            <li>
+              <strong>{who}</strong> {text} {link && <a href={href}>{link}</a>}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <h2>{text.plans.heading}</h2>
+    <PlanPrices locale={locale} />
+    <p class="compare"><Button href="/managed-services" look="navy">{text.plans.button}</Button></p>
+  </section>
+
+  <section class="band-yellow">
+    <div class="wrap proof">
+      <p class="number" aria-hidden="true">{text.proof.number}</p>
+      <div>
+        <h2>{text.proof.heading}</h2>
+        <p>{text.proof.text} <a href="/about">{text.proof.link}</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band-violet academy">
+    <CallToAction heading={text.academy.heading} text={withCompany(text.academy.text)} large>
+      <Button href="/academy" look="white">{text.academy.button}</Button>
+    </CallToAction>
+  </section>
+
+  <section class="band-section">
+    <CallToAction heading={text.closing.heading} text={text.closing.text}>
+      <Button href={contactLink('health-check')}>{text.closing.button}</Button>
+    </CallToAction>
+  </section>
+</Base>
+
+<style>
+  .plain {
+    padding-block: 12px;
+    font-weight: 500;
+  }
+  h2 {
+    margin-block-end: 14px;
+  }
+  .columns h3 {
+    margin-block-end: 10px;
+    font-size: var(--size-h3);
+    line-height: 1.3;
+  }
+  .receive {
+    margin-block-start: 14px;
+    font-weight: 500;
+  }
+
+  .month {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 40px 72px;
+  }
+  .month > :global(*) {
+    flex: 1 1 420px;
+    min-width: 0;
+  }
+  .month-text {
+    margin-block: 14px 28px;
+  }
+
+  .audience {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    gap: 40px 72px;
+  }
+  .audience p + p {
+    margin-block-start: 12px;
+  }
+  .audience ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .audience li {
+    padding-block: 14px;
+    border-block-start: 1px solid var(--navy);
+  }
+  .audience li:first-child {
+    border-block-start-width: 2px;
+  }
+
+  .compare {
+    margin-block-start: 32px;
+  }
+
+  .proof {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px 56px;
+    padding-block: 56px;
+  }
+  .proof div {
+    flex: 1 1 420px;
+    min-width: 0;
+  }
+  .proof h2 {
+    margin-block-end: 10px;
+    font-size: clamp(24px, 2.6vw, 32px);
+    line-height: 1.2;
+  }
+  .proof div p {
+    max-width: 40em;
+  }
+  .number {
+    font-size: clamp(90px, 12vw, 150px);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 0.9;
+  }
+
+  .academy {
+    padding-block: 56px;
+  }
+</style>

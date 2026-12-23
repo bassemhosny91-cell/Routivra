@@ -1,0 +1,75 @@
+{
+  "title": "{company} | Networks and security in Egypt and Kuwait",
+  "description": "We design, secure and look after networks for small and mid-sized companies in Egypt and Kuwait. Start with a firewall health check.",
+  "hero": {
+    "heading": "The senior network engineer you don’t have to hire",
+    "text": "We design, secure and look after networks for small and mid-sized companies in Egypt and Kuwait.",
+    "button": "Book a firewall health check",
+    "link": "See monthly plans",
+    "drawing": {
+      "alt": "Three sites connected by cables through one firewall",
+      "headOffice": "Head office",
+      "branch": "Branch",
+      "servers": "Servers",
+      "firewall": "Firewall"
+    }
+  },
+  "start": {
+    "heading": "Three ways to start",
+    "items": [
+      {
+        "title": "Firewall health check",
+        "text": "We review your rules, VPNs, backups and software versions, with your written approval first.",
+        "receive": "You receive a ranked list of what to fix, and how."
+      },
+      {
+        "title": "Firewall deployment or migration",
+        "text": "We plan the change, move your policies, test every service and keep a way back.",
+        "receive": "You receive a working firewall, as-built documents and a handover."
+      },
+      {
+        "title": "Monthly managed service",
+        "text": "Backups, health checks, policy changes and upgrade planning. Add monitoring if you want it.",
+        "receive": "You receive one clear report a month and a senior engineer to call."
+      }
+    ]
+  },
+  "report": {
+    "heading": "Know what happened on your network, without reading logs",
+    "lead": "Our tools watch your {watched} 24/7. An engineer looks into the alerts during support hours and tells you what they mean.",
+    "watchedWithServers": "network and servers",
+    "watchedNetworkOnly": "network",
+    "text": "Each month you get one page: what broke, what we changed and what to do next.",
+    "button": "See NOC monitoring"
+  },
+  "steps": { "heading": "From first look to steady running" },
+  "audience": {
+    "heading": "Made for companies with a small IT team",
+    "text": "You have offices, branches and a firewall that matters, and nobody whose only job is to look after it.",
+    "engineer": "You speak to the engineer who does the work.",
+    "prices": "Starting prices are on the website.",
+    "items": [
+      { "who": "Growing companies", "text": "with a few sites to connect" },
+      { "who": "Clinics, hotels and shops", "text": "that can’t have a branch offline" },
+      { "who": "IT managers", "text": "who need a specialist now and then" },
+      { "who": "Integrators", "text": "short of a senior engineer.", "link": "See IT partners", "href": "/it-partners" }
+    ]
+  },
+  "plans": { "heading": "Monthly plans", "button": "Compare what is included" },
+  "proof": {
+    "number": "23",
+    "heading": "A university domain and its 22 subdomains, moved to a new email security platform",
+    "text": "From our founder’s own career: 12+ years in enterprise networks.",
+    "link": "Read more about Bassem"
+  },
+  "academy": {
+    "heading": "Learn it from a working engineer",
+    "text": "{company} Academy runs small live courses in networking and security, with practical work in every one.",
+    "button": "See the courses"
+  },
+  "closing": {
+    "heading": "Tell us what is slowing you down",
+    "text": "A few lines are enough. We will reply with questions or a time to talk.",
+    "button": "Book a firewall health check"
+  }
+}

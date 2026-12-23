@@ -1,0 +1,16 @@
+---
+interface Props {
+  /** Position in the row. The cable colours repeat: yellow, aqua, violet. */
+  index: number;
+}
+const colour = ['yellow', 'aqua', 'violet'][Astro.props.index % 3];
+---
+
+<div style={`border-color: var(--${colour})`}><slot /></div>
+
+<style>
+  div {
+    border-block-start: var(--cable) solid;
+    padding-block-start: 20px;
+  }
+</style>

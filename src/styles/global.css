@@ -75,3 +75,23 @@ a {
   color: var(--white);
   --focus: var(--yellow);
 }
+
+h2 {
+  font-size: var(--size-h2);
+}
+.lead {
+  font-size: var(--size-lead);
+}
+.section {
+  padding-block: var(--section-space);
+}
+.band-section {
+  padding-block: var(--band-space);
+}
+/* Columns that drop below each other when there is no room. */
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 40px;
+  margin-block-start: 32px;
+}

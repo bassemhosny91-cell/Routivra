@@ -1,0 +1,38 @@
+{
+  "plans": {
+    "priceLead": "from {currency}",
+    "priceTail": "a month",
+    "askPrice": "Ask for a price",
+    "items": [
+      { "id": "essential", "name": "Essential", "scope": "One small firewall" },
+      { "id": "professional", "name": "Professional", "scope": "Firewall and chosen network devices" },
+      { "id": "enterprise", "name": "Enterprise", "scope": "Several sites and firewalls" }
+    ]
+  },
+  "takeoverSteps": [
+    { "title": "Assess", "text": "We list your devices, find the risks and agree what matters most." },
+    { "title": "Take over", "text": "We set up safe access, backups, reports and your contact list." },
+    { "title": "Run", "text": "We check, change, fix and report, month after month." },
+    {
+      "title": "Improve",
+      "text": "{resultsReview} we review the results and suggest what to fix next.",
+      "textWithoutFact": "We review the results and suggest what to fix next."
+    }
+  ],
+  "report": {
+    "title": "Your month in one page",
+    "label": "Sample report",
+    "chartTitle": "Alerts by week, last eight weeks",
+    "chartAlt": "Sample bar chart of alerts by week, with one busy week",
+    "bars": [38, 52, 44, 90, 48, 36, 42, 30],
+    "busyBar": 3,
+    "rows": [
+      { "label": "Devices covered", "value": "18" },
+      { "label": "Alerts looked into", "value": "14" },
+      { "label": "Changes made", "value": "6" },
+      { "label": "Backups checked", "value": "18 of 18" }
+    ],
+    "nextLabel": "Do next:",
+    "next": "renew the VPN certificate before it expires."
+  }
+}

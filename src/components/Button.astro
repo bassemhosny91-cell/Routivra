@@ -1,0 +1,36 @@
+---
+interface Props {
+  href: string;
+  /** Yellow is for the page's main action. Use navy on a yellow band. */
+  look?: 'yellow' | 'navy' | 'white';
+}
+const { href, look = 'yellow' } = Astro.props;
+---
+
+<a href={href} class:list={['button', look]}><slot /></a>
+
+<style>
+  .button {
+    display: inline-block;
+    padding: 15px 24px;
+    border-radius: var(--radius);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .button:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .yellow {
+    background: var(--yellow);
+    color: var(--navy);
+  }
+  .navy {
+    background: var(--navy);
+    color: var(--white);
+  }
+  .white {
+    background: var(--white);
+    color: var(--navy);
+  }
+</style>
