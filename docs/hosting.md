@@ -1,6 +1,6 @@
 # Hosting
 
-Bassem chose Hostinger on 23 December 2026. The Unlimited plan and the domain `routivra.org` are already on his account.
+Bassem chose Hostinger on 23 December 2026, and approved publishing the unfinished site the same day. The Unlimited plan and the domain `routivra.org` are already on his account.
 
 | What | Where | Extra cost |
 | --- | --- | --- |

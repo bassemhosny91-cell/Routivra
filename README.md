@@ -125,9 +125,9 @@ Open **Students** and press **Make a password link**. Send the link only to the 
 
 ## Publish it
 
-**Publishing makes the site public. Do it only when `npm run check:launch` lists nothing.**
+The site has been online at `routivra.org` since 23 December 2026, before everything was confirmed. `npm run check:launch` lists what is still open.
 
-The site is made for your Hostinger plan, at `routivra.org`. Claude Code can do these steps through the Hostinger connector. They have not been tried on the real account yet.
+The site is made for your Hostinger plan, at `routivra.org`. Claude Code can do these steps through the Hostinger connector..
 
 **The first time only**
 

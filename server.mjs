@@ -12,7 +12,19 @@ const headers = {
 
 createServer((request, response) => {
   for (const [name, value] of Object.entries(headers)) response.setHeader(name, value);
-  // Hostinger receives the visitor over HTTPS and passes the request on without it.
-  if (!/^(localhost|127\.0\.0\.1)(:|$)/.test(request.headers.host ?? '')) request.headers['x-forwarded-proto'] ??= 'https';
+  const host = request.headers.host ?? '';
+  if (host === 'www.routivra.org') {
+    // One address for the site, so a login works everywhere on it.
+    response.writeHead(301, { Location: `https://routivra.org/${(request.url ?? '').replace(/^\/+/, '')}` }).end();
+    return;
+  }
+  if (!/^(localhost|127\.0\.0\.1)(:|$)/.test(host)) {
+    // Hostinger receives the visitor over HTTPS and passes the request on without it.
+    request.headers['x-forwarded-proto'] ??= 'https';
+    // Visitors can fake the start of X-Forwarded-For. Hostinger writes the real address in X-Real-IP
+    // and at the end of X-Forwarded-For. The login limits depend on it.
+    const forwarded = String(request.headers['x-forwarded-for'] ?? '').split(',').at(-1)?.trim();
+    request.headers['x-forwarded-for'] = String(request.headers['x-real-ip'] ?? '') || forwarded || request.socket.remoteAddress;
+  }
   handler(request, response);
 }).listen(Number(process.env.PORT ?? 4321), process.env.HOST ?? '0.0.0.0', () => console.log('The site is running.'));
