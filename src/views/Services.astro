@@ -1,0 +1,106 @@
+---
+import Button from '../components/Button.astro';
+import CableColumn from '../components/CableColumn.astro';
+import Hero from '../components/Hero.astro';
+import ServicesDrawing from '../components/ServicesDrawing.astro';
+import { contactLink } from '../config/topics';
+import { locales, withCompany, type Locale } from '../i18n';
+import Base from '../layouts/Base.astro';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const text = locales[locale].services;
+---
+
+<Base locale={locale} title={withCompany(text.title)} description={text.description} tone="aqua">
+  <Hero slot="hero" heading={text.hero.heading} text={text.hero.text}>
+    <Button slot="actions" href={contactLink('project-quote')}>{text.hero.button}</Button>
+    <ServicesDrawing slot="drawing" text={text.hero.drawing} />
+  </Hero>
+
+  <div class="wrap services">
+    {
+      text.items.map(({ title, problem, work, receive, platforms }, index) => (
+        <CableColumn index={index}>
+          <section>
+            <div class="problem">
+              <h2>{title}</h2>
+              <p>{problem}</p>
+            </div>
+            <div class="work">
+              <p>{work}</p>
+              <p class="receive">
+                {text.receiveLabel} {receive}
+              </p>
+              <p class="platforms">
+                {text.platformsLabel} {platforms}
+              </p>
+            </div>
+          </section>
+        </CableColumn>
+      ))
+    }
+  </div>
+
+  <section class="band-aqua">
+    <div class="wrap project">
+      <h2>{text.project.heading}</h2>
+      <ol>
+        {
+          text.project.steps.map(({ title, text }) => (
+            <li>
+              <strong>{title}</strong> {text}
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .services {
+    padding-block: 80px 64px;
+  }
+  .services section {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 48px;
+    padding-block: 6px 40px;
+  }
+  .problem {
+    flex: 1 1 340px;
+    min-width: 0;
+  }
+  .work {
+    flex: 1.6 1 460px;
+    min-width: 0;
+  }
+  .problem h2 {
+    margin-block-end: 8px;
+    font-size: 25px;
+    line-height: 1.25;
+  }
+  .work p + p {
+    margin-block-start: 10px;
+  }
+  .receive {
+    font-weight: 700;
+  }
+  .platforms {
+    font-size: var(--size-small);
+  }
+  .project {
+    padding-block: 64px;
+  }
+  ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+    gap: 24px 40px;
+    margin: 24px 0 0;
+    padding: 0;
+    padding-inline-start: 22px;
+  }
+</style>

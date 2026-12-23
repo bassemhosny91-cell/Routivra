@@ -1,0 +1,90 @@
+{
+  "title": "Monthly managed firewall and network service | {company}",
+  "description": "Monthly plans for your firewall and network, with a named engineer, backups, health checks, policy changes and a report you can read.",
+  "hero": {
+    "heading": "Your firewall and network, looked after every month",
+    "text": "A fixed monthly price, a named engineer, agreed reply times and a report you can read.",
+    "button": "Ask about a plan",
+    "drawing": {
+      "alt": "A support request travels from you to an engineer and back as a report",
+      "you": "You",
+      "ticket": "Ticket",
+      "engineer": "Engineer",
+      "fixed": "Fixed and noted",
+      "report": "Report"
+    }
+  },
+  "plans": {
+    "heading": "Choose your monthly plan",
+    "note": "Each contract lists the devices, included hours and support times. Hardware, licences, travel and larger projects are quoted separately."
+  },
+  "takeover": {
+    "heading": "How we take over and run it"
+  },
+  "reply": {
+    "heading": "How fast we reply",
+    "text": "Times count during support hours: {supportHours}. They are for a first reply from an engineer. Repair time depends on the fault.",
+    "textWithoutFact": "Times count during support hours. They are for a first reply from an engineer. Repair time depends on the fault.",
+    "columns": [
+      "Level",
+      "Example",
+      "First reply"
+    ],
+    "rows": [
+      {
+        "id": "urgent",
+        "level": "Urgent",
+        "example": "A site or key service is down"
+      },
+      {
+        "id": "important",
+        "level": "Important",
+        "example": "Something is slow or at risk"
+      },
+      {
+        "id": "normal",
+        "level": "Normal",
+        "example": "A question or small fault"
+      },
+      {
+        "id": "changeRequests",
+        "level": "Change request",
+        "example": "A new rule, VPN or user"
+      }
+    ]
+  },
+  "people": {
+    "heading": "Who gets involved, and when",
+    "steps": [
+      {
+        "title": "You or our tools raise it",
+        "text": "By phone, WhatsApp or email, or by automatic alert if you add monitoring."
+      },
+      {
+        "title": "An engineer takes it",
+        "text": "You hear what we see and what we are trying."
+      },
+      {
+        "title": "The vendor joins in",
+        "text": "If it is a product fault, we open and run the support case under your licence."
+      },
+      {
+        "title": "Your decision maker is called",
+        "text": "For a long outage, or a choice only you can make."
+      }
+    ]
+  },
+  "report": {
+    "heading": "One page a month, in plain words",
+    "lead": "You can hand it straight to your manager.",
+    "text": [
+      "It covers faults, changes, backups and the state of your devices.",
+      "It ends with a short list of what to do next, most important first."
+    ]
+  },
+  "closing": {
+    "heading": "Not sure which plan fits?",
+    "text": "Start with a firewall health check. You keep the results, whatever you decide next.",
+    "button": "Book a firewall health check"
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "title": "Network and security projects | {company}",
+  "description": "Fixed-scope projects for firewalls, VPN, access control, email security, application delivery, routing, switching and wireless, led by a senior engineer.",
+  "hero": {
+    "heading": "Fix the network you have, or build the next one",
+    "text": "Fixed-scope projects led by a senior engineer, from the first review to the handover documents.",
+    "button": "Ask for a quote",
+    "drawing": {
+      "alt": "Five service areas joined by one cable",
+      "firewalls": "Firewalls, VPN",
+      "access": "Access control",
+      "email": "Email security",
+      "apps": "App delivery",
+      "routing": "Routing, switching"
+    }
+  },
+  "receiveLabel": "You receive:",
+  "platformsLabel": "Platforms:",
+  "items": [
+    {
+      "title": "Firewalls and VPN",
+      "problem": "Rules have grown for years and nobody is sure what is safe to remove.",
+      "work": "We review, deploy, migrate and upgrade firewalls, clean up policies and design site-to-site VPNs with a second path.",
+      "receive": "a tested firewall, a change record and a way back if anything fails.",
+      "platforms": "FortiGate, Palo Alto, Check Point, Cisco ASA and FTD"
+    },
+    {
+      "title": "Network access control",
+      "problem": "Any laptop that plugs in gets onto the network.",
+      "work": "We set up sign-in and device checks for wired, wireless and VPN users.",
+      "receive": "access rules by user and device, and a guide for your helpdesk.",
+      "platforms": "Cisco ISE, Cisco Duo"
+    },
+    {
+      "title": "Email security",
+      "problem": "Fake invoices arrive, or your own mail lands in spam.",
+      "work": "We move email gateways and set up SPF, DKIM, DMARC and encrypted delivery with Microsoft 365.",
+      "receive": "working mail flow, correct records and a mail-flow diagram.",
+      "platforms": "FortiMail, Cisco ESA"
+    },
+    {
+      "title": "Application delivery",
+      "problem": "One busy server takes the whole service down.",
+      "work": "We design load balancing, certificates, application publishing and web application protection.",
+      "receive": "a published service, a design document and an upgrade plan.",
+      "platforms": "FortiADC, F5 BIG-IP, Citrix ADC"
+    },
+    {
+      "title": "Routing, switching and wireless",
+      "problem": "The network works, but no diagram matches it.",
+      "work": "We assess, segment and document switching, routing and wireless networks.",
+      "receive": "up-to-date diagrams, an address plan and a ranked list of fixes.",
+      "platforms": "Cisco Nexus, Catalyst and wireless controllers"
+    }
+  ],
+  "project": {
+    "heading": "How a project runs",
+    "steps": [
+      {
+        "title": "Talk.",
+        "text": "We learn what you have and what has to change."
+      },
+      {
+        "title": "Agree.",
+        "text": "You approve the scope, price, access and dates in writing."
+      },
+      {
+        "title": "Change.",
+        "text": "We back up, make the change, test it and keep a way back."
+      },
+      {
+        "title": "Hand over.",
+        "text": "You get the documents and a walkthrough."
+      }
+    ]
+  }
+}

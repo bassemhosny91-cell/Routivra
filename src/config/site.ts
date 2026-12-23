@@ -50,7 +50,8 @@ export interface SiteFacts {
     essential: Price | null;
     professional: Price | null;
     enterprise: Price | null;
-    standardNoc: Price | null;
+    /** Standard NOC also needs the number of devices the price covers. */
+    standardNoc: (Price & { maxDevices: number }) | null;
   };
   /** true to offer Windows and Linux server monitoring, false to leave it off. */
   serverMonitoring: boolean | null;

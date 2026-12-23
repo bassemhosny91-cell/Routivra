@@ -1,0 +1,18 @@
+---
+interface Props {
+  text: { alt: string; team: string; customer: string; engineer: string; when: string };
+}
+const { text } = Astro.props;
+---
+
+<svg role="img" aria-label={text.alt} viewBox="0 0 560 330">
+  <path d="M110 90 H220 Q260 90 260 130 V160" fill="none" stroke="var(--aqua)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"></path>
+  <path d="M300 160 V130 Q300 90 340 90 H450" fill="none" stroke="var(--yellow)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"></path>
+  <rect x="20" y="61" width="160" height="58" rx="6" fill="var(--white)"></rect>
+  <text x="100.0" y="97" text-anchor="middle" font-size="18" font-weight="500" fill="var(--navy)">{text.team}</text>
+  <rect x="380" y="61" width="160" height="58" rx="6" fill="var(--white)"></rect>
+  <text x="460.0" y="97" text-anchor="middle" font-size="18" font-weight="500" fill="var(--navy)">{text.customer}</text>
+  <rect x="180" y="160" width="200" height="96" rx="6" fill="var(--violet)"></rect>
+  <text x="280" y="204" text-anchor="middle" font-size="19" font-weight="700" fill="var(--white)">{text.engineer}</text>
+  <text x="280" y="232" text-anchor="middle" font-size="16" fill="var(--white)">{text.when}</text>
+</svg>

@@ -1,6 +1,10 @@
 import { site } from './config/site';
 import common from './content/en/common.json';
 import home from './content/en/home.json';
+import itPartners from './content/en/it-partners.json';
+import managedServices from './content/en/managed-services.json';
+import nocMonitoring from './content/en/noc-monitoring.json';
+import services from './content/en/services.json';
 import shared from './content/en/shared.json';
 
 /**
@@ -8,7 +12,16 @@ import shared from './content/en/shared.json';
  * and create short pages like src/pages/index.astro under src/pages/ar/.
  */
 export const locales = {
-  en: { dir: 'ltr', common, shared, home },
+  en: {
+    dir: 'ltr',
+    common,
+    shared,
+    home,
+    services,
+    managedServices,
+    nocMonitoring,
+    itPartners,
+  },
 } as const;
 
 export type Locale = keyof typeof locales;

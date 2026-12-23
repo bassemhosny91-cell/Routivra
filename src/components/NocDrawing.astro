@@ -1,0 +1,21 @@
+---
+interface Props {
+  text: { alt: string; watching: string; engineer: string };
+}
+const { text } = Astro.props;
+---
+
+<svg role="img" aria-label={text.alt} viewBox="0 0 560 380">
+  <rect x="30" y="40" width="370" height="290" rx="10" fill="var(--white)"></rect>
+  <rect x="70" y="180" width="34" height="120" rx="4" fill="var(--aqua)"></rect>
+  <rect x="120" y="150" width="34" height="150" rx="4" fill="var(--aqua)"></rect>
+  <rect x="170" y="165" width="34" height="135" rx="4" fill="var(--aqua)"></rect>
+  <rect x="220" y="95" width="34" height="205" rx="4" fill="var(--violet)"></rect>
+  <rect x="270" y="160" width="34" height="140" rx="4" fill="var(--aqua)"></rect>
+  <rect x="320" y="172" width="34" height="128" rx="4" fill="var(--aqua)"></rect>
+  <path d="M237 95 V84 Q237 70 252 70 H440 Q480 70 480 110 V200" fill="none" stroke="var(--violet)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"></path>
+  <circle cx="480" cy="230" r="34" fill="var(--yellow)"></circle>
+  <path d="M424 330 Q424 276 480 276 Q536 276 536 330 Z" fill="var(--yellow)"></path>
+  <text x="30" y="362" font-size="17" font-weight="500" fill="var(--white)">{text.watching}</text>
+  <text x="440" y="362" font-size="17" font-weight="500" fill="var(--white)">{text.engineer}</text>
+</svg>

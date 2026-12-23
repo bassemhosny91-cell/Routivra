@@ -1,0 +1,21 @@
+---
+interface Props {
+  text: { alt: string; you: string; ticket: string; engineer: string; fixed: string; report: string };
+}
+const { text } = Astro.props;
+---
+
+<svg role="img" aria-label={text.alt} viewBox="0 0 560 380">
+  <path d="M100 90 H420 Q470 90 470 140 V190" fill="none" stroke="var(--white)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"></path>
+  <path d="M470 250 V280 Q470 320 430 320 H130 Q90 320 90 280 V190" fill="none" stroke="var(--violet)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"></path>
+  <rect x="20" y="61" width="150" height="58" rx="6" fill="var(--navy)"></rect>
+  <text x="95.0" y="97" text-anchor="middle" font-size="18" font-weight="500" fill="var(--white)">{text.you}</text>
+  <rect x="210" y="61" width="170" height="58" rx="6" fill="var(--navy)"></rect>
+  <text x="295.0" y="97" text-anchor="middle" font-size="18" font-weight="500" fill="var(--white)">{text.ticket}</text>
+  <rect x="385" y="190" width="160" height="58" rx="6" fill="var(--navy)"></rect>
+  <text x="465.0" y="226" text-anchor="middle" font-size="18" font-weight="500" fill="var(--white)">{text.engineer}</text>
+  <rect x="200" y="291" width="190" height="58" rx="6" fill="var(--navy)"></rect>
+  <text x="295.0" y="327" text-anchor="middle" font-size="18" font-weight="500" fill="var(--white)">{text.fixed}</text>
+  <rect x="20" y="150" width="150" height="58" rx="6" fill="var(--white)"></rect>
+  <text x="95.0" y="186" text-anchor="middle" font-size="18" font-weight="500" fill="var(--navy)">{text.report}</text>
+</svg>

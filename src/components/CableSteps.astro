@@ -1,9 +1,9 @@
 ---
-import { site } from '../config/site';
+import type { Step } from '../facts';
 import FactText from './FactText.astro';
 
 interface Props {
-  steps: { title: string; text: string; textWithoutFact?: string }[];
+  steps: Step[];
   cable?: 'aqua' | 'white' | 'yellow';
   disc?: 'navy' | 'white';
 }
@@ -12,7 +12,7 @@ const { steps, cable = 'aqua', disc = 'navy' } = Astro.props;
 
 <ol role="list">
   {
-    steps.map(({ title, text, textWithoutFact }, index) => (
+    steps.map(({ title, text, fact }, index) => (
       <li>
         <div class="line" aria-hidden="true">
           <span class:list={['disc', disc]}>{index + 1}</span>
@@ -20,16 +20,7 @@ const { steps, cable = 'aqua', disc = 'navy' } = Astro.props;
         </div>
         <h3>{title}</h3>
         <p>
-          {textWithoutFact ? (
-            <FactText
-              text={text}
-              value={site.resultsReview}
-              name="results review"
-              textWithoutFact={textWithoutFact}
-            />
-          ) : (
-            text
-          )}
+          {fact ? <FactText text={text} {...fact} /> : text}
         </p>
       </li>
     ))

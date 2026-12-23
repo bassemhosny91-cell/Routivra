@@ -10,6 +10,7 @@ import PlanPrices from '../components/PlanPrices.astro';
 import SampleReport from '../components/SampleReport.astro';
 import { site } from '../config/site';
 import { contactLink } from '../config/topics';
+import { takeoverSteps } from '../facts';
 import { locales, withCompany, type Locale } from '../i18n';
 import Base from '../layouts/Base.astro';
 
@@ -17,7 +18,7 @@ interface Props {
   locale: Locale;
 }
 const { locale } = Astro.props;
-const { home: text, shared } = locales[locale];
+const text = locales[locale].home;
 const { essential, professional, enterprise } = site.prices;
 const pricesShown = essential && professional && enterprise;
 const watched =
@@ -53,7 +54,7 @@ const watched =
   </section>
 
   <section class="band-navy">
-    <div class="wrap band-section month">
+    <div class="wrap band-section split">
       <div>
         <h2>{text.report.heading}</h2>
         <p class="lead">
@@ -73,11 +74,11 @@ const watched =
 
   <section class="wrap section">
     <h2>{text.steps.heading}</h2>
-    <CableSteps steps={shared.takeoverSteps} />
+    <CableSteps steps={takeoverSteps(locale)} />
   </section>
 
   <section class="band-aqua">
-    <div class="wrap band-section audience">
+    <div class="wrap band-section halves audience">
       <div>
         <h2>{text.audience.heading}</h2>
         <p>{text.audience.text}</p>
@@ -129,9 +130,6 @@ const watched =
     padding-block: 12px;
     font-weight: 500;
   }
-  h2 {
-    margin-block-end: 14px;
-  }
   .columns h3 {
     margin-block-end: 10px;
     font-size: var(--size-h3);
@@ -142,25 +140,10 @@ const watched =
     font-weight: 500;
   }
 
-  .month {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 40px 72px;
-  }
-  .month > :global(*) {
-    flex: 1 1 420px;
-    min-width: 0;
-  }
   .month-text {
     margin-block: 14px 28px;
   }
 
-  .audience {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
-    gap: 40px 72px;
-  }
   .audience p + p {
     margin-block-start: 12px;
   }

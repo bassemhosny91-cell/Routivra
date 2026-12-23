@@ -1,0 +1,111 @@
+{
+  "title": "24/7 automated network monitoring | {company}",
+  "description": "24/7 automated monitoring, with engineer response during support hours. See what we watch, what is not included and what happens when something breaks.",
+  "hero": {
+    "heading": "Hear about the problem before your staff do",
+    "text": "24/7 automated monitoring for networks{servers}, with an engineer behind it during support hours.",
+    "servers": " and servers",
+    "button": "Ask about monitoring",
+    "drawing": {
+      "alt": "A monitoring screen with one alert sent to an engineer",
+      "watching": "Watching 24/7",
+      "engineer": "Engineer"
+    }
+  },
+  "watch": {
+    "heading": "What we watch",
+    "network": {
+      "title": "Network",
+      "items": [
+        "Devices and links up or down",
+        "Traffic and errors",
+        "VPN tunnels between sites",
+        "Firewall pairs ready to take over",
+        "Certificates close to expiry"
+      ]
+    },
+    "servers": {
+      "title": "Servers",
+      "items": [
+        "Windows and Linux availability",
+        "Processor and memory",
+        "Disk space",
+        "Key services running",
+        "Backup jobs finished"
+      ]
+    },
+    "excluded": {
+      "title": "Not included",
+      "items": [
+        "Server patching",
+        "Application and database work",
+        "Restoring data",
+        "Security monitoring (SOC)"
+      ]
+    }
+  },
+  "breaks": {
+    "heading": "What happens when something breaks",
+    "serverExample": ", a disk fills up",
+    "steps": [
+      {
+        "title": "Something changes",
+        "text": "A link drops{serverExample} or a backup fails."
+      },
+      {
+        "title": "You both get an alert",
+        "text": "It goes to your contacts and to us, day or night."
+      },
+      {
+        "title": "An engineer investigates",
+        "text": "During support hours, using your reply-time targets."
+      },
+      {
+        "title": "It goes in the report",
+        "text": "With the cause, the fix and how to stop it happening again."
+      }
+    ]
+  },
+  "cover": {
+    "heading": "Two levels of cover",
+    "standard": {
+      "title": "Standard NOC",
+      "price": "From {currency} {amount} a month, up to {devices} devices",
+      "items": [
+        "Automated monitoring and alerts 24/7",
+        "Engineer response during support hours",
+        "Monthly availability report",
+        "Alone, or added to a managed plan"
+      ],
+      "button": "Ask about monitoring"
+    },
+    "full": {
+      "title": "Full NOC",
+      "status": "Planned for later, not available yet",
+      "items": [
+        "Everything in Standard",
+        "An engineer responds at any hour",
+        "Opens once night and weekend cover is in place",
+        "Priced for each customer"
+      ],
+      "button": "Tell us you are interested"
+    }
+  },
+  "more": [
+    {
+      "heading": "Getting connected",
+      "text": [
+        "You send a list of devices and choose who gets the alerts.",
+        "We agree read-only access and a secure connection in writing.",
+        "We tune the alerts in the first weeks, so you hear about real problems and not noise."
+      ]
+    },
+    {
+      "heading": "If our own tool fails",
+      "text": [
+        "A separate check watches the monitoring system itself and warns us if it stops.",
+        "Your network keeps running as normal. Monitoring only reads from your devices."
+      ]
+    }
+  ]
+}

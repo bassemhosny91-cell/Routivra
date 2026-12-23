@@ -1,8 +1,8 @@
 ---
-/** Slots: actions (buttons and links) and drawing. */
+/** Slots: text (instead of the text prop), actions (buttons and links) and drawing. */
 interface Props {
   heading: string;
-  text: string;
+  text?: string;
   /** The drawing's cables run off the bottom edge of the band. */
   drawingToEdge?: boolean;
 }
@@ -12,7 +12,7 @@ const { heading, text, drawingToEdge = false } = Astro.props;
 <section class:list={['wrap', 'hero', { edge: drawingToEdge }]}>
   <div class="words">
     <h1>{heading}</h1>
-    <p class="lead">{text}</p>
+    <p class="lead"><slot name="text">{text}</slot></p>
     <div class="actions"><slot name="actions" /></div>
   </div>
   <div class="drawing"><slot name="drawing" /></div>
@@ -30,6 +30,12 @@ const { heading, text, drawingToEdge = false } = Astro.props;
   .drawing {
     flex: 1 1 440px;
     min-width: 0;
+  }
+  .drawing {
+    flex-basis: 420px;
+  }
+  .edge .drawing {
+    flex-basis: 440px;
   }
   .edge {
     padding-block-end: 0;

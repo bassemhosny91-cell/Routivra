@@ -1,0 +1,20 @@
+---
+interface Props {
+  text: { alt: string; firewalls: string; access: string; email: string; apps: string; routing: string };
+}
+const { text } = Astro.props;
+---
+
+<svg role="img" aria-label={text.alt} viewBox="0 0 560 400">
+  <path d="M70 60 H440 Q490 60 490 110 V140 Q490 190 440 190 H120 Q70 190 70 240 V280 Q70 330 120 330 H480" fill="none" stroke="var(--white)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"></path>
+  <rect x="24" y="31" width="170" height="58" rx="6" fill="var(--navy)"></rect>
+  <text x="109.0" y="67" text-anchor="middle" font-size="18" font-weight="500" fill="var(--white)">{text.firewalls}</text>
+  <rect x="296" y="31" width="150" height="58" rx="6" fill="var(--navy)"></rect>
+  <text x="371.0" y="67" text-anchor="middle" font-size="18" font-weight="500" fill="var(--white)">{text.access}</text>
+  <rect x="310" y="161" width="160" height="58" rx="6" fill="var(--navy)"></rect>
+  <text x="390.0" y="197" text-anchor="middle" font-size="18" font-weight="500" fill="var(--white)">{text.email}</text>
+  <rect x="110" y="161" width="150" height="58" rx="6" fill="var(--navy)"></rect>
+  <text x="185.0" y="197" text-anchor="middle" font-size="18" font-weight="500" fill="var(--white)">{text.apps}</text>
+  <rect x="170" y="301" width="210" height="58" rx="6" fill="var(--navy)"></rect>
+  <text x="275.0" y="337" text-anchor="middle" font-size="18" font-weight="500" fill="var(--white)">{text.routing}</text>
+</svg>

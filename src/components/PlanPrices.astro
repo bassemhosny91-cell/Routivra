@@ -6,8 +6,10 @@ import ToConfirm from './ToConfirm.astro';
 
 interface Props {
   locale: Locale;
+  /** Also list what each plan includes. */
+  detailed?: boolean;
 }
-const { locale } = Astro.props;
+const { locale, detailed = false } = Astro.props;
 const { plans } = locales[locale].shared;
 const items = plans.items.map((plan) => ({
   ...plan,
@@ -17,7 +19,7 @@ const items = plans.items.map((plan) => ({
 
 <div class="columns">
   {
-    items.map(({ name, scope, price }, index) => (
+    items.map(({ name, scope, included, price }, index) => (
       <CableColumn index={index}>
         <h3>{name}</h3>
         {price ? (
@@ -31,6 +33,13 @@ const items = plans.items.map((plan) => ({
           </p>
         )}
         <p class="scope">{scope}</p>
+        {detailed && (
+          <ul class="bullets">
+            {included.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        )}
       </CableColumn>
     ))
   }

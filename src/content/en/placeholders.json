@@ -1,15 +1,41 @@
 {
   "note": "This page is not built yet. It only shows the shared header and footer.",
   "pages": [
-    { "path": "/services", "title": "Services", "tone": "aqua", "section": "company" },
-    { "path": "/managed-services", "title": "Managed services", "tone": "yellow", "section": "company" },
-    { "path": "/noc-monitoring", "title": "NOC monitoring", "tone": "navy", "section": "company" },
-    { "path": "/it-partners", "title": "For IT partners", "tone": "navy", "section": "company" },
-    { "path": "/academy", "title": "Academy", "tone": "violet", "section": "academy" },
-    { "path": "/about", "title": "About", "tone": "aqua", "section": "company" },
-    { "path": "/contact", "title": "Contact", "tone": "aqua", "section": "company" },
-    { "path": "/privacy", "title": "Privacy", "tone": "aqua", "section": "company" },
-    { "path": "/terms", "title": "Terms", "tone": "aqua", "section": "company" },
-    { "path": "/refunds", "title": "Refund policy", "tone": "violet", "section": "academy" }
+    {
+      "path": "/academy",
+      "title": "Academy",
+      "tone": "violet",
+      "section": "academy"
+    },
+    {
+      "path": "/about",
+      "title": "About",
+      "tone": "aqua",
+      "section": "company"
+    },
+    {
+      "path": "/contact",
+      "title": "Contact",
+      "tone": "aqua",
+      "section": "company"
+    },
+    {
+      "path": "/privacy",
+      "title": "Privacy",
+      "tone": "aqua",
+      "section": "company"
+    },
+    {
+      "path": "/terms",
+      "title": "Terms",
+      "tone": "aqua",
+      "section": "company"
+    },
+    {
+      "path": "/refunds",
+      "title": "Refund policy",
+      "tone": "violet",
+      "section": "academy"
+    }
   ]
 }

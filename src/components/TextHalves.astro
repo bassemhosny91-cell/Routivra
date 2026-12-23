@@ -1,0 +1,26 @@
+---
+/** Two headings side by side, each with a few short paragraphs. */
+interface Props {
+  items: { heading: string; text: string[] }[];
+}
+const { items } = Astro.props;
+---
+
+<div class="halves">
+  {
+    items.map(({ heading, text }) => (
+      <div>
+        <h2>{heading}</h2>
+        {text.map((paragraph) => (
+          <p>{paragraph}</p>
+        ))}
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  p + p {
+    margin-block-start: 12px;
+  }
+</style>

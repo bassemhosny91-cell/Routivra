@@ -1,0 +1,81 @@
+---
+/** Left out of a build until all four reply times are confirmed. */
+import { site } from '../config/site';
+import { locales, type Locale } from '../i18n';
+import FactText from './FactText.astro';
+import ToConfirm from './ToConfirm.astro';
+
+interface Props {
+  locale: Locale;
+}
+const { reply } = locales[Astro.props.locale].managedServices;
+const rows = reply.rows.map((row) => ({
+  ...row,
+  time: site.replyTimes[row.id as keyof typeof site.replyTimes],
+}));
+const show = import.meta.env.DEV || rows.every(({ time }) => time !== null);
+---
+
+{
+  show && (
+    <section class="wrap section halves">
+      <div>
+        <h2 id="reply-times">{reply.heading}</h2>
+        <p>
+          <FactText
+            text={reply.text}
+            value={site.supportHours}
+            name="support hours"
+            textWithoutFact={reply.textWithoutFact}
+          />
+        </p>
+      </div>
+      <table aria-labelledby="reply-times">
+        <thead>
+          <tr>
+            {reply.columns.map((column) => (
+              <th scope="col">{column}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(({ level, example, time }) => (
+            <tr>
+              <th scope="row">{level}</th>
+              <td>{example}</td>
+              <td class="time">{time ?? <ToConfirm name={`reply time, ${level.toLowerCase()}`} />}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  )
+}
+
+<style>
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    line-height: 1.45;
+    align-self: start;
+  }
+  th,
+  td {
+    padding: 14px 0;
+    padding-inline-end: 16px;
+    border-block-start: 1px solid var(--line);
+    text-align: start;
+    vertical-align: middle;
+  }
+  thead th {
+    padding-block: 0 10px;
+    border: 0;
+    font-weight: 500;
+  }
+  tr > :last-child {
+    padding-inline-end: 0;
+  }
+  .time {
+    font-weight: 700;
+  }
+</style>

@@ -1,0 +1,146 @@
+---
+import Button from '../components/Button.astro';
+import CableColumn from '../components/CableColumn.astro';
+import CableSteps from '../components/CableSteps.astro';
+import FactText from '../components/FactText.astro';
+import Hero from '../components/Hero.astro';
+import NocDrawing from '../components/NocDrawing.astro';
+import TextHalves from '../components/TextHalves.astro';
+import ToConfirm from '../components/ToConfirm.astro';
+import { site } from '../config/site';
+import { contactLink } from '../config/topics';
+import { serverFact, type Step } from '../facts';
+import { locales, withCompany, type Locale } from '../i18n';
+import Base from '../layouts/Base.astro';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const { nocMonitoring: text, shared } = locales[locale];
+const { hero, watch, breaks, cover } = text;
+
+const serversOpen = site.serverMonitoring === null;
+const showServers = site.serverMonitoring || (serversOpen && import.meta.env.DEV);
+const columns = [
+  { ...watch.network, colour: 'aqua' as const, open: false },
+  ...(showServers ? [{ ...watch.servers, colour: 'yellow' as const, open: serversOpen }] : []),
+  { ...watch.excluded, colour: 'violet' as const, open: false },
+];
+
+const steps: Step[] = breaks.steps.map((step) =>
+  step.text.includes('{serverExample}')
+    ? { ...step, fact: serverFact(step.text, breaks.serverExample) }
+    : step,
+);
+
+const price = site.prices.standardNoc;
+const standardPrice =
+  price &&
+  cover.standard.price
+    .replace('{currency}', price.currency)
+    .replace('{amount}', price.amount.toLocaleString(locale))
+    .replace('{devices}', String(price.maxDevices));
+---
+
+<Base locale={locale} title={withCompany(text.title)} description={text.description} tone="navy">
+  <Hero slot="hero" heading={hero.heading}>
+    <FactText slot="text" text={hero.text} {...serverFact(hero.text, hero.servers)} />
+    <Button slot="actions" href={contactLink('noc-monitoring')}>{hero.button}</Button>
+    <NocDrawing slot="drawing" text={hero.drawing} />
+  </Hero>
+
+  <section class="wrap section">
+    <h2>{watch.heading}</h2>
+    <div class="columns">
+      {
+        columns.map(({ title, items, colour, open }) => (
+          <CableColumn colour={colour}>
+            <h3 class="watch">{title}</h3>
+            {open && <ToConfirm name="server monitoring" />}
+            <ul class="bullets">
+              {items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </CableColumn>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="band-yellow">
+    <div class="wrap band-section">
+      <h2>{breaks.heading}</h2>
+      <CableSteps steps={steps} cable="white" />
+    </div>
+  </section>
+
+  <section class="band-aqua">
+    <div class="wrap band-section">
+      <h2>{cover.heading}</h2>
+      <div class="halves levels">
+        <div class="level">
+          <h3>{cover.standard.title}</h3>
+          <p class="status">
+            {
+              standardPrice ??
+                (import.meta.env.DEV ? (
+                  <ToConfirm name="Standard NOC price and device limit" />
+                ) : (
+                  shared.plans.askPrice
+                ))
+            }
+          </p>
+          <ul role="list">
+            {cover.standard.items.map((item) => <li>{item}</li>)}
+          </ul>
+          <Button href={contactLink('noc-monitoring')}>{cover.standard.button}</Button>
+        </div>
+        <div class="level">
+          <h3>{cover.full.title}</h3>
+          <p class="status">{cover.full.status}</p>
+          <ul role="list">
+            {cover.full.items.map((item) => <li>{item}</li>)}
+          </ul>
+          <Button href={contactLink('noc-monitoring')} look="navy">{cover.full.button}</Button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section"><TextHalves items={text.more} /></section>
+</Base>
+
+<style>
+  .watch {
+    margin-block-end: 12px;
+    font-size: 22px;
+    line-height: var(--line-body);
+  }
+  .levels {
+    margin-block-start: 28px;
+  }
+  .level {
+    padding-block-start: 20px;
+    border-block-start: 2px solid var(--navy);
+  }
+  .level h3 {
+    margin-block-end: 4px;
+    font-size: 24px;
+    line-height: var(--line-body);
+  }
+  .status {
+    margin-block-end: 14px;
+    font-weight: 700;
+  }
+  .level ul {
+    margin: 0 0 20px;
+    padding: 0;
+    list-style: none;
+  }
+  .level li {
+    padding-block: 10px;
+    border-block-start: 1px solid var(--navy);
+  }
+</style>

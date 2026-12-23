@@ -1,0 +1,62 @@
+{
+  "title": "Senior engineering hours for IT partners | {company}",
+  "description": "Integrators and service providers book a senior network and security engineer by the hour or by the month, remotely.",
+  "hero": {
+    "heading": "A senior engineer for the jobs your team can’t cover",
+    "text": "Integrators and service providers book us by the hour or by the month, remotely.",
+    "button": "Request engineering hours",
+    "drawing": {
+      "alt": "Your team, {company} and your customer joined by cables",
+      "team": "Your team",
+      "customer": "Your customer",
+      "engineer": "Senior engineer",
+      "when": "when you need one"
+    }
+  },
+  "ways": {
+    "heading": "Four ways to book",
+    "items": [
+      {
+        "title": "10-hour block",
+        "text": "A design review, an upgrade plan or one hard ticket."
+      },
+      {
+        "title": "20-hour block",
+        "text": "A small deployment or migration, with documents."
+      },
+      {
+        "title": "40 hours a month",
+        "text": "Regular help for your delivery or support team."
+      },
+      {
+        "title": "Dedicated engineer",
+        "text": "A longer project that needs one senior person throughout."
+      }
+    ]
+  },
+  "more": [
+    {
+      "heading": "What we can take on",
+      "text": [
+        "Firewalls: FortiGate, Palo Alto, Check Point, Cisco ASA and FTD.",
+        "Access and email: Cisco ISE, Cisco Duo, FortiMail and Cisco ESA.",
+        "Application delivery: FortiADC, F5 BIG-IP and Citrix ADC.",
+        "Networks: Cisco Nexus, Catalyst and wireless. Cisco voice on request."
+      ]
+    },
+    {
+      "heading": "How we work with your team",
+      "text": [
+        "We work to your change process and your templates.",
+        "Your customer stays your customer. We agree in writing how we introduce ourselves.",
+        "You get notes and documents your own engineers can carry on from.",
+        "We sign a confidentiality agreement before seeing any customer details."
+      ]
+    }
+  ],
+  "closing": {
+    "heading": "Tell us the job and the dates",
+    "text": "Send the platform, the task and when you need it. Remove customer names if you prefer.",
+    "button": "Request engineering hours"
+  }
+}

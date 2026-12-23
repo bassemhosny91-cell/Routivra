@@ -1,0 +1,79 @@
+---
+import Button from '../components/Button.astro';
+import CableSteps from '../components/CableSteps.astro';
+import CallToAction from '../components/CallToAction.astro';
+import Hero from '../components/Hero.astro';
+import ManagedDrawing from '../components/ManagedDrawing.astro';
+import PlanPrices from '../components/PlanPrices.astro';
+import ReplyTimes from '../components/ReplyTimes.astro';
+import SampleReport from '../components/SampleReport.astro';
+import { contactLink } from '../config/topics';
+import { takeoverSteps } from '../facts';
+import { locales, withCompany, type Locale } from '../i18n';
+import Base from '../layouts/Base.astro';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const text = locales[locale].managedServices;
+---
+
+<Base locale={locale} title={withCompany(text.title)} description={text.description} tone="yellow">
+  <Hero slot="hero" heading={text.hero.heading} text={text.hero.text}>
+    <Button slot="actions" href={contactLink('monthly-plan')} look="navy">{text.hero.button}</Button>
+    <ManagedDrawing slot="drawing" text={text.hero.drawing} />
+  </Hero>
+
+  <section class="wrap section">
+    <h2>{text.plans.heading}</h2>
+    <PlanPrices locale={locale} detailed />
+    <p class="note">{text.plans.note}</p>
+  </section>
+
+  <section class="band-aqua">
+    <div class="wrap band-section">
+      <h2>{text.takeover.heading}</h2>
+      <CableSteps steps={takeoverSteps(locale)} cable="white" />
+    </div>
+  </section>
+
+  <ReplyTimes locale={locale} />
+
+  <section class="band-violet">
+    <div class="wrap band-section">
+      <h2>{text.people.heading}</h2>
+      <CableSteps steps={text.people.steps} cable="yellow" disc="white" />
+    </div>
+  </section>
+
+  <section class="band-navy">
+    <div class="wrap band-section split">
+      <div class="report">
+        <h2>{text.report.heading}</h2>
+        <p class="lead">{text.report.lead}</p>
+        {text.report.text.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+      <SampleReport locale={locale} />
+    </div>
+  </section>
+
+  <section class="band-section">
+    <CallToAction heading={text.closing.heading} text={text.closing.text}>
+      <Button href={contactLink('health-check')}>{text.closing.button}</Button>
+    </CallToAction>
+  </section>
+</Base>
+
+<style>
+  .note {
+    max-width: 46em;
+    margin-block-start: 32px;
+  }
+  .report .lead {
+    margin-block-end: 14px;
+  }
+  .report p:not(.lead) + p {
+    margin-block-start: 12px;
+  }
+</style>

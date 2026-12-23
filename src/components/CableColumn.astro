@@ -1,9 +1,13 @@
 ---
+const colours = ['yellow', 'aqua', 'violet', 'navy'] as const;
+
 interface Props {
-  /** Position in the row. The cable colours repeat: yellow, aqua, violet. */
-  index: number;
+  /** Position in the row. The cable colours follow the order above. */
+  index?: number;
+  /** Use this instead when the design has another order. */
+  colour?: (typeof colours)[number];
 }
-const colour = ['yellow', 'aqua', 'violet'][Astro.props.index % 3];
+const { index = 0, colour = colours[index % colours.length] } = Astro.props;
 ---
 
 <div style={`border-color: var(--${colour})`}><slot /></div>
