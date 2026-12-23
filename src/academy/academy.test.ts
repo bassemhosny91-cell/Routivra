@@ -31,13 +31,13 @@ after(async () => {
   await root?.end();
 });
 
-const protectedVideos: string[] = [];
+const protectedVideos: { id: string; requireSignedURLs: boolean; allowedOrigins?: string[] }[] = [];
 const stream: Stream = {
   video: (id) => ({
     details: async () => ({ preview: `https://customer-test.cloudflarestream.com/${id}/watch` }),
-    update: async () => {
+    update: async (change) => {
       if (id.startsWith('0')) throw new Error('not found');
-      protectedVideos.push(id);
+      protectedVideos.push({ id, ...change });
     },
     generateToken: async () => 'pass',
   }),
@@ -198,7 +198,11 @@ test('paid lessons cannot be public videos', needsDb, async () => {
   assert.ok('done' in (await admin.saveLesson(db, stream, course, form({ ...youtube, free: 'on' }))));
   const paid = { title: 'P', provider: 'stream', video, published: 'on' };
   assert.ok('done' in (await admin.saveLesson(db, stream, course, form(paid))));
-  assert.deepEqual(protectedVideos, [video], 'the video is locked at Cloudflare');
+  assert.deepEqual(
+    protectedVideos,
+    [{ id: video, requireSignedURLs: true, allowedOrigins: ['routivra.org'] }],
+    'the video is locked at Cloudflare, to this site',
+  );
   assert.ok('problem' in (await admin.saveLesson(db, stream, course, form({ ...paid, video: '0'.repeat(32) }))));
 
   const free = (await admin.courseById(db, (await courses.courseBySlug(db, 'noc-engineer-skills'))!.id)) as Course;

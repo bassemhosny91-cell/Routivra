@@ -100,7 +100,7 @@ Log in at `/academy/login` with your admin account. The console opens by itself.
 **Add videos**
 
 - *Free courses and tutorials:* paste the YouTube address.
-- *Paid courses:* upload the video in the Cloudflare dashboard, under Stream, and paste its video ID. The site then locks the video, so it plays only for students you confirmed.
+- *Paid courses:* upload the video in the Cloudflare dashboard, under Stream, and paste its video ID. The site then locks the video, so it plays only on `routivra.org` and only for students you confirmed. Until you save the lesson, the video is not locked, so do not share its Cloudflare address.
 - To open one lesson of a paid course to everyone, tick **Free to watch**.
 
 **Confirm a payment**
@@ -163,7 +163,7 @@ The site is made for your Hostinger plan, at `routivra.org`. Claude Code can do 
 5. Open `/admin/setup` on the live site straight away and create your admin account. The setup page closes for good after that.
 6. Test one real booking with a small payment.
 
-**For paid videos**, open a Cloudflare Stream account and add the environment variables `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_STREAM_TOKEN`. Then test one paid video: it must play for a confirmed student, and its direct address in Stream must not play.
+**For paid videos**, buy Stream storage in Cloudflare and create an API token with one permission: Account, Stream, Edit. In Hostinger, add the environment variables `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_STREAM_TOKEN`, keep the others as they are, and redeploy. Then test one paid video: it must play for a confirmed student, and its direct address in Stream must not play.
 
 **Every time after that**
 

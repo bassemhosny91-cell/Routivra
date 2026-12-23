@@ -16,7 +16,8 @@ export interface Db extends Queries {
 /** The parts of Cloudflare Stream that this site uses. */
 export interface StreamVideo {
   details(): Promise<{ preview?: string; readyToStream?: boolean }>;
-  update(change: { requireSignedURLs: boolean }): Promise<unknown>;
+  /** `allowedOrigins` are the sites where the player may be shown. */
+  update(change: { requireSignedURLs: boolean; allowedOrigins?: string[] }): Promise<unknown>;
   generateToken(options: { expiresAt: number }): Promise<string>;
 }
 export interface Stream {

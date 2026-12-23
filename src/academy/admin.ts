@@ -1,5 +1,6 @@
 /** What the admin can change. Every function here is called only from /admin pages. */
 import { isDuplicate } from './database.ts';
+import { site } from '../config/site.ts';
 import { cairoNow, datesWithSeats, type OrderDetails } from './courses.ts';
 import type { Course, CourseDate, Db, Lesson, Stream, User } from './types.ts';
 
@@ -212,8 +213,11 @@ export async function saveLesson(db: Db, stream: Stream, course: Course, form: F
     videoId = /^[a-f0-9]{32}$/.test(video) ? video : null;
     if (!videoId) return { problem: 'Paste the video ID from Cloudflare Stream. It has 32 letters and numbers.' };
     try {
-      // From now on the video plays only with a pass from this site.
-      await stream.video(videoId).update({ requireSignedURLs: true });
+      // From now on the video plays only with a pass from this site, and only on this site.
+      await stream.video(videoId).update({
+        requireSignedURLs: true,
+        ...(site.domain && { allowedOrigins: [new URL(site.domain).hostname] }),
+      });
     } catch {
       return {
         problem: 'Cloudflare Stream did not accept this video ID, so the lesson was not saved. Check the ID, and that Stream is connected (see README.md).',
