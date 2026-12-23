@@ -53,15 +53,23 @@
     "nav": [
       {
         "label": "Courses",
-        "href": "#courses"
+        "href": "/academy"
+      },
+      {
+        "label": "Free courses",
+        "href": "/academy/free"
       },
       {
         "label": "For teams",
-        "href": "#teams"
+        "href": "/academy#teams"
       },
       {
         "label": "Questions",
-        "href": "#questions"
+        "href": "/academy#questions"
+      },
+      {
+        "label": "My courses",
+        "href": "/academy/my"
       },
       {
         "label": "Company site",

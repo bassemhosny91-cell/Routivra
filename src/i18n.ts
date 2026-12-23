@@ -11,6 +11,7 @@ import nocMonitoring from './content/en/noc-monitoring.json';
 import notFound from './content/en/not-found.json';
 import services from './content/en/services.json';
 import shared from './content/en/shared.json';
+import student from './content/en/student.json';
 
 /**
  * To add Arabic later: add src/content/ar/, register it here,
@@ -27,6 +28,7 @@ export const locales = {
     nocMonitoring,
     itPartners,
     academy,
+    student,
     about,
     contact,
     legal,
@@ -41,3 +43,7 @@ export type Tone = 'aqua' | 'yellow' | 'navy' | 'violet';
 
 /** Puts the company name from src/config/site.ts into a line of page text. */
 export const withCompany = (text: string) => text.replaceAll('{company}', site.companyName);
+
+/** Fills {tokens} in a line of page text. */
+export const fill = (text: string, values: Record<string, string | number>) =>
+  text.replace(/\{(\w+)\}/g, (token, name) => String(values[name] ?? token));

@@ -71,5 +71,13 @@
     "heading": "Tell us what is slowing you down",
     "text": "A few lines are enough. We will reply with questions or a time to talk.",
     "button": "Book a firewall health check"
+  },
+  "reach": {
+    "heading": "Reach us or pay an invoice",
+    "whatsapp": "WhatsApp",
+    "phone": "Call us",
+    "instagram": "Instagram",
+    "facebook": "Facebook",
+    "pay": "Pay with InstaPay"
   }
 }

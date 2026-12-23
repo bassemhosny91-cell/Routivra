@@ -1,0 +1,92 @@
+---
+/** The admin console. Only the admin sees it, so its text is in English and stays here. */
+import '../styles/forms.css';
+import type { Result } from '../academy/admin';
+import Base from './Base.astro';
+
+interface Props {
+  heading: string;
+  result?: Result | null;
+}
+const { heading, result } = Astro.props;
+const here = Astro.url.pathname.replace(/\/$/, '');
+const links = [
+  { label: 'Payments', href: '/admin' },
+  { label: 'Courses', href: '/admin/courses' },
+  { label: 'Students', href: '/admin/students' },
+  { label: 'InstaPay link', href: '/admin/settings' },
+];
+const isHere = (href: string) => here === href || (href !== '/admin' && here.startsWith(`${href}/`));
+---
+
+<Base title={`${heading} | Admin console`} description="Admin console" tone="navy" section="academy">
+  <div slot="hero" class="wrap hero">
+    <h1>{heading}</h1>
+    {
+      Astro.locals.user?.role === 'admin' && (
+        <nav aria-label="Admin console">
+          {links.map(({ label, href }) => (
+            <a href={href} aria-current={isHere(href) ? 'page' : undefined}>
+              {label}
+            </a>
+          ))}
+          <form method="post" action="/academy/logout">
+            <button>Log out</button>
+          </form>
+        </nav>
+      )
+    }
+  </div>
+  <div class="wrap page">
+    {result && ('done' in result ? <p class="message good" role="status">{result.done}</p> : <p class="message" role="alert">{result.problem}</p>)}
+    <slot />
+  </div>
+</Base>
+
+<style>
+  .hero {
+    padding-block: 24px 0;
+  }
+  h1 {
+    font-size: clamp(30px, 3.4vw, 42px);
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 4px;
+    margin-block-start: 24px;
+  }
+  nav a,
+  nav button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 10px 18px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  nav a:hover,
+  nav button:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  nav a[aria-current] {
+    background: var(--white);
+    color: var(--navy);
+    font-weight: 700;
+  }
+  .hero:not(:has(nav)) {
+    padding-block-end: 40px;
+  }
+  .page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+    padding-block: 48px 80px;
+  }
+</style>

@@ -1,0 +1,47 @@
+---
+import { env } from 'cloudflare:workers';
+import { passwordLimits, useReset } from '../../academy/auth';
+import { locales } from '../../i18n';
+import AcademyPage from '../../layouts/AcademyPage.astro';
+
+export const prerender = false;
+const locale = 'en';
+const { reset: text, register } = locales[locale].student;
+const token = Astro.url.searchParams.get('token') ?? '';
+let problem = token ? '' : text.bad;
+if (Astro.request.method === 'POST' && token) {
+  const password = String((await Astro.request.formData()).get('password') ?? '');
+  if (password.length < passwordLimits.min || password.length > passwordLimits.max) problem = register.problems.password;
+  else if (await useReset(env.DB, token, password)) return Astro.redirect('/academy/login?changed=1', 303);
+  else problem = text.bad;
+}
+---
+
+<AcademyPage locale={locale} title={text.title} description={text.description} heading={text.heading}>
+  <div class="stack">
+    {problem && <p class="message" role="alert">{problem}</p>}
+    {
+      problem !== text.bad && (
+        <form class="form" method="post">
+          <div class="field">
+            <label for="password">{register.password}</label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autocomplete="new-password"
+              required
+              minlength={passwordLimits.min}
+              aria-describedby="help"
+            />
+            <p id="help" class="hint">
+              {register.passwordHint}
+            </p>
+          </div>
+          <button class="push">{text.button}</button>
+        </form>
+      )
+    }
+    <a class="tap" href="/contact?topic=academy-course">{locales[locale].student.login.contact}</a>
+  </div>
+</AcademyPage>

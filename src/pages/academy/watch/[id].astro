@@ -1,0 +1,147 @@
+---
+import { env } from 'cloudflare:workers';
+import { notFound } from '../../../academy/links';
+import { canWatch, courseLessons, ownsCourse } from '../../../academy/courses';
+import type { Course, Lesson } from '../../../academy/types';
+import { playerAddress } from '../../../academy/video';
+import { fill, locales } from '../../../i18n';
+import AcademyPage from '../../../layouts/AcademyPage.astro';
+
+export const prerender = false;
+const locale = 'en';
+const text = locales[locale].student.watch;
+const id = /^\d{1,9}$/.test(Astro.params.id!) ? Number(Astro.params.id) : 0;
+const lesson = await env.DB.prepare('SELECT * FROM lessons WHERE id = ?').bind(id).first<Lesson>();
+const course =
+  lesson && (await env.DB.prepare('SELECT * FROM courses WHERE id = ?').bind(lesson.course_id).first<Course>());
+if (!lesson || !course) return notFound();
+const owns = await ownsCourse(env.DB, Astro.locals.user, course.id);
+if (!lesson.published || (!course.published && !owns)) return notFound();
+
+const allowed = canWatch(course, lesson, owns);
+if (!allowed) Astro.response.status = 403;
+// YouTube is contacted only after the visitor presses play.
+const askFirst = lesson.provider === 'youtube' && !Astro.url.searchParams.has('play');
+const player = allowed && !askFirst ? await playerAddress(env.STREAM, lesson) : null;
+const lessons = await courseLessons(env.DB, course.id);
+---
+
+<AcademyPage locale={locale} title={fill(text.title, { title: lesson.title })} description={`${course.title}: ${lesson.title}`} heading={lesson.title} text={course.title}>
+  <div class="layout">
+    <div class="main">
+      {
+        !allowed ? (
+          <div class="stack">
+            <h2>{text.lockedHeading}</h2>
+            <p>{text.lockedText}</p>
+            <a class="tap" href={`/academy/course/${course.slug}`}>
+              {text.toCourse}
+            </a>
+          </div>
+        ) : askFirst ? (
+          <div class="cover">
+            <a class="push" href="?play=1">
+              {text.play}
+            </a>
+            <p class="hint">{text.youtube}</p>
+          </div>
+        ) : player ? (
+          <iframe
+            src={player}
+            title={lesson.title}
+            allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+            allowfullscreen
+            referrerpolicy="strict-origin-when-cross-origin"
+          />
+        ) : (
+          <p class="message" role="alert">
+            {text.broken}
+          </p>
+        )
+      }
+    </div>
+    <nav aria-labelledby="playlist">
+      <h2 id="playlist">{text.playlist}</h2>
+      <ol class="items" role="list">
+        {
+          lessons.map((one, index) => (
+            <li>
+              <a href={`/academy/watch/${one.id}`} aria-current={one.id === lesson.id ? 'page' : undefined}>
+                <span>
+                  {index + 1}. {one.title}
+                </span>
+                {one.id === lesson.id ? (
+                  <span class="hint">{text.now}</span>
+                ) : (
+                  !canWatch(course, one, owns) && <span class="hint">{locales[locale].student.course.locked}</span>
+                )}
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+      <a class="tap" href={`/academy/course/${course.slug}`}>{text.toCourse}</a>
+    </nav>
+  </div>
+</AcademyPage>
+
+<style>
+  .layout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px 48px;
+  }
+  .main {
+    flex: 2 1 520px;
+    min-width: 0;
+  }
+  nav {
+    flex: 1 1 280px;
+    min-width: 0;
+  }
+  iframe,
+  .cover {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--navy);
+    color: var(--white);
+    --focus: var(--yellow);
+  }
+  .cover {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 20px;
+    text-align: center;
+  }
+  .cover .push {
+    align-self: center;
+    text-decoration: none;
+  }
+  nav h2 {
+    font-size: 22px;
+  }
+  nav li {
+    border-block-start: 1px solid var(--line);
+  }
+  nav li a {
+    display: block;
+    padding: 12px;
+    text-decoration: none;
+  }
+  nav li a:hover {
+    text-decoration: underline;
+  }
+  nav li span {
+    display: block;
+  }
+  nav li a[aria-current] {
+    border-inline-start: var(--cable) solid var(--violet);
+    font-weight: 700;
+  }
+</style>

@@ -1,0 +1,46 @@
+---
+/** Creates the first admin account. Closed once an admin exists. */
+import { env } from 'cloudflare:workers';
+import { notFound } from '../../academy/links';
+import type { Result } from '../../academy/admin';
+import { adminExists, createFirstAdmin, passwordLimits, sameText, startSession, tooManyTries } from '../../academy/auth';
+import { setSession } from '../../academy/cookie';
+import AdminPage from '../../layouts/AdminPage.astro';
+
+export const prerender = false;
+const setupCode = env.ADMIN_SETUP_CODE ?? '';
+if (setupCode.length < 20 || (await adminExists(env.DB))) return notFound();
+
+let result: Result | null = null;
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const read = (name: string) => String(form.get(name) ?? '').trim();
+  const password = String(form.get('password') ?? '');
+  if (await tooManyTries(env.DB, 'admin setup', 10)) result = { problem: 'Too many tries. Wait 15 minutes.' };
+  else if (!sameText(read('code'), setupCode)) result = { problem: 'The setup code is not right.' };
+  else if (!read('name') || !/^\S+@\S+\.\S+$/.test(read('email'))) result = { problem: 'Enter your name and email.' };
+  else if (password.length < 14 || password.length > passwordLimits.max)
+    result = { problem: 'Choose a password of at least 14 characters.' };
+  else {
+    const admin = await createFirstAdmin(env.DB, { name: read('name').slice(0, 100), email: read('email').slice(0, 254), password });
+    if (admin) {
+      setSession(Astro.cookies, await startSession(env.DB, admin));
+      return Astro.redirect('/admin', 303);
+    }
+    result = { problem: 'This email already has a student account. Use another email.' };
+  }
+}
+---
+
+<AdminPage heading="Create the admin account" result={result}>
+  <form class="form" method="post">
+    <div class="field"><label for="code">Setup code</label><input id="code" name="code" type="password" required autocomplete="off" /></div>
+    <div class="field"><label for="name">Your name</label><input id="name" name="name" required autocomplete="name" /></div>
+    <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required autocomplete="username" /></div>
+    <div class="field">
+      <label for="password">Password, at least 14 characters</label>
+      <input id="password" name="password" type="password" required minlength="14" autocomplete="new-password" />
+    </div>
+    <button class="push">Create admin account</button>
+  </form>
+</AdminPage>

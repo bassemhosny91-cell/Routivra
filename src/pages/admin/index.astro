@@ -1,0 +1,98 @@
+---
+import { env } from 'cloudflare:workers';
+import { adminOrders, decideOrder, type Result } from '../../academy/admin';
+import { getSetting } from '../../academy/courses';
+import { showDate, showMoment, showPrice } from '../../academy/format';
+import AdminPage from '../../layouts/AdminPage.astro';
+
+export const prerender = false;
+let result: Result | null = null;
+if (Astro.request.method === 'POST') result = await decideOrder(env.DB, await Astro.request.formData());
+const [open, closed, link] = await Promise.all([
+  adminOrders(env.DB, true),
+  adminOrders(env.DB, false),
+  getSetting(env.DB, 'instapay_link'),
+]);
+const groups = [
+  {
+    heading: 'To check',
+    text: 'Find the payment in your InstaPay app first: the amount, the booking code and the reference. Then confirm it.',
+    empty: 'No payments to check.',
+    orders: open.filter(({ status }) => status === 'reported'),
+  },
+  {
+    heading: 'Not paid yet',
+    text: 'These students have booked but have not told us they paid.',
+    empty: 'Nobody is waiting to pay.',
+    orders: open.filter(({ status }) => status === 'waiting'),
+  },
+  { heading: 'Finished', text: '', empty: 'Nothing here yet.', orders: closed },
+];
+const names = { waiting: 'Not paid', reported: 'Says paid', confirmed: 'Confirmed', rejected: 'Rejected', cancelled: 'Cancelled by student' };
+---
+
+<AdminPage heading="Payments" result={result}>
+  {!link && <p class="message">Paid booking is closed, because there is no InstaPay link. <a href="/admin/settings">Add the link</a></p>}
+  {
+    groups.map(({ heading, text, empty, orders }) => (
+      <section>
+        <h2>
+          {heading} ({orders.length})
+        </h2>
+        {orders.length ? <p>{text}</p> : <p>{empty}</p>}
+        <ul class="items" role="list">
+          {orders.map((order) => (
+            <li class="item">
+              <div>
+                <h3>
+                  {order.name}, {order.title}
+                </h3>
+                <p>
+                  <strong>{order.amount_egp ? showPrice(order.amount_egp) : 'Free'}</strong>, code <strong>{order.code}</strong>{order.payment_ref && <Fragment>, reference <strong>{order.payment_ref}</strong></Fragment>}
+                </p>
+                <p>
+                  {order.starts_on
+                    ? `${showDate(order.starts_on, 'en')} (${order.mode}), ${order.taken} of ${order.seats} seats taken`
+                    : 'Recorded lessons'}
+                </p>
+                <p class="hint">
+                  {order.email}, {order.phone || 'no phone'}. Booked {showMoment(order.created_at, 'en')}. {names[order.status]}.
+                  {order.status === 'waiting' && order.starts_on && order.hold_until < Date.now() && ' The seat is no longer held.'}
+                </p>
+                {order.seats !== null && order.taken > order.seats && <p class="message">More people than seats on this date.</p>}
+              </div>
+              <form class="row" method="post">
+                <input type="hidden" name="id" value={order.id} />
+                {(order.status === 'reported' || order.status === 'waiting') && (
+                  <Fragment>
+                    <button class:list={['push', { quiet: order.status === 'waiting' }]} name="decision" value="confirm" aria-label={`Confirm payment ${order.code}`}>
+                      Confirm payment
+                    </button>
+                    <button class="push quiet" name="decision" value="reject" aria-label={`Reject ${order.code}`}>
+                      Reject
+                    </button>
+                  </Fragment>
+                )}
+                {order.status === 'confirmed' && (
+                  <button class="push quiet" name="decision" value="undo" aria-label={`Remove access for ${order.code}`}>
+                    Remove access
+                  </button>
+                )}
+              </form>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</AdminPage>
+
+<style>
+  h3 {
+    margin-block-end: 4px;
+    font-size: 18px;
+  }
+  .items {
+    margin-block-start: 16px;
+  }
+</style>

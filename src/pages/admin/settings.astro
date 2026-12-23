@@ -1,0 +1,47 @@
+---
+import { env } from 'cloudflare:workers';
+import { saveInstapay, type Result } from '../../academy/admin';
+import { checkLogin, tooManyTries } from '../../academy/auth';
+import { getSetting } from '../../academy/courses';
+import AdminPage from '../../layouts/AdminPage.astro';
+
+export const prerender = false;
+const admin = Astro.locals.user!;
+let result: Result | null = null;
+let typed: string | null = null;
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  typed = String(form.get('instapay_link') ?? '');
+  // Students send money here, so an unlocked computer is not enough to change it.
+  if (await tooManyTries(env.DB, `settings ${admin.id}`, 8)) result = { problem: 'Too many tries. Wait 15 minutes.' };
+  else if (!(await checkLogin(env.DB, admin.email, String(form.get('password') ?? '').slice(0, 200))))
+    result = { problem: 'The password is not right, so nothing was changed.' };
+  else result = await saveInstapay(env.DB, form);
+}
+const link = await getSetting(env.DB, 'instapay_link');
+---
+
+<AdminPage heading="InstaPay link" result={result}>
+  <div class="stack">
+    <p>Now in use: <strong class="now">{link ?? 'none, so paid booking is closed'}</strong></p>
+    <form class="form" method="post">
+      <div class="field">
+        <label for="instapay_link">Payment link from the InstaPay app</label>
+        <input id="instapay_link" name="instapay_link" type="url" value={typed ?? link ?? ''} aria-describedby="help" />
+        <p id="help" class="hint">It starts with https://ipn.eg/. Leave it empty to close paid booking.</p>
+      </div>
+      <div class="field">
+        <label for="password">Your admin password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required />
+      </div>
+      <button class="push">Save link</button>
+    </form>
+    <p>After saving, open <a href="/pay">the payment page</a> and check that InstaPay shows your name.</p>
+  </div>
+</AdminPage>
+
+<style>
+  .now {
+    overflow-wrap: anywhere;
+  }
+</style>

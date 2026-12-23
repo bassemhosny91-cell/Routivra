@@ -1,0 +1,66 @@
+---
+import { env } from 'cloudflare:workers';
+import { studentById, students, type Result } from '../../academy/admin';
+import { createReset } from '../../academy/auth';
+import { showMoment } from '../../academy/format';
+import AdminPage from '../../layouts/AdminPage.astro';
+
+export const prerender = false;
+let result: Result | null = null;
+let reset: { email: string; link: string } | null = null;
+if (Astro.request.method === 'POST') {
+  const student = await studentById(env.DB, Number((await Astro.request.formData()).get('id')) || 0);
+  if (student) {
+    const token = await createReset(env.DB, student.id);
+    reset = { email: student.email, link: new URL(`/academy/reset?token=${token}`, Astro.url).href };
+  } else result = { problem: 'This student was not found.' };
+}
+const list = await students(env.DB);
+---
+
+<AdminPage heading="Students" result={result}>
+  {
+    reset && (
+      <div class="message good" role="status">
+        <p>
+          Send this link to {reset.email}, and only to that address or the phone number on the account. It works once, for 24 hours.
+        </p>
+        <p class="link">{reset.link}</p>
+      </div>
+    )
+  }
+  {list.length === 0 && <p>No students yet.</p>}
+  <ul class="items" role="list">
+    {
+      list.map(({ id, name, email, phone, courses, created_at }) => (
+        <li class="item">
+          <div>
+            <h2>{name}</h2>
+            <p>
+              {email}, {phone}
+            </p>
+            <p class="hint">
+              {courses} confirmed {courses === 1 ? 'booking' : 'bookings'}. Joined {showMoment(created_at, 'en')}.
+            </p>
+          </div>
+          <form method="post">
+            <input type="hidden" name="id" value={id} />
+            <button class="push quiet" aria-label={`Make a password link for ${name}`}>Make a password link</button>
+          </form>
+        </li>
+      ))
+    }
+  </ul>
+</AdminPage>
+
+<style>
+  h2 {
+    margin-block-end: 4px;
+    font-size: 19px;
+  }
+  .link {
+    margin-block-start: 8px;
+    overflow-wrap: anywhere;
+    font-weight: 700;
+  }
+</style>

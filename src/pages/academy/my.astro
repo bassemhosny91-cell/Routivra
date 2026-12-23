@@ -1,0 +1,73 @@
+---
+import { env } from 'cloudflare:workers';
+import { studentOrders } from '../../academy/courses';
+import { showDate } from '../../academy/format';
+import { loginFirst } from '../../academy/links';
+import { fill, locales } from '../../i18n';
+import AcademyPage from '../../layouts/AcademyPage.astro';
+
+export const prerender = false;
+const locale = 'en';
+const text = locales[locale].student.mine;
+const { user } = Astro.locals;
+if (!user) return Astro.redirect(loginFirst('/academy/my'), 303);
+const orders = await studentOrders(env.DB, user);
+---
+
+<AcademyPage locale={locale} title={text.title} description={text.description} heading={text.heading} text={fill(text.hello, { email: user.email })}>
+  <div class="page">
+    {user.role === 'admin' && <a class="tap" href="/admin">{text.admin}</a>}
+    {
+      orders.length ? (
+        <ul class="items" role="list">
+          {orders.map(({ code, title, slug, starts_on, status }) => (
+            <li class="item">
+              <div>
+                <h2>{title}</h2>
+                <p>{starts_on ? showDate(starts_on, locale) : text.recorded}</p>
+                <p>
+                  <strong>{text.status[status]}</strong>
+                </p>
+              </div>
+              <div class="links">
+                <a class="tap" href={`/academy/order/${code}`} aria-label={`${status === 'waiting' ? text.goPay : text.open}: ${title}`}>
+                  {status === 'waiting' ? text.goPay : text.open}
+                </a>
+                {status === 'confirmed' && (
+                  <a class="tap" href={`/academy/course/${slug}`} aria-label={`${locales[locale].student.order.lessons}: ${title}`}>
+                    {locales[locale].student.order.lessons}
+                  </a>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="lead">{text.empty}</p>
+      )
+    }
+    <a class="tap" href="/academy#courses">{text.browse}</a>
+    <form method="post" action="/academy/logout"><button class="push quiet">{text.logout}</button></form>
+  </div>
+</AcademyPage>
+
+<style>
+  .page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 28px;
+  }
+  .items {
+    width: 100%;
+  }
+  h2 {
+    margin-block-end: 6px;
+    font-size: var(--size-h3);
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 24px;
+  }
+</style>

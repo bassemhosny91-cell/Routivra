@@ -1,0 +1,184 @@
+---
+import { env } from 'cloudflare:workers';
+import { notFound } from '../../../academy/links';
+import { allDates, allLessons, courseById, removeLesson, saveCourse, saveDate, saveLesson, type Result } from '../../../academy/admin';
+import { showDate } from '../../../academy/format';
+import CourseFields from '../../../components/academy/CourseFields.astro';
+import AdminPage from '../../../layouts/AdminPage.astro';
+
+export const prerender = false;
+const id = /^\d{1,9}$/.test(Astro.params.id!) ? Number(Astro.params.id) : 0;
+let course = await courseById(env.DB, id);
+if (!course) return notFound();
+
+let result: Result | null = Astro.url.searchParams.has('new')
+  ? { done: 'Course added. Now add its dates or videos.' }
+  : null;
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = form.get('action');
+  if (action === 'course') result = await saveCourse(env.DB, id, form);
+  else if (action === 'date') result = await saveDate(env.DB, id, form);
+  else if (action === 'lesson') result = await saveLesson(env.DB, env.STREAM, course, form);
+  else if (action === 'remove-lesson') result = await removeLesson(env.DB, id, form);
+  course = (await courseById(env.DB, id))!;
+}
+const dates = [...(await allDates(env.DB, id)), null];
+const lessons = [...(await allLessons(env.DB, id)), null];
+const paid = !course.free;
+---
+
+<AdminPage heading={course.title} result={result}>
+  <p><a class="tap" href={`/academy/course/${course.slug}`}>See the course page</a></p>
+
+  <section>
+    <h2>Course details</h2>
+    <form class="form wide" method="post" action={`/admin/courses/${id}`}>
+      <input type="hidden" name="action" value="course" />
+      <CourseFields course={course} />
+      <button class="push">Save course</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Dates to book</h2>
+    <p>Times are Cairo time. The place is public. The meeting link is shown only after you confirm the booking.</p>
+    {
+      dates.map((date) => {
+        const key = `date-${date?.id ?? 'new'}`;
+        return (
+          <details open={!date && dates.length === 1}>
+            <summary>
+              {date
+                ? `${showDate(date.starts_on, 'en')}, ${date.mode}, ${date.taken} of ${date.seats} seats taken${date.open ? '' : ' (closed)'}`
+                : 'Add a date'}
+            </summary>
+            <form class="form wide" method="post" action={`/admin/courses/${id}`}>
+              <input type="hidden" name="action" value="date" />
+              {date && <input type="hidden" name="id" value={date.id} />}
+              <div class="row">
+                <div class="field">
+                  <label for={`${key}-start`}>Date and time</label>
+                  <input id={`${key}-start`} name="starts_on" type="datetime-local" required value={date?.starts_on} />
+                </div>
+                <div class="field">
+                  <label for={`${key}-mode`}>Online or offline</label>
+                  <select id={`${key}-mode`} name="mode">
+                    <option value="online" selected={date?.mode === 'online'}>Online</option>
+                    <option value="offline" selected={date?.mode === 'offline'}>Offline, in person</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for={`${key}-seats`}>Seats</label>
+                  <input id={`${key}-seats`} name="seats" inputmode="numeric" required value={date?.seats} />
+                </div>
+              </div>
+              <div class="row">
+                <div class="field">
+                  <label for={`${key}-place`}>Place, for offline</label>
+                  <input id={`${key}-place`} name="place" maxlength="300" value={date?.place} />
+                </div>
+                <div class="field">
+                  <label for={`${key}-link`}>Meeting link, for online</label>
+                  <input id={`${key}-link`} name="join_link" type="url" value={date?.join_link} />
+                </div>
+              </div>
+              <label class="tick">
+                <input type="checkbox" name="open" checked={date ? Boolean(date.open) : true} /> Open for booking
+              </label>
+              <button class="push quiet">{date ? 'Save date' : 'Add date'}</button>
+            </form>
+          </details>
+        );
+      })
+    }
+  </section>
+
+  <section>
+    <h2>Video playlist</h2>
+    <p>
+      {paid
+        ? 'This is a paid course. Tick “Free to watch” on the videos you want to open to everyone. The others open after you confirm the payment, and must be on Cloudflare Stream.'
+        : 'This is free, so everyone can watch every video.'}
+    </p>
+    {
+      lessons.map((lesson) => {
+        const key = `lesson-${lesson?.id ?? 'new'}`;
+        return (
+          <details open={!lesson && lessons.length === 1}>
+            <summary>
+              {lesson ? `${lesson.position || '-'}. ${lesson.title}` : 'Add a video'}{' '}
+              {lesson && paid && <span class:list={['tag', { free: lesson.free }]}>{lesson.free ? 'Free to watch' : 'Paid'}</span>}{' '}
+              {lesson && !lesson.published && <span class="tag">Hidden</span>}
+            </summary>
+            <form class="form wide" method="post" action={`/admin/courses/${id}`}>
+              {lesson && <input type="hidden" name="id" value={lesson.id} />}
+              <div class="row">
+                <div class="field">
+                  <label for={`${key}-title`}>Title</label>
+                  <input id={`${key}-title`} name="title" required maxlength="160" value={lesson?.title} />
+                </div>
+                <div class="field">
+                  <label for={`${key}-position`}>Place in the playlist</label>
+                  <input id={`${key}-position`} name="position" inputmode="numeric" value={lesson ? lesson.position : lessons.length} />
+                </div>
+              </div>
+              <div class="row">
+                <div class="field">
+                  <label for={`${key}-provider`}>Where the video is</label>
+                  <select id={`${key}-provider`} name="provider">
+                    <option value="stream" selected={lesson ? lesson.provider === 'stream' : paid}>Cloudflare Stream</option>
+                    <option value="youtube" selected={lesson ? lesson.provider === 'youtube' : !paid}>YouTube</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for={`${key}-video`}>YouTube address or Stream video ID</label>
+                  <input id={`${key}-video`} name="video" required maxlength="300" value={lesson?.video_id} />
+                </div>
+              </div>
+              <div class="row">
+                {paid ? (
+                  <label class="tick">
+                    <input type="checkbox" name="free" checked={Boolean(lesson?.free)} /> Free to watch
+                  </label>
+                ) : (
+                  <input type="hidden" name="free" value={lesson?.free ? 'on' : ''} />
+                )}
+                <label class="tick">
+                  <input type="checkbox" name="published" checked={lesson ? Boolean(lesson.published) : true} /> Show this video
+                </label>
+              </div>
+              <div class="row">
+                <button class="push quiet" name="action" value="lesson">{lesson ? 'Save video' : 'Add video'}</button>
+                {lesson && (
+                  <button class="push quiet" name="action" value="remove-lesson" formnovalidate>
+                    Remove from site
+                  </button>
+                )}
+              </div>
+            </form>
+          </details>
+        );
+      })
+    }
+  </section>
+</AdminPage>
+
+<style>
+  section > p {
+    max-width: 46em;
+    margin-block-end: 20px;
+  }
+  details {
+    padding-block: 6px;
+    border-block-start: 1px solid var(--line);
+  }
+  summary {
+    padding-block: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  details form {
+    padding-block: 12px 24px;
+  }
+</style>

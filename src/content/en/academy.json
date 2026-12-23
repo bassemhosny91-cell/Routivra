@@ -12,37 +12,21 @@
       "dkim": "Is it unchanged?",
       "dmarc": "What if a check fails?",
       "inbox": "Inbox"
-    }
+    },
+    "bookButton": "Book your seat"
   },
   "courses": {
     "heading": "Courses",
-    "text": "Every course is live, in a small group, with practical work.",
-    "outsideEgypt": "outside Egypt",
-    "waitingList": "Join the waiting list",
-    "items": [
-      {
-        "id": "emailWorkshopPrice",
-        "title": "Email authentication workshop",
-        "text": "For IT admins. Read your own records, find who sends on your behalf, and move safely to a strict policy.",
-        "sessions": "One session",
-        "length": "3 hours"
-      },
-      {
-        "id": "firewallCoursePrice",
-        "title": "Firewall and VPN administration in practice",
-        "text": "For junior engineers. Build policies, connect two sites, read the logs, and plan an upgrade with a way back.",
-        "sessions": "Six sessions",
-        "length": "2 hours each"
-      },
-      {
-        "id": null,
-        "title": "NOC engineer skills",
-        "text": "For graduates and helpdesk staff. Watch a network, judge what matters, and write a handover people can use.",
-        "sessions": "Four sessions",
-        "length": "2 hours each",
-        "status": "Coming later"
-      }
-    ]
+    "text": "Live courses in small groups, with practical work.",
+    "none": "New courses are being prepared.",
+    "otherDates": [
+      "1 date to book",
+      "{n} dates to book"
+    ],
+    "modes": {
+      "online": "Online",
+      "offline": "In person"
+    }
   },
   "teacher": {
     "heading": "Taught by the engineer who does the work",

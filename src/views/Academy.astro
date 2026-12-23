@@ -1,12 +1,17 @@
 ---
+/** Read from the database for each visit, so prices and dates are always current. */
+import { env } from 'cloudflare:workers';
+import { getSetting, listCourses, upcomingDates } from '../academy/courses';
+import { showDate, showPrice } from '../academy/format';
+import Tabs from '../components/academy/Tabs.astro';
 import AcademyDrawing from '../components/AcademyDrawing.astro';
 import Button from '../components/Button.astro';
 import FounderPhoto from '../components/FounderPhoto.astro';
 import Hero from '../components/Hero.astro';
 import ToConfirm from '../components/ToConfirm.astro';
-import { site, type Price } from '../config/site';
+import { site } from '../config/site';
 import { contactLink } from '../config/topics';
-import { locales, withCompany, type Locale } from '../i18n';
+import { fill, locales, withCompany, type Locale } from '../i18n';
 import Base from '../layouts/Base.astro';
 
 interface Props {
@@ -15,16 +20,25 @@ interface Props {
 const { locale } = Astro.props;
 const text = locales[locale].academy;
 const { courses, questions } = text;
-const { firstWorkshopDate, teachingLanguage, recordingAccess } = site.academy;
+const courseText = locales[locale].student.course;
+const { teachingLanguage, recordingAccess } = site.academy;
 const dev = import.meta.env.DEV;
 const waitingList = contactLink('academy-course');
-
-const money = ({ currency, amount }: Price) => `${currency} ${amount.toLocaleString(locale)}`;
 const colours = ['yellow', 'aqua', 'violet'];
-const items = courses.items.map((course) => ({
+
+const [listed, dates, instapay] = await Promise.all([
+  listCourses(env.DB, false),
+  upcomingDates(env.DB),
+  getSetting(env.DB, 'instapay_link'),
+]);
+const items = listed.map((course) => ({
   ...course,
-  price: course.id ? site.academy[course.id as 'emailWorkshopPrice' | 'firewallCoursePrice'] : null,
+  dates: dates.filter(({ course_id }) => course_id === course.id),
 }));
+
+// The heading is about the email workshop, so its button books that course once it is open.
+const workshop = items.find(({ slug }) => slug === 'email-authentication-workshop');
+const firstDate = workshop?.price_egp && instapay ? workshop.dates[0] : undefined;
 
 // A question is left out of a build until its answer is confirmed.
 const answers = [
@@ -49,12 +63,16 @@ const answers = [
 >
   <Hero slot="hero" heading={text.hero.heading} text={text.hero.text} side="1 1 440px" large>
     <Fragment slot="actions">
-      <Button href={waitingList}>{text.hero.button}</Button>
       {
-        (firstWorkshopDate || dev) && (
-          <span class="date">
-            {text.hero.firstDate} {firstWorkshopDate ?? <ToConfirm name="first workshop date" />}
-          </span>
+        firstDate ? (
+          <Fragment>
+            <Button href={`/academy/course/${workshop!.slug}`}>{text.hero.bookButton}</Button>
+            <span class="date">
+              {text.hero.firstDate} {showDate(firstDate.starts_on, locale)}
+            </span>
+          </Fragment>
+        ) : (
+          <Button href={waitingList}>{text.hero.button}</Button>
         )
       }
     </Fragment>
@@ -62,43 +80,44 @@ const answers = [
   </Hero>
 
   <section id="courses" class="wrap academy-section">
+    <Tabs locale={locale} here="courses" />
     <h2>{courses.heading}</h2>
-    <p class="intro">{courses.text}</p>
+    <p class="intro">{items.length ? courses.text : courses.none}</p>
     {
-      items.map(({ id, title, text, sessions, length, status, price }, index) => (
-        <div class="course" style={`border-color: var(--${colours[index]})`}>
+      items.map(({ slug, title, summary, sessions, length, note, price_egp, dates }, index) => (
+        <div class="course" style={`border-color: var(--${colours[index % colours.length]})`}>
           <div class="what">
             <h3>{title}</h3>
-            <p>{text}</p>
+            <p>{summary}</p>
           </div>
           <div class="fact">
             <p>
               <strong>{sessions}</strong>
             </p>
             <p>{length}</p>
+            {dates.length > 0 && (
+              <p>{[...new Set(dates.map(({ mode }) => courses.modes[mode]))].join(', ')}</p>
+            )}
           </div>
           <div class="fact">
-            {price ? (
-              <Fragment>
-                <p>
-                  <strong>{money(price.egypt)}</strong>
-                </p>
-                <p>
-                  {money(price.elsewhere)} {courses.outsideEgypt}
-                </p>
-              </Fragment>
-            ) : (
-              <Fragment>
-                {status && (
-                  <p>
-                    <strong>{status}</strong>
-                  </p>
-                )}
-                {id && dev && <ToConfirm name="course price" />}
-                <p>
-                  <a href={waitingList}>{courses.waitingList}</a>
-                </p>
-              </Fragment>
+            {(price_egp || note) && (
+              <p>
+                <strong>{price_egp ? showPrice(price_egp) : note}</strong>
+              </p>
+            )}
+            {!price_egp && !note && dev && <ToConfirm name="course price" />}
+            {dates.length > 0 && <p>{fill(courses.otherDates[dates.length === 1 ? 0 : 1]!, { n: dates.length })}</p>}
+            <p>
+              <a href={`/academy/course/${slug}`} aria-label={`${courseText.details}: ${title}`}>
+                {courseText.details}
+              </a>
+            </p>
+            {!price_egp && (
+              <p>
+                <a href={waitingList} aria-label={`${courseText.waitingList}: ${title}`}>
+                  {courseText.waitingList}
+                </a>
+              </p>
             )}
           </div>
         </div>

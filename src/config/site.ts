@@ -12,11 +12,6 @@ export interface Price {
   amount: number;
 }
 
-export interface CoursePrice {
-  egypt: Price;
-  elsewhere: Price;
-}
-
 export interface SiteFacts {
   /** Working name used in the approved design. See `nameCheckDone`. */
   companyName: string;
@@ -27,6 +22,11 @@ export interface SiteFacts {
   email: string | null;
   /** International format, for example '+20...'. */
   whatsapp: string | null;
+  /** The number to call, in international format. */
+  phone: string | null;
+  /** Full address of the page, starting with 'https://'. */
+  instagram: string | null;
+  facebook: string | null;
   /** Include the time zone. */
   supportHours: string | null;
   /** How contact messages are delivered. Set it only after /api/contact works. */
@@ -55,17 +55,14 @@ export interface SiteFacts {
   };
   /** true to offer Windows and Linux server monitoring, false to leave it off. */
   serverMonitoring: boolean | null;
+  /** Course prices, dates and the InstaPay link are set in the admin console instead. */
   academy: {
     /** true once the word "Academy" and any training licence are cleared. */
     nameCleared: true | null;
-    emailWorkshopPrice: CoursePrice | null;
-    firewallCoursePrice: CoursePrice | null;
-    firstWorkshopDate: string | null;
     /** For example 'Arabic, with English slides'. */
     teachingLanguage: string | null;
     /** For example '30 days'. */
     recordingAccess: string | null;
-    paymentMethod: string | null;
   };
 }
 
@@ -75,6 +72,9 @@ export const site: SiteFacts = {
   domain: null,
   email: null,
   whatsapp: null,
+  phone: null,
+  instagram: null,
+  facebook: null,
   supportHours: null,
   contactDelivery: null,
   founderPhoto: null,
@@ -96,11 +96,7 @@ export const site: SiteFacts = {
   serverMonitoring: null,
   academy: {
     nameCleared: null,
-    emailWorkshopPrice: null,
-    firewallCoursePrice: null,
-    firstWorkshopDate: null,
     teachingLanguage: null,
     recordingAccess: null,
-    paymentMethod: null,
   },
 };

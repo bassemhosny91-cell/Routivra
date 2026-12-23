@@ -1,0 +1,52 @@
+---
+import '../styles/forms.css';
+import { env } from 'cloudflare:workers';
+import { getSetting } from '../academy/courses';
+import { locales, withCompany } from '../i18n';
+import Base from '../layouts/Base.astro';
+
+export const prerender = false;
+const locale = 'en';
+const text = locales[locale].student.pay;
+const link = await getSetting(env.DB, 'instapay_link');
+---
+
+<Base locale={locale} title={withCompany(text.title)} description={withCompany(text.description)} tone="aqua">
+  <div slot="hero" class="wrap hero">
+    <h1>{text.heading}</h1>
+    <p class="lead">{text.text}</p>
+  </div>
+  <div class="wrap band-section stack">
+    {
+      link ? (
+        <Fragment>
+          <p>{text.note}</p>
+          <a class="push" href={link} rel="noreferrer">
+            {text.button}
+          </a>
+          <p class="hint">{text.egyptOnly}</p>
+        </Fragment>
+      ) : (
+        <Fragment>
+          <p class="message">{text.closed}</p>
+          <a class="tap" href="/contact">
+            {text.contact}
+          </a>
+        </Fragment>
+      )
+    }
+    <p>{text.courses} <a href="/academy/my">{text.mine}</a></p>
+  </div>
+</Base>
+
+<style>
+  .hero {
+    padding-block: 48px 64px;
+  }
+  .lead {
+    margin-block-start: 16px;
+  }
+  .push {
+    text-decoration: none;
+  }
+</style>

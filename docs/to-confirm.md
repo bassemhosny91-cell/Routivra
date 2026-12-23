@@ -10,6 +10,9 @@ Bassem fills in the last column. Claude Code keeps each value `null` in `src/con
 | Domain | None | Do not buy before the name check | |
 | Business email | [YOUR BUSINESS EMAIL] | Missing | |
 | WhatsApp number | [YOUR NUMBER] | Missing | |
+| Phone number to call | None | Asked for by Bassem on 23 December 2026. Missing | |
+| Instagram page address | None | Asked for by Bassem. Missing | |
+| Facebook page address | None | Asked for by Bassem. Missing | |
 | Working and support hours, with time zone | [YOUR WORKING HOURS] | Missing | |
 | Where contact messages are sent | None | Not chosen | |
 | Photo of Bassem | Empty frame | Missing | |
@@ -36,7 +39,10 @@ While reply times are `null`, hide the reply-time table in a production build. W
 | First workshop date | [YOUR DATE] | Missing | |
 | Teaching language | Arabic, with English slides | Assumed | |
 | Recording access | 30 days | Draft | |
-| How students pay | None | Not chosen. Stripe did not list Egypt or Kuwait on 23 December 2026 | |
+| How students pay | InstaPay | Chosen by Bassem on 23 December 2026. The link itself is missing: add it in the admin console | InstaPay |
+| How students outside Egypt pay | None | Open. InstaPay needs an Egyptian bank account or wallet | |
+
+Course prices, dates and the InstaPay link are set in the admin console, not in `src/config/site.ts`.
 
 If these are open at launch, build the Academy page with a waiting list and no prices.
 
@@ -50,3 +56,5 @@ If these are open at launch, build the Academy page with a waiting list and no p
 ## Confirmed by Bassem
 
 - The Route map look.
+- On 23 December 2026: student accounts, paid videos, booking and the admin console are built into this site, not on a separate course platform. This replaces the course platform advice in `CLAUDE.md`.
+- On 23 December 2026: free videos on YouTube, paid videos on a protected video service, and managed cloud hosting such as Cloudflare. Nothing is bought yet.

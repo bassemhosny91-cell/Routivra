@@ -1,0 +1,58 @@
+---
+import { locales, type Locale } from '../../i18n';
+
+interface Props {
+  locale: Locale;
+  here: 'courses' | 'free';
+}
+const { locale, here } = Astro.props;
+const text = locales[locale].student.tabs;
+const tabs = [
+  { id: 'courses', href: '/academy#courses' },
+  { id: 'free', href: '/academy/free#courses' },
+] as const;
+---
+
+<nav aria-label={text.label}>
+  <ul role="list">
+    {
+      tabs.map(({ id, href }) => (
+        <li>
+          <a href={href} aria-current={id === here ? 'page' : undefined}>
+            {text[id]}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  nav {
+    margin-block-end: 48px;
+    border-block-end: 2px solid var(--navy);
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  a {
+    display: block;
+    padding: 14px 24px;
+    border-start-start-radius: var(--radius);
+    border-start-end-radius: var(--radius);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  a[aria-current] {
+    background: var(--navy);
+    color: var(--white);
+  }
+</style>

@@ -1,0 +1,55 @@
+---
+import { env } from 'cloudflare:workers';
+import { checkLogin, cleanEmail, passwordLimits, startSession, tooManyTries } from '../../academy/auth';
+import { setSession } from '../../academy/cookie';
+import { safeNext } from '../../academy/links';
+import { locales } from '../../i18n';
+import AcademyPage from '../../layouts/AcademyPage.astro';
+
+export const prerender = false;
+const locale = 'en';
+const { login: text, reset } = locales[locale].student;
+const next = safeNext(Astro.url.searchParams.get('next'));
+if (Astro.locals.user && Astro.request.method === 'GET') return Astro.redirect(next, 303);
+
+let email = '';
+let problem = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  email = String(form.get('email') ?? '').slice(0, 254);
+  const password = String(form.get('password') ?? '').slice(0, passwordLimits.max);
+  const address = Astro.request.headers.get('CF-Connecting-IP') ?? 'local';
+  const tries = await Promise.all([
+    tooManyTries(env.DB, `login ${address} ${cleanEmail(email)}`, 8),
+    tooManyTries(env.DB, `login ${address}`, 40),
+  ]);
+  const user = tries.includes(true) ? null : await checkLogin(env.DB, email, password);
+  if (user) {
+    setSession(Astro.cookies, await startSession(env.DB, user));
+    return Astro.redirect(user.role === 'admin' && next === '/academy/my' ? '/admin' : next, 303);
+  }
+  problem = tries.includes(true) ? text.slow : text.wrong;
+}
+---
+
+<AcademyPage locale={locale} title={text.title} description={text.description} heading={text.heading}>
+  <div class="stack">
+    {Astro.url.searchParams.has('changed') && !problem && <p class="message good" role="status">{reset.done}</p>}
+    {problem && <p class="message" role="alert">{problem}</p>}
+    <form class="form" method="post">
+      <div class="field">
+        <label for="email">{text.email}</label>
+        <input id="email" name="email" type="email" autocomplete="username" required value={email} />
+      </div>
+      <div class="field">
+        <label for="password">{text.password}</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required />
+      </div>
+      <button class="push">{text.button}</button>
+    </form>
+    <p>
+      {text.new} <a class="tap" href={`/academy/register?next=${encodeURIComponent(next)}`}>{text.register}</a>
+    </p>
+    <p>{text.forgot} <a href="/contact?topic=academy-course">{text.contact}</a></p>
+  </div>
+</AcademyPage>

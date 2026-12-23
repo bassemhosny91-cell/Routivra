@@ -1,0 +1,166 @@
+---
+import { env } from 'cloudflare:workers';
+import {
+  canWatch, courseBySlug, courseLessons, getSetting, ownsCourse, placeOrder, upcomingDates,
+  type BookingProblem,
+} from '../../../academy/courses';
+import { showDate, showPrice } from '../../../academy/format';
+import { loginFirst, notFound } from '../../../academy/links';
+import { contactLink } from '../../../config/topics';
+import { fill, locales } from '../../../i18n';
+import AcademyPage from '../../../layouts/AcademyPage.astro';
+
+export const prerender = false;
+const locale = 'en';
+const text = locales[locale].student.course;
+const { user } = Astro.locals;
+const course = await courseBySlug(env.DB, Astro.params.slug!);
+const owns = course ? await ownsCourse(env.DB, user, course.id) : false;
+if (!course || (!course.published && !owns)) return notFound();
+const here = `/academy/course/${course.slug}`;
+
+let problem: BookingProblem | undefined;
+if (Astro.request.method === 'POST') {
+  if (!user) return Astro.redirect(loginFirst(here), 303);
+  const chosen = String((await Astro.request.formData()).get('date') ?? '');
+  const result = await placeOrder(env.DB, user, course.id, /^\d+$/.test(chosen) ? Number(chosen) : null);
+  if ('code' in result) return Astro.redirect(`/academy/order/${result.code}`, 303);
+  problem = result.problem;
+}
+
+const dates = (await upcomingDates(env.DB)).filter(({ course_id }) => course_id === course.id);
+const lessons = await courseLessons(env.DB, course.id);
+const priced = Boolean(course.free || course.price_egp);
+const payable = Boolean(course.free || (await getSetting(env.DB, 'instapay_link')));
+const bookable = priced && payable;
+const facts = [course.sessions, course.length].filter(Boolean).join(', ');
+---
+
+<AcademyPage locale={locale} title={fill(text.title, { title: course.title })} description={course.summary} heading={course.title} text={course.summary}>
+  <p slot="hero" class="facts">
+    {facts && <span>{facts}</span>}
+    <strong>{course.free ? text.free : course.price_egp ? showPrice(course.price_egp) : course.note || text.noPrice}</strong>
+  </p>
+
+  <div class="sections">
+    {problem && <p class="message" role="alert">{text.problems[problem]}</p>}
+    {owns && !course.free && <p class="message good">{text.owned}</p>}
+    {priced && !payable && !owns && <p class="message">{text.paymentClosed}</p>}
+
+    {
+      (!course.free || dates.length > 0) && (
+        <section>
+          <h2>{text.dates}</h2>
+          {dates.length > 0 ? (
+            <Fragment>
+              <p>{text.datesText}</p>
+              <ul class="items" role="list">
+                {dates.map(({ id, starts_on, mode, place, seats, taken }) => {
+                  const left = Math.max(seats - taken, 0);
+                  return (
+                    <li class="item">
+                      <div>
+                        <p>
+                          <strong>{showDate(starts_on, locale)}</strong>
+                        </p>
+                        <p>
+                          {text[mode]}
+                          {mode === 'offline' && `, ${place}`}
+                        </p>
+                        <p class="hint">{left ? fill(text.seats[left === 1 ? 0 : 1]!, { n: left }) : text.full}</p>
+                      </div>
+                      {bookable && left > 0 &&
+                        (user ? (
+                          <form method="post">
+                            <input type="hidden" name="date" value={id} />
+                            <button class="push">{text.book}</button>
+                          </form>
+                        ) : (
+                          <a class="tap" href={loginFirst(here)}>
+                            {text.login}
+                          </a>
+                        ))}
+                    </li>
+                  );
+                })}
+              </ul>
+              {dates.some(({ mode }) => mode === 'online') && <p class="hint">{text.onlineText}</p>}
+            </Fragment>
+          ) : (
+            <p>{text.noDates}</p>
+          )}
+          {(!bookable || dates.length === 0) && (
+            <a class="tap" href={contactLink('academy-course')}>
+              {text.waitingList}
+            </a>
+          )}
+        </section>
+      )
+    }
+
+    {
+      lessons.length > 0 && (
+        <section>
+          <h2>{text.lessons}</h2>
+          {!course.free && !owns && <p>{text.lessonsText}</p>}
+          <ol class="items" role="list">
+            {lessons.map((lesson, index) => {
+              const open = canWatch(course, lesson, owns);
+              return (
+                <li class="item">
+                  <p>
+                    <strong>{index + 1}.</strong> {lesson.title}{' '}
+                    {open && !owns && !course.free && <span class="tag free">{text.free}</span>}
+                  </p>
+                  {open ? (
+                    <a class="tap" href={`/academy/watch/${lesson.id}`} aria-label={`${text.watch}: ${lesson.title}`}>
+                      {text.watch}
+                    </a>
+                  ) : (
+                    <span class="hint">{text.locked}</span>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+          {bookable && !course.free && !owns && (
+            <div class="stack buy">
+              {user ? (
+                <form method="post">
+                  <button class="push">
+                    {text.buy}, {showPrice(course.price_egp!)}
+                  </button>
+                </form>
+              ) : (
+                <a class="tap" href={loginFirst(here)}>
+                  {text.loginBuy}
+                </a>
+              )}
+              {dates.length > 0 && <p class="hint">{text.buyText}</p>}
+            </div>
+          )}
+        </section>
+      )
+    }
+  </div>
+</AcademyPage>
+
+<style>
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 24px;
+    margin-block-start: 20px;
+  }
+  .sections {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 48px;
+  }
+  .items {
+    margin-block: 20px 14px;
+  }
+  .buy {
+    margin-block-start: 24px;
+  }
+</style>

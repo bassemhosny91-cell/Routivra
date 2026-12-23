@@ -1,0 +1,149 @@
+---
+import { env } from 'cloudflare:workers';
+import { cancelOrder, getSetting, reportPayment, seatIsLost, studentOrder } from '../../../academy/courses';
+import { showDate, showMoment, showPrice } from '../../../academy/format';
+import { loginFirst, notFound } from '../../../academy/links';
+import { contactLink } from '../../../config/topics';
+import { fill, locales } from '../../../i18n';
+import AcademyPage from '../../../layouts/AcademyPage.astro';
+
+export const prerender = false;
+const locale = 'en';
+const { order: text, course: courseText, mine } = locales[locale].student;
+const { user } = Astro.locals;
+const code = Astro.params.code!;
+const here = `/academy/order/${code}`;
+if (!user) return Astro.redirect(loginFirst(here), 303);
+const order = await studentOrder(env.DB, user, code);
+if (!order) return notFound();
+
+let problem = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  if (form.get('action') === 'cancel') {
+    await cancelOrder(env.DB, user, code);
+    return Astro.redirect(here, 303);
+  }
+  const reference = String(form.get('reference') ?? '').replace(/\s+/g, ' ').trim().slice(0, 80);
+  if (reference) {
+    await reportPayment(env.DB, user, code, reference);
+    return Astro.redirect(here, 303);
+  }
+  problem = text.referenceProblem;
+}
+
+const { status } = order;
+const link = status === 'waiting' ? await getSetting(env.DB, 'instapay_link') : null;
+const lost = seatIsLost(order);
+const amount = showPrice(order.amount_egp);
+const held = order.date_id !== null && order.hold_until > Date.now();
+---
+
+<AcademyPage locale={locale} title={fill(text.title, { code })} description={text.description} heading={fill(text.heading, { code })} text={order.title}>
+  <div class="stack">
+    <div>
+      <p>
+        <strong>{order.starts_on ? showDate(order.starts_on, locale) : mine.recorded}</strong>
+        {order.starts_on && ` (${courseText[order.mode]})`}
+      </p>
+      {order.place && <p>{text.place} {order.place}</p>}
+      {order.amount_egp > 0 && <p>{text.amount}: <strong>{amount}</strong></p>}
+    </div>
+
+    {status === 'confirmed' && <p class="message good">{text.confirmed}</p>}
+    {status === 'reported' && <p class="message good">{text.reported} {text.yourReference} {order.payment_ref}</p>}
+    {(status === 'rejected' || status === 'cancelled') && <p class="message">{text[status]}</p>}
+
+    {
+      status === 'confirmed' && (
+        <Fragment>
+          {order.mode === 'online' &&
+            (order.join_link ? (
+              <a class="push button" href={order.join_link} rel="noreferrer">
+                {text.meeting}
+              </a>
+            ) : (
+              <p>{text.meetingLater}</p>
+            ))}
+          <a class="tap" href={`/academy/course/${order.slug}`}>
+            {text.lessons}
+          </a>
+        </Fragment>
+      )
+    }
+
+    {
+      status === 'waiting' && (
+        <Fragment>
+          {lost ? (
+            <p class="message">{text.lost}</p>
+          ) : link ? (
+            <Fragment>
+              <h2>{text.steps}</h2>
+              <ol class="steps">
+                <li>{fill(text.step1, { amount })}</li>
+                <li>{fill(text.step2, { code })}</li>
+                <li>{text.step3}</li>
+              </ol>
+              <a class="push button" href={link} rel="noreferrer" target="_blank">
+                {text.pay}
+              </a>
+              <p class="hint">{text.egyptOnly}</p>
+              {held && <p>{fill(text.held, { time: showMoment(order.hold_until, locale) })}</p>}
+            </Fragment>
+          ) : (
+            <p class="message">{text.closed}</p>
+          )}
+          {problem && (
+            <p class="message" role="alert" id="problem">
+              {problem}
+            </p>
+          )}
+          <form class="form" method="post">
+            <div class="field">
+              <label for="reference">{text.reference}</label>
+              <input id="reference" name="reference" type="text" required maxlength="80" autocomplete="off" />
+            </div>
+            <button class="push quiet">{text.report}</button>
+          </form>
+          <form method="post">
+            <input type="hidden" name="action" value="cancel" />
+            <button class="link">{text.cancel}</button>
+          </form>
+        </Fragment>
+      )
+    }
+    <p class="ends">
+      <a class="tap" href="/academy/my">{text.back}</a>
+      <a class="tap" href={contactLink('academy-course')}>{text.contact}</a>
+    </p>
+  </div>
+</AcademyPage>
+
+<style>
+  .steps {
+    margin: 0;
+    padding-inline-start: 24px;
+  }
+  .steps li {
+    margin-block-end: 8px;
+  }
+  .button {
+    text-decoration: none;
+  }
+  .link {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .ends {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 28px;
+  }
+</style>

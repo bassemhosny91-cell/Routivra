@@ -26,6 +26,11 @@ const { dir, common } = locales[locale];
     <meta name="description" content={description} />
     {/* Stays on every page until Bassem says the site is ready. */}
     <meta name="robots" content="noindex" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {Astro.site && <meta property="og:image" content={new URL('/share.png', Astro.site).href} />}
+    {Astro.site && <meta name="twitter:card" content="summary_large_image" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script is:inline>
       document.documentElement.classList.add('js');

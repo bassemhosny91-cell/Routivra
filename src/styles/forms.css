@@ -1,0 +1,136 @@
+/* Forms and lists on the student and admin pages. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+}
+.stack > * {
+  max-width: 100%;
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  max-width: 460px;
+}
+.form.wide {
+  max-width: none;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px 18px;
+}
+.row > .field {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.field label,
+.field .label {
+  display: block;
+  font-weight: 500;
+}
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: 48px;
+  margin-block-start: 6px;
+  padding: 10px 14px;
+  border: 2px solid var(--navy);
+  border-radius: var(--radius);
+  background: var(--white);
+  color: var(--navy);
+  font: inherit;
+}
+.hint {
+  font-size: var(--size-small);
+}
+.tick {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 500;
+}
+.tick input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--navy);
+}
+.push {
+  align-self: flex-start;
+  min-height: 48px;
+  padding: 11px 24px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--yellow);
+  color: var(--navy);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.push.quiet {
+  padding: 9px 18px;
+  border: 2px solid currentColor;
+  background: none;
+  color: inherit;
+}
+.push:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.message {
+  width: 100%;
+  padding: 14px 18px;
+  border-inline-start: var(--cable) solid var(--violet);
+  background: #fbeef5;
+  font-weight: 500;
+}
+.message.good {
+  border-color: var(--aqua);
+  background: #e8f7f8;
+}
+.items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 32px;
+  padding-block: 20px;
+  border-block-start: 1px solid var(--line);
+}
+.item:first-child {
+  border-block-start: 2px solid var(--navy);
+}
+.item > :first-child {
+  flex: 1 1 320px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: var(--radius);
+  background: var(--navy);
+  color: var(--white);
+  font-size: var(--size-small);
+  font-weight: 500;
+}
+.tag.free {
+  background: var(--aqua);
+  color: var(--navy);
+}
+.tap {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

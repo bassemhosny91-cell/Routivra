@@ -1,0 +1,52 @@
+---
+import { env } from 'cloudflare:workers';
+import { allCourses, saveCourse, type Result } from '../../../academy/admin';
+import { showPrice } from '../../../academy/format';
+import CourseFields from '../../../components/academy/CourseFields.astro';
+import AdminPage from '../../../layouts/AdminPage.astro';
+
+export const prerender = false;
+let result: Result | null = null;
+if (Astro.request.method === 'POST') {
+  const saved = await saveCourse(env.DB, null, await Astro.request.formData());
+  if (saved.id) return Astro.redirect(`/admin/courses/${saved.id}?new=1`, 303);
+  result = saved;
+}
+const courses = await allCourses(env.DB);
+---
+
+<AdminPage heading="Courses" result={result}>
+  <ul class="items" role="list">
+    {
+      courses.map((course) => (
+        <li class="item">
+          <div>
+            <h2>{course.title}</h2>
+            <p>
+              {course.kind === 'tutorial' ? 'Free tutorial' : course.free ? 'Free course' : course.price_egp ? showPrice(course.price_egp) : 'No price: waiting list'}, {course.dates} upcoming {course.dates === 1 ? 'date' : 'dates'}, {course.lessons} {course.lessons === 1 ? 'video' : 'videos'}
+            </p>
+            {!course.published && <p><span class="tag">Hidden</span></p>}
+          </div>
+          <a class="tap" href={`/admin/courses/${course.id}`} aria-label={`Edit ${course.title}`}>Edit</a>
+        </li>
+      ))
+    }
+  </ul>
+  <section>
+    <h2 class="add">Add a course or tutorial</h2>
+    <form class="form wide" method="post">
+      <CourseFields />
+      <button class="push">Add course</button>
+    </form>
+  </section>
+</AdminPage>
+
+<style>
+  .item h2 {
+    margin-block-end: 4px;
+    font-size: 19px;
+  }
+  .add {
+    margin-block-end: 20px;
+  }
+</style>

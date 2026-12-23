@@ -1,0 +1,69 @@
+---
+/** Phone, WhatsApp, social pages and InstaPay. Addresses come from src/config/site.ts. */
+import { site } from '../config/site';
+import { locales, type Locale } from '../i18n';
+import ToConfirm from './ToConfirm.astro';
+
+interface Props {
+  locale: Locale;
+}
+const text = locales[Astro.props.locale].home.reach;
+const digits = (phone: string | null) => phone?.replace(/\D/g, '');
+const links = [
+  { label: text.whatsapp, name: 'WhatsApp number', href: site.whatsapp && `https://wa.me/${digits(site.whatsapp)}` },
+  { label: text.phone, name: 'phone number', href: site.phone && `tel:+${digits(site.phone)}` },
+  { label: text.instagram, name: 'Instagram page', href: site.instagram },
+  { label: text.facebook, name: 'Facebook page', href: site.facebook },
+  { label: text.pay, name: '', href: '/pay' },
+].filter(({ href }) => href || import.meta.env.DEV);
+---
+
+<section class="wrap reach">
+  <h2>{text.heading}</h2>
+  <ul role="list">
+    {
+      links.map(({ label, name, href }) => (
+        <li>{href ? <a href={href}>{label}</a> : <span>{label} <ToConfirm name={name} /></span>}</li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .reach {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 40px;
+    padding-block-end: var(--band-space);
+  }
+  h2 {
+    margin: 0;
+    font-size: var(--size-h3);
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  a,
+  span {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    min-height: 48px;
+    padding: 9px 18px;
+    border: 2px solid var(--navy);
+    border-radius: var(--radius);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+</style>

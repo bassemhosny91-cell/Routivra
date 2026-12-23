@@ -1,0 +1,4 @@
+# Copy this file to .dev.vars for your own computer. Never commit .dev.vars.
+# A long random text (20 characters or more). It lets you create the first
+# admin account at /admin/setup, and stops working once an admin exists.
+ADMIN_SETUP_CODE=

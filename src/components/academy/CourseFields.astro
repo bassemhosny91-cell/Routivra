@@ -1,0 +1,38 @@
+---
+import type { Course } from '../../academy/types';
+
+interface Props {
+  course?: Course;
+}
+const { course } = Astro.props;
+const type = course?.kind === 'tutorial' ? 'tutorial' : course?.free ? 'free' : 'paid';
+---
+
+<div class="field"><label for="title">Title, without vendor names</label><input id="title" name="title" required maxlength="120" value={course?.title} /></div>
+<div class="field">
+  <label for="summary">Description</label>
+  <textarea id="summary" name="summary" rows="3" required maxlength="600">{course?.summary}</textarea>
+</div>
+<div class="row">
+  <div class="field">
+    <label for="type">Type</label>
+    <select id="type" name="type">
+      <option value="paid" selected={type === 'paid'}>Paid course</option>
+      <option value="free" selected={type === 'free'}>Free course</option>
+      <option value="tutorial" selected={type === 'tutorial'}>Free tutorial</option>
+    </select>
+  </div>
+  <div class="field">
+    <label for="price">Price in EGP (empty: waiting list)</label>
+    <input id="price" name="price" inputmode="numeric" value={course?.price_egp ?? ''} />
+  </div>
+</div>
+<div class="row">
+  <div class="field"><label for="sessions">Sessions, like “Six sessions”</label><input id="sessions" name="sessions" maxlength="60" value={course?.sessions} /></div>
+  <div class="field"><label for="length">Length, like “2 hours each”</label><input id="length" name="length" maxlength="60" value={course?.length} /></div>
+</div>
+<div class="row">
+  <div class="field"><label for="note">Note while there is no price, like “Coming later”</label><input id="note" name="note" maxlength="60" value={course?.note} /></div>
+  <div class="field"><label for="position">Place in the list (1 is first)</label><input id="position" name="position" inputmode="numeric" value={course?.position ?? ''} /></div>
+</div>
+<label class="tick"><input type="checkbox" name="published" checked={Boolean(course?.published)} /> Show this course on the website</label>
