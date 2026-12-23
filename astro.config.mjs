@@ -14,7 +14,8 @@ export default defineConfig({
   integrations: domain
     ? [sitemap({ filter: (page) => !/\/(admin|pay|academy\/(login|my|register|reset))/.test(page) })]
     : [],
-  adapter: node({ mode: 'standalone', bodySizeLimit: 1024 * 1024 }),
+  // Pages are sent whole, so a page that fails says so instead of stopping halfway.
+  adapter: node({ mode: 'standalone', bodySizeLimit: 1024 * 1024, experimentalDisableStreaming: true }),
   image: { service: passthroughImageService() },
   session: false,
   // Behind Hostinger's proxy, these are the only names the site answers to as itself.
