@@ -1,0 +1,34 @@
+---
+/** Placeholder until Bassem supplies the legal text. */
+import ToConfirm from '../components/ToConfirm.astro';
+import { locales, withCompany, type Locale } from '../i18n';
+import Base from '../layouts/Base.astro';
+
+interface Props {
+  locale: Locale;
+  page: 'privacy' | 'terms' | 'refunds';
+}
+const { locale, page } = Astro.props;
+const { note, ...pages } = locales[locale].legal;
+const text = pages[page];
+const academy = page === 'refunds';
+---
+
+<Base
+  locale={locale}
+  title={withCompany(text.title)}
+  description={withCompany(text.description)}
+  tone={academy ? 'violet' : 'aqua'}
+  section={academy ? 'academy' : 'company'}
+>
+  <div slot="hero" class="wrap hero"><h1>{text.heading}</h1></div>
+  <div class="wrap section">
+    <p>{note} <ToConfirm name={`${text.heading.toLowerCase()} text`} /></p>
+  </div>
+</Base>
+
+<style>
+  .hero {
+    padding-block: 48px 64px;
+  }
+</style>

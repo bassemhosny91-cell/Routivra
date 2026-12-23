@@ -20,7 +20,7 @@ const drawing = { ...text.hero.drawing, alt: withCompany(text.hero.drawing.alt) 
 <Base locale={locale} title={withCompany(text.title)} description={text.description} tone="navy">
   <Hero slot="hero" heading={text.hero.heading} text={text.hero.text}>
     <Button slot="actions" href={contactLink('partner-hours')}>{text.hero.button}</Button>
-    <PartnersDrawing slot="drawing" text={drawing} />
+    <PartnersDrawing slot="side" text={drawing} />
   </Hero>
 
   <section class="wrap section">
@@ -28,7 +28,7 @@ const drawing = { ...text.hero.drawing, alt: withCompany(text.hero.drawing.alt) 
     <div class="columns ways">
       {
         text.ways.items.map(({ title, text }, index) => (
-          <CableColumn index={index}>
+          <CableColumn index={index} tight>
             <h3>{title}</h3>
             <p>{text}</p>
           </CableColumn>
@@ -52,9 +52,6 @@ const drawing = { ...text.hero.drawing, alt: withCompany(text.hero.drawing.alt) 
   .ways {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
     gap: 32px;
-  }
-  .ways > :global(div) {
-    padding-block-start: 18px;
   }
   h3 {
     margin-block-end: 8px;

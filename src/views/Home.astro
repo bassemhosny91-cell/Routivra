@@ -30,12 +30,12 @@ const watched =
 ---
 
 <Base locale={locale} title={withCompany(text.title)} description={text.description} tone="aqua">
-  <Hero slot="hero" heading={text.hero.heading} text={text.hero.text} drawingToEdge>
+  <Hero slot="hero" heading={text.hero.heading} text={text.hero.text} drawingToEdge side="1 1 440px">
     <Fragment slot="actions">
       <Button href={contactLink('health-check')}>{text.hero.button}</Button>
       <a class="plain" href="/managed-services">{text.hero.link}</a>
     </Fragment>
-    <HomeDrawing slot="drawing" text={text.hero.drawing} />
+    <HomeDrawing slot="side" text={text.hero.drawing} />
   </Hero>
 
   <section class="wrap section">

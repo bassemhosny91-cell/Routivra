@@ -1,9 +1,14 @@
 import { site } from './config/site';
+import about from './content/en/about.json';
+import academy from './content/en/academy.json';
 import common from './content/en/common.json';
+import contact from './content/en/contact.json';
 import home from './content/en/home.json';
 import itPartners from './content/en/it-partners.json';
+import legal from './content/en/legal.json';
 import managedServices from './content/en/managed-services.json';
 import nocMonitoring from './content/en/noc-monitoring.json';
+import notFound from './content/en/not-found.json';
 import services from './content/en/services.json';
 import shared from './content/en/shared.json';
 
@@ -21,6 +26,11 @@ export const locales = {
     managedServices,
     nocMonitoring,
     itPartners,
+    academy,
+    about,
+    contact,
+    legal,
+    notFound,
   },
 } as const;
 

@@ -1,0 +1,51 @@
+{
+  "title": "About Bassem Hosny and {company}",
+  "description": "{company} was started by Bassem Hosny, a senior network and security engineer with 12+ years in enterprise networks.",
+  "hero": {
+    "heading": "You work with the engineer, not a sales team",
+    "text": "{company} was started by Bassem Hosny, a senior network and security engineer with 12+ years in enterprise networks, including banking and managed services.",
+    "button": "Contact me"
+  },
+  "work": {
+    "heading": "Work from Bassem’s career",
+    "text": "Client names are left out on purpose.",
+    "items": [
+      {
+        "title": "A university’s email moved to a new platform",
+        "text": "One domain and 22 subdomains, including sender authentication and encrypted delivery with Microsoft 365."
+      },
+      {
+        "title": "Only known devices on the network",
+        "text": "Sign-in and device health checks for wired, wireless and VPN users on an enterprise network."
+      },
+      {
+        "title": "A second path between sites",
+        "text": "A backup site-to-site VPN designed and documented, using extra public addresses and address translation."
+      }
+    ]
+  },
+  "more": [
+    {
+      "heading": "How we work",
+      "text": [
+        "Nothing changes without your written approval.",
+        "Every change has a backup and a way back.",
+        "You get a clear price before we start.",
+        "You own your licences, your passwords and your documents."
+      ]
+    },
+    {
+      "heading": "What we don’t promise",
+      "text": [
+        "We don’t run a 24/7 security operations centre.",
+        "Our monitoring runs all day and night, and people respond in agreed support hours.",
+        "If a job needs a specialist we don’t have, we tell you before you sign."
+      ]
+    }
+  ],
+  "closing": {
+    "heading": "Learn from the same engineer",
+    "text": "{company} Academy runs small live courses for IT teams and new engineers.",
+    "button": "See the courses"
+  }
+}

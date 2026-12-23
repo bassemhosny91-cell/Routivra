@@ -1,0 +1,46 @@
+---
+import Button from '../components/Button.astro';
+import { locales, withCompany, type Locale } from '../i18n';
+import Base from '../layouts/Base.astro';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const text = locales[locale].notFound;
+---
+
+<Base
+  locale={locale}
+  title={withCompany(text.title)}
+  description={withCompany(text.description)}
+  tone="aqua"
+>
+  <div slot="hero" class="wrap hero">
+    <h1>{text.heading}</h1>
+    <p class="lead">{text.text}</p>
+    <div class="links">
+      <Button href="/">{text.home}</Button>
+      <a href="/contact">{text.contact}</a>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .hero {
+    padding-block: 48px 96px;
+  }
+  .lead {
+    margin-block: 22px 30px;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+  }
+  .links > a:last-child {
+    padding-block: 12px;
+    font-weight: 500;
+  }
+</style>

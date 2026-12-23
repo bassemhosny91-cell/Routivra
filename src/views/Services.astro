@@ -17,7 +17,7 @@ const text = locales[locale].services;
 <Base locale={locale} title={withCompany(text.title)} description={text.description} tone="aqua">
   <Hero slot="hero" heading={text.hero.heading} text={text.hero.text}>
     <Button slot="actions" href={contactLink('project-quote')}>{text.hero.button}</Button>
-    <ServicesDrawing slot="drawing" text={text.hero.drawing} />
+    <ServicesDrawing slot="side" text={text.hero.drawing} />
   </Hero>
 
   <div class="wrap services">

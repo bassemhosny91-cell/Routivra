@@ -1,0 +1,77 @@
+{
+  "title": "Contact {company}",
+  "description": "Ask for a firewall health check, a project quote, a monthly plan, monitoring or engineering hours. A few lines are enough.",
+  "hero": {
+    "heading": "Tell us what is slowing you down",
+    "text": "A few lines are enough. We will reply with questions or a time to talk."
+  },
+  "details": {
+    "email": "Email:",
+    "whatsapp": "WhatsApp:",
+    "hours": "Hours:"
+  },
+  "form": {
+    "label": "Contact form",
+    "name": "Your name",
+    "company": "Company",
+    "optional": "(optional)",
+    "email": "Work email",
+    "topic": "What do you need?",
+    "message": "Tell us a little more",
+    "website": "Leave this field empty",
+    "topics": {
+      "health-check": "Firewall health check",
+      "project-quote": "A project quote",
+      "monthly-plan": "A monthly plan",
+      "noc-monitoring": "NOC monitoring",
+      "partner-hours": "Engineering hours for a partner",
+      "academy-course": "An academy course"
+    },
+    "warning": "Please don’t send passwords or configuration files here.",
+    "button": "Send message",
+    "notConnected": "This form is not connected yet. Messages cannot be sent from it.",
+    "needsScript": "This form needs JavaScript, which is switched off in your browser.",
+    "status": {
+      "notConnected": "Your message was not sent, because this form is not connected yet.",
+      "sending": "Sending your message.",
+      "sent": "Your message was sent. We will reply by email.",
+      "failed": "Your message was not sent. Your text is still here, so please try again.",
+      "check": "Your message was not sent. Please check the marked fields."
+    },
+    "problems": {
+      "name": {
+        "required": "Enter your name.",
+        "tooLong": "Use a shorter name."
+      },
+      "company": {
+        "tooLong": "Use a shorter company name."
+      },
+      "email": {
+        "required": "Enter your work email.",
+        "invalid": "Enter an email address like name@company.com.",
+        "tooLong": "Use a shorter email address."
+      },
+      "topic": {
+        "invalid": "Choose one of the topics."
+      },
+      "message": {
+        "required": "Write a short message.",
+        "tooLong": "Use fewer than 5,000 characters."
+      }
+    }
+  },
+  "next": [
+    {
+      "title": "What happens next",
+      "text": "We read your message, ask anything we need to know, and suggest a time to talk."
+    },
+    {
+      "title": "The first call",
+      "text": "Bring a rough idea of your sites, your equipment and the problem. A diagram helps but isn’t needed."
+    },
+    {
+      "title": "Before we touch anything",
+      "text": "You get a written scope and price. Work starts after you approve them."
+    }
+  ]
+}

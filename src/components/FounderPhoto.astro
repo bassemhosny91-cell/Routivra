@@ -1,0 +1,44 @@
+---
+/** An empty, labelled frame until the photo is set in src/config/site.ts. */
+import { site } from '../config/site';
+import { locales, type Locale } from '../i18n';
+import ToConfirm from './ToConfirm.astro';
+
+interface Props {
+  locale: Locale;
+  /** Width divided by height, for example '4 / 5'. */
+  shape: string;
+}
+const { locale, shape } = Astro.props;
+const { photo } = locales[locale].common;
+---
+
+<div class="frame" style={`aspect-ratio: ${shape}`}>
+  {
+    site.founderPhoto ? (
+      <img src={site.founderPhoto} alt={photo.alt} />
+    ) : import.meta.env.DEV ? (
+      <ToConfirm name="photo of Bassem" />
+    ) : (
+      photo.empty
+    )
+  }
+</div>
+
+<style>
+  .frame {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--aqua-light);
+    color: var(--navy);
+  }
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+</style>

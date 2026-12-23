@@ -6,15 +6,20 @@ interface Props {
   index?: number;
   /** Use this instead when the design has another order. */
   colour?: (typeof colours)[number];
+  /** Slightly less space under the cable. */
+  tight?: boolean;
 }
-const { index = 0, colour = colours[index % colours.length] } = Astro.props;
+const { index = 0, colour = colours[index % colours.length], tight = false } = Astro.props;
 ---
 
-<div style={`border-color: var(--${colour})`}><slot /></div>
+<div class:list={{ tight }} style={`border-color: var(--${colour})`}><slot /></div>
 
 <style>
   div {
     border-block-start: var(--cable) solid;
     padding-block-start: 20px;
+  }
+  .tight {
+    padding-block-start: 18px;
   }
 </style>

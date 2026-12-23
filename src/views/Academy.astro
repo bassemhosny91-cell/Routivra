@@ -1,0 +1,223 @@
+---
+import AcademyDrawing from '../components/AcademyDrawing.astro';
+import Button from '../components/Button.astro';
+import FounderPhoto from '../components/FounderPhoto.astro';
+import Hero from '../components/Hero.astro';
+import ToConfirm from '../components/ToConfirm.astro';
+import { site, type Price } from '../config/site';
+import { contactLink } from '../config/topics';
+import { locales, withCompany, type Locale } from '../i18n';
+import Base from '../layouts/Base.astro';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const text = locales[locale].academy;
+const { courses, questions } = text;
+const { firstWorkshopDate, teachingLanguage, recordingAccess } = site.academy;
+const dev = import.meta.env.DEV;
+const waitingList = contactLink('academy-course');
+
+const money = ({ currency, amount }: Price) => `${currency} ${amount.toLocaleString(locale)}`;
+const colours = ['yellow', 'aqua', 'violet'];
+const items = courses.items.map((course) => ({
+  ...course,
+  price: course.id ? site.academy[course.id as 'emailWorkshopPrice' | 'firewallCoursePrice'] : null,
+}));
+
+// A question is left out of a build until its answer is confirmed.
+const answers = [
+  { ...questions.language, value: teachingLanguage, name: 'teaching language' },
+  { ...questions.missed, value: recordingAccess, name: 'recording access' },
+  { ...questions.employer, value: '', name: '' },
+]
+  .filter(({ value }) => value !== null || dev)
+  .map(({ question, answer, value, name }) => ({
+    question,
+    name,
+    answer: value === null ? null : answer.replace(/\{\w+\}/, value),
+  }));
+---
+
+<Base
+  locale={locale}
+  title={withCompany(text.title)}
+  description={text.description}
+  tone="violet"
+  section="academy"
+>
+  <Hero slot="hero" heading={text.hero.heading} text={text.hero.text} side="1 1 440px" large>
+    <Fragment slot="actions">
+      <Button href={waitingList}>{text.hero.button}</Button>
+      {
+        (firstWorkshopDate || dev) && (
+          <span class="date">
+            {text.hero.firstDate} {firstWorkshopDate ?? <ToConfirm name="first workshop date" />}
+          </span>
+        )
+      }
+    </Fragment>
+    <AcademyDrawing slot="side" text={text.hero.drawing} />
+  </Hero>
+
+  <section id="courses" class="wrap academy-section">
+    <h2>{courses.heading}</h2>
+    <p class="intro">{courses.text}</p>
+    {
+      items.map(({ id, title, text, sessions, length, status, price }, index) => (
+        <div class="course" style={`border-color: var(--${colours[index]})`}>
+          <div class="what">
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </div>
+          <div class="fact">
+            <p>
+              <strong>{sessions}</strong>
+            </p>
+            <p>{length}</p>
+          </div>
+          <div class="fact">
+            {price ? (
+              <Fragment>
+                <p>
+                  <strong>{money(price.egypt)}</strong>
+                </p>
+                <p>
+                  {money(price.elsewhere)} {courses.outsideEgypt}
+                </p>
+              </Fragment>
+            ) : (
+              <Fragment>
+                {status && (
+                  <p>
+                    <strong>{status}</strong>
+                  </p>
+                )}
+                {id && dev && <ToConfirm name="course price" />}
+                <p>
+                  <a href={waitingList}>{courses.waitingList}</a>
+                </p>
+              </Fragment>
+            )}
+          </div>
+        </div>
+      ))
+    }
+  </section>
+
+  <section class="band-aqua">
+    <div class="wrap band-section teacher">
+      <div class="photo"><FounderPhoto locale={locale} shape="4 / 5" /></div>
+      <div class="words">
+        <h2>{text.teacher.heading}</h2>
+        <p class="lead">{text.teacher.lead}</p>
+        <p>{withCompany(text.teacher.text)}</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap academy-section halves last">
+    <section id="teams">
+      <h2>{text.teams.heading}</h2>
+      <p>{text.teams.text}</p>
+      <Button href={waitingList} look="outline">{text.teams.button}</Button>
+    </section>
+    <section id="questions">
+      <h2>{questions.heading}</h2>
+      {
+        answers.map(({ question, answer, name }, index) => (
+          <details open={index === 0}>
+            <summary>{question}</summary>
+            <p>{answer ?? <ToConfirm name={name} />}</p>
+          </details>
+        ))
+      }
+    </section>
+  </div>
+</Base>
+
+<style>
+  .date {
+    font-weight: 500;
+  }
+  .academy-section {
+    padding-block: 88px;
+  }
+  h2 {
+    margin-block-end: 12px;
+  }
+  .intro {
+    max-width: 40em;
+    margin-block-end: 36px;
+  }
+  .course {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 40px;
+    padding-block: 28px;
+    border-block-start: var(--cable) solid;
+  }
+  .what {
+    flex: 1 1 460px;
+    min-width: 0;
+  }
+  .fact {
+    flex: 0 1 200px;
+  }
+  h3 {
+    margin-block-end: 8px;
+    font-size: 22px;
+    line-height: 1.3;
+  }
+
+  .teacher {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 40px 72px;
+  }
+  .photo {
+    flex: 0 1 320px;
+  }
+  .words {
+    flex: 1 1 440px;
+    min-width: 0;
+  }
+  .words h2 {
+    margin-block-end: 14px;
+  }
+  .words .lead {
+    max-width: 36em;
+    margin-block-end: 16px;
+  }
+  .words .lead + p {
+    max-width: 38em;
+  }
+
+  .last {
+    row-gap: 56px;
+  }
+  .last h2 {
+    font-size: 30px;
+    line-height: 1.2;
+  }
+  #teams p {
+    margin-block-end: 24px;
+  }
+  details {
+    padding-block: 10px;
+    border-block-start: 1px solid var(--line);
+  }
+  h2 + details {
+    border-block-start: 2px solid var(--navy);
+  }
+  summary {
+    padding-block: 10px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  details p {
+    margin-block: 4px;
+  }
+</style>

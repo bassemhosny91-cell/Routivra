@@ -29,9 +29,9 @@ export interface SiteFacts {
   whatsapp: string | null;
   /** Include the time zone. */
   supportHours: string | null;
-  /** Where contact messages are sent. */
+  /** How contact messages are delivered. Set it only after /api/contact works. */
   contactDelivery: string | null;
-  /** Path to the photo of Bassem. */
+  /** File in the public folder, for example '/bassem.jpg'. */
   founderPhoto: string | null;
   /** true once the legal text is supplied. */
   legalTextReady: true | null;
@@ -61,7 +61,9 @@ export interface SiteFacts {
     emailWorkshopPrice: CoursePrice | null;
     firewallCoursePrice: CoursePrice | null;
     firstWorkshopDate: string | null;
+    /** For example 'Arabic, with English slides'. */
     teachingLanguage: string | null;
+    /** For example '30 days'. */
     recordingAccess: string | null;
     paymentMethod: string | null;
   };

@@ -1,21 +1,25 @@
 ---
-/** Slots: text (instead of the text prop), actions (buttons and links) and drawing. */
+/** Slots: text (instead of the text prop), actions (buttons and links) and side (a drawing, photo or form). */
 interface Props {
   heading: string;
   text?: string;
   /** The drawing's cables run off the bottom edge of the band. */
   drawingToEdge?: boolean;
+  /** How the side takes up space, as a CSS flex value. */
+  side?: string;
+  /** The Academy page has a slightly larger heading. */
+  large?: boolean;
 }
-const { heading, text, drawingToEdge = false } = Astro.props;
+const { heading, text, drawingToEdge = false, side = '1 1 420px', large = false } = Astro.props;
 ---
 
-<section class:list={['wrap', 'hero', { edge: drawingToEdge }]}>
+<section class:list={['wrap', 'hero', { edge: drawingToEdge, large }]}>
   <div class="words">
     <h1>{heading}</h1>
     <p class="lead"><slot name="text">{text}</slot></p>
     <div class="actions"><slot name="actions" /></div>
   </div>
-  <div class="drawing"><slot name="drawing" /></div>
+  <div class="side" style={`flex: ${side}`}><slot name="side" /></div>
 </section>
 
 <style>
@@ -26,16 +30,18 @@ const { heading, text, drawingToEdge = false } = Astro.props;
     gap: 40px;
     padding-block: 48px 64px;
   }
-  .words,
-  .drawing {
+  .words {
     flex: 1 1 440px;
     min-width: 0;
   }
-  .drawing {
-    flex-basis: 420px;
+  .side {
+    min-width: 0;
   }
-  .edge .drawing {
-    flex-basis: 440px;
+  .large h1 {
+    font-size: clamp(36px, 4.4vw, 54px);
+  }
+  .large .lead {
+    margin-block: 24px 32px;
   }
   .edge {
     padding-block-end: 0;
@@ -43,7 +49,7 @@ const { heading, text, drawingToEdge = false } = Astro.props;
   .edge .words {
     padding-block-end: 56px;
   }
-  .edge .drawing {
+  .edge .side {
     align-self: flex-end;
   }
   .lead {
@@ -57,7 +63,7 @@ const { heading, text, drawingToEdge = false } = Astro.props;
     gap: 12px 24px;
   }
   /* Drawings keep one direction, so labels stay beside their boxes in Arabic. */
-  .drawing :global(svg) {
+  .side :global(svg) {
     display: block;
     width: 100%;
     height: auto;

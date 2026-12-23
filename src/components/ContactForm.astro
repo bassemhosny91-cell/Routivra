@@ -1,0 +1,259 @@
+---
+import { limits } from '../contact/validate';
+import { site } from '../config/site';
+import { topics } from '../config/topics';
+import { locales, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { form: text } = locales[Astro.props.locale].contact;
+const connected = site.contactDelivery !== null;
+---
+
+<form
+  aria-label={text.label}
+  method="post"
+  action="/api/contact"
+  data-contact
+  data-connected={connected ? '' : undefined}
+  data-text={JSON.stringify({ status: text.status, problems: text.problems })}
+>
+  {!connected && <p class="notice">{text.notConnected}</p>}
+  <noscript><p class="notice">{text.needsScript}</p></noscript>
+
+  <div class="pair">
+    <div class="field">
+      <label for="name">{text.name}</label>
+      <input
+        id="name"
+        name="name"
+        type="text"
+        autocomplete="name"
+        required
+        maxlength={limits.name}
+        aria-describedby="name-problem"
+      />
+      <p class="problem" id="name-problem"></p>
+    </div>
+    <div class="field">
+      <label for="company">{text.company} <span>{text.optional}</span></label>
+      <input
+        id="company"
+        name="company"
+        type="text"
+        autocomplete="organization"
+        maxlength={limits.company}
+        aria-describedby="company-problem"
+      />
+      <p class="problem" id="company-problem"></p>
+    </div>
+  </div>
+  <div class="field">
+    <label for="email">{text.email}</label>
+    <input
+      id="email"
+      name="email"
+      type="email"
+      autocomplete="email"
+      required
+      maxlength={limits.email}
+      aria-describedby="email-problem"
+    />
+    <p class="problem" id="email-problem"></p>
+  </div>
+  <div class="field">
+    <label for="topic">{text.topic}</label>
+    <select id="topic" name="topic" aria-describedby="topic-problem">
+      {topics.map((topic) => <option value={topic}>{text.topics[topic]}</option>)}
+    </select>
+    <p class="problem" id="topic-problem"></p>
+  </div>
+  <div class="field">
+    <label for="message">{text.message}</label>
+    <textarea
+      id="message"
+      name="message"
+      rows="4"
+      required
+      maxlength={limits.message}
+      aria-describedby="warning message-problem"></textarea>
+    <p class="problem" id="message-problem"></p>
+  </div>
+  {/* Hidden from people. Bots that fill in every field give themselves away. */}
+  <div hidden>
+    <label for="website">{text.website}</label>
+    <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+  <p class="warning" id="warning">{text.warning}</p>
+  {/* The script switches the button on, so nothing is sent without the checks. */}
+  <button type="submit" disabled>{text.button}</button>
+  <p class="status" role="status" data-status></p>
+</form>
+
+<style>
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 28px;
+    border-radius: var(--radius);
+    background: var(--white);
+    color: var(--navy);
+  }
+  .notice {
+    padding: 12px 14px;
+    background: var(--yellow);
+    font-weight: 500;
+  }
+  .pair {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+  .pair .field {
+    flex: 1 1 220px;
+    min-width: 0;
+  }
+  label {
+    font-weight: 500;
+  }
+  label span {
+    font-weight: 400;
+  }
+  input,
+  select,
+  textarea {
+    width: 100%;
+    margin-block-start: 6px;
+    padding: 12px 14px;
+    border: 2px solid var(--navy);
+    border-radius: var(--radius);
+    background: var(--white);
+    color: var(--navy);
+    font: inherit;
+  }
+  textarea {
+    resize: vertical;
+  }
+  [aria-invalid='true'] {
+    border-color: var(--violet);
+  }
+  .problem {
+    margin-block-start: 8px;
+    color: var(--violet);
+    font-weight: 500;
+  }
+  .problem:empty,
+  .status:empty {
+    display: none;
+  }
+  .warning {
+    font-size: var(--size-small);
+  }
+  button {
+    align-self: flex-start;
+    padding: 15px 24px;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--yellow);
+    color: var(--navy);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  button:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .status {
+    font-weight: 700;
+  }
+</style>
+
+<script>
+  import { isTopic, validate, type Field, type Problem } from '../contact/validate';
+
+  const form = document.querySelector<HTMLFormElement>('[data-contact]');
+  if (form) setUp(form);
+
+  function setUp(form: HTMLFormElement) {
+    const text = JSON.parse(form.dataset.text!) as {
+      status: Record<'notConnected' | 'sending' | 'sent' | 'failed' | 'check', string>;
+      problems: Record<Field, Partial<Record<Problem, string>>>;
+    };
+    const connected = 'connected' in form.dataset;
+    const fields = Object.keys(text.problems) as Field[];
+    const button = form.querySelector('button')!;
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const control = (field: Field) =>
+      form.elements.namedItem(field) as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+    let started = performance.now();
+
+    const topic = new URLSearchParams(location.search).get('topic');
+    if (isTopic(topic)) control('topic').value = topic;
+
+    function show(field: Field, problem?: Problem) {
+      const input = control(field);
+      if (problem) input.setAttribute('aria-invalid', 'true');
+      else input.removeAttribute('aria-invalid');
+      document.getElementById(`${field}-problem`)!.textContent = problem
+        ? (text.problems[field][problem] ?? text.status.check)
+        : '';
+    }
+    function showAll(problems: Partial<Record<Field, Problem>>) {
+      for (const field of fields) show(field, problems[field]);
+      const first = fields.find((field) => problems[field]);
+      if (first) control(first).focus();
+    }
+
+    form.noValidate = true;
+    button.disabled = false;
+    form.addEventListener('input', (event) => {
+      const name = (event.target as HTMLInputElement).name as Field;
+      if (fields.includes(name)) show(name);
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (button.getAttribute('aria-disabled') === 'true') return;
+
+      const values = Object.fromEntries(new FormData(form));
+      const result = validate(values);
+      showAll(result.ok ? {} : result.problems);
+      if (!result.ok) {
+        status.textContent = text.status.check;
+        return;
+      }
+      if (!connected) {
+        status.textContent = text.status.notConnected;
+        return;
+      }
+
+      button.setAttribute('aria-disabled', 'true');
+      status.textContent = text.status.sending;
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...values, fillMs: Math.round(performance.now() - started) }),
+        });
+        const reply = await response.json();
+        if (response.ok && reply.sent === true) {
+          form.reset();
+          started = performance.now();
+          status.textContent = text.status.sent;
+        } else if (reply.problems) {
+          showAll(reply.problems);
+          status.textContent = text.status.check;
+        } else {
+          status.textContent = text.status.failed;
+        }
+      } catch {
+        status.textContent = text.status.failed;
+      } finally {
+        button.removeAttribute('aria-disabled');
+      }
+    });
+  }
+</script>

@@ -1,0 +1,18 @@
+{
+  "note": "This text is not published yet.",
+  "privacy": {
+    "heading": "Privacy",
+    "title": "Privacy | {company}",
+    "description": "The {company} privacy policy. The text is not published yet."
+  },
+  "terms": {
+    "heading": "Terms",
+    "title": "Terms | {company}",
+    "description": "The {company} terms of service. The text is not published yet."
+  },
+  "refunds": {
+    "heading": "Refund policy",
+    "title": "Refund policy | {company} Academy",
+    "description": "The {company} Academy refund policy. The text is not published yet."
+  }
+}

@@ -1,0 +1,69 @@
+---
+import CableColumn from '../components/CableColumn.astro';
+import ContactForm from '../components/ContactForm.astro';
+import Hero from '../components/Hero.astro';
+import ToConfirm from '../components/ToConfirm.astro';
+import { site } from '../config/site';
+import { locales, withCompany, type Locale } from '../i18n';
+import Base from '../layouts/Base.astro';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const text = locales[locale].contact;
+const { email, whatsapp, supportHours } = site;
+const details = [
+  { label: text.details.email, value: email, href: `mailto:${email}`, name: 'business email' },
+  {
+    label: text.details.whatsapp,
+    value: whatsapp,
+    href: `https://wa.me/${whatsapp?.replace(/\D/g, '')}`,
+    name: 'WhatsApp number',
+  },
+  { label: text.details.hours, value: supportHours, href: undefined, name: 'working hours' },
+].filter(({ value }) => value !== null || import.meta.env.DEV);
+---
+
+<Base locale={locale} title={withCompany(text.title)} description={text.description} tone="aqua">
+  <Hero slot="hero" heading={text.hero.heading} text={text.hero.text} side="1 1 480px">
+    <div slot="actions" class="lead">
+      {
+        details.map(({ label, value, href, name }) => (
+          <p>
+            <strong>{label}</strong>{' '}
+            {value === null ? <ToConfirm name={name} /> : href ? <a href={href}>{value}</a> : value}
+          </p>
+        ))
+      }
+    </div>
+    <ContactForm slot="side" locale={locale} />
+  </Hero>
+
+  <section class="wrap band-section">
+    <div class="columns next">
+      {
+        text.next.map(({ title, text }, index) => (
+          <CableColumn index={index} tight>
+            <h2>{title}</h2>
+            <p>{text}</p>
+          </CableColumn>
+        ))
+      }
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lead p + p {
+    margin-block-start: 8px;
+  }
+  .next {
+    margin: 0;
+  }
+  .next h2 {
+    margin-block-end: 8px;
+    font-size: 22px;
+    line-height: var(--line-body);
+  }
+</style>

@@ -1,0 +1,8 @@
+{
+  "title": "Page not found | {company}",
+  "description": "This page does not exist. Go to the home page or contact {company}.",
+  "heading": "This page does not exist",
+  "text": "The link may be old or have a typing mistake.",
+  "home": "Go to the home page",
+  "contact": "Contact us"
+}

@@ -1,0 +1,72 @@
+{
+  "title": "Live network and security courses | {company} Academy",
+  "description": "Small live courses in networking and security, taught by a working engineer. Start with a three-hour workshop on SPF, DKIM and DMARC.",
+  "hero": {
+    "heading": "Stop other people sending email in your company’s name",
+    "text": "A three-hour live workshop on SPF, DKIM and DMARC. Bring your own domain, and leave with a plan to protect it.",
+    "button": "Join the waiting list",
+    "firstDate": "First date:",
+    "drawing": {
+      "alt": "An email passes three checks, SPF, DKIM and DMARC, before reaching the inbox",
+      "spf": "Is the server allowed?",
+      "dkim": "Is it unchanged?",
+      "dmarc": "What if a check fails?",
+      "inbox": "Inbox"
+    }
+  },
+  "courses": {
+    "heading": "Courses",
+    "text": "Every course is live, in a small group, with practical work.",
+    "outsideEgypt": "outside Egypt",
+    "waitingList": "Join the waiting list",
+    "items": [
+      {
+        "id": "emailWorkshopPrice",
+        "title": "Email authentication workshop",
+        "text": "For IT admins. Read your own records, find who sends on your behalf, and move safely to a strict policy.",
+        "sessions": "One session",
+        "length": "3 hours"
+      },
+      {
+        "id": "firewallCoursePrice",
+        "title": "Firewall and VPN administration in practice",
+        "text": "For junior engineers. Build policies, connect two sites, read the logs, and plan an upgrade with a way back.",
+        "sessions": "Six sessions",
+        "length": "2 hours each"
+      },
+      {
+        "id": null,
+        "title": "NOC engineer skills",
+        "text": "For graduates and helpdesk staff. Watch a network, judge what matters, and write a handover people can use.",
+        "sessions": "Four sessions",
+        "length": "2 hours each",
+        "status": "Coming later"
+      }
+    ]
+  },
+  "teacher": {
+    "heading": "Taught by the engineer who does the work",
+    "lead": "Bassem Hosny has 12+ years in enterprise networks: firewalls, network access control, email security and a network operations centre.",
+    "text": "You finish with a practical task and a {company} certificate of completion. It is not a vendor certification."
+  },
+  "teams": {
+    "heading": "Train your whole team",
+    "text": "Any course can run privately for your IT department, online, using examples close to your own network.",
+    "button": "Ask for a team quote"
+  },
+  "questions": {
+    "heading": "Questions",
+    "language": {
+      "question": "What language is it in?",
+      "answer": "{teachingLanguage}."
+    },
+    "missed": {
+      "question": "What if I miss a session?",
+      "answer": "You can watch the recording for {recordingAccess}."
+    },
+    "employer": {
+      "question": "Can my employer pay?",
+      "answer": "Yes. Ask for an invoice when you reserve your seat."
+    }
+  }
+}

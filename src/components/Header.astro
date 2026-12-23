@@ -10,6 +10,9 @@ const { locale, section } = Astro.props;
 const text = locales[locale].common;
 const { nav, navLabel, brandSuffix } = text[section];
 const here = Astro.url.pathname.replace(/\.html$/, '').replace(/(.)\/$/, '$1');
+// The Academy menu points to parts of the Academy page, also from the refund page.
+const target = (href: string) =>
+  href.startsWith('#') && here !== '/academy' ? `/academy${href}` : href;
 ---
 
 <header class="wrap" data-header>
@@ -26,7 +29,7 @@ const here = Astro.url.pathname.replace(/\.html$/, '').replace(/(.)\/$/, '$1');
       {
         nav.map(({ label, href }) => (
           <li>
-            <a href={href} aria-current={href === here ? 'page' : undefined}>
+            <a href={target(href)} aria-current={href === here ? 'page' : undefined}>
               {label}
             </a>
           </li>

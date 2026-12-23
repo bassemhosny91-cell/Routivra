@@ -1,0 +1,61 @@
+---
+import Button from '../components/Button.astro';
+import CableColumn from '../components/CableColumn.astro';
+import CallToAction from '../components/CallToAction.astro';
+import FounderPhoto from '../components/FounderPhoto.astro';
+import Hero from '../components/Hero.astro';
+import TextHalves from '../components/TextHalves.astro';
+import { locales, withCompany, type Locale } from '../i18n';
+import Base from '../layouts/Base.astro';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const text = locales[locale].about;
+---
+
+<Base
+  locale={locale}
+  title={withCompany(text.title)}
+  description={withCompany(text.description)}
+  tone="aqua"
+>
+  <Hero slot="hero" heading={text.hero.heading} text={withCompany(text.hero.text)} side="0 1 380px">
+    <Button slot="actions" href="/contact">{text.hero.button}</Button>
+    <FounderPhoto slot="side" locale={locale} shape="1 / 1" />
+  </Hero>
+
+  <section class="wrap section">
+    <h2>{text.work.heading}</h2>
+    <p>{text.work.text}</p>
+    <div class="columns">
+      {
+        text.work.items.map(({ title, text }, index) => (
+          <CableColumn index={index} tight>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </CableColumn>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="band-navy">
+    <div class="wrap band-section"><TextHalves items={text.more} /></div>
+  </section>
+
+  <section class="band-section">
+    <CallToAction heading={text.closing.heading} text={withCompany(text.closing.text)}>
+      <Button href="/academy" look="violet">{text.closing.button}</Button>
+    </CallToAction>
+  </section>
+</Base>
+
+<style>
+  h3 {
+    margin-block-end: 10px;
+    font-size: var(--size-h3);
+    line-height: 1.3;
+  }
+</style>

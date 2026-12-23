@@ -2,7 +2,7 @@
 interface Props {
   href: string;
   /** Yellow is for the page's main action. Use navy on a yellow band. */
-  look?: 'yellow' | 'navy' | 'white';
+  look?: 'yellow' | 'navy' | 'white' | 'violet' | 'outline';
 }
 const { href, look = 'yellow' } = Astro.props;
 ---
@@ -28,6 +28,14 @@ const { href, look = 'yellow' } = Astro.props;
   .navy {
     background: var(--navy);
     color: var(--white);
+  }
+  .violet {
+    background: var(--violet);
+    color: var(--white);
+  }
+  .outline {
+    padding: 13px 22px;
+    border: 2px solid currentColor;
   }
   .white {
     background: var(--white);

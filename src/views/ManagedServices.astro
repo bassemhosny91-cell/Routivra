@@ -22,7 +22,7 @@ const text = locales[locale].managedServices;
 <Base locale={locale} title={withCompany(text.title)} description={text.description} tone="yellow">
   <Hero slot="hero" heading={text.hero.heading} text={text.hero.text}>
     <Button slot="actions" href={contactLink('monthly-plan')} look="navy">{text.hero.button}</Button>
-    <ManagedDrawing slot="drawing" text={text.hero.drawing} />
+    <ManagedDrawing slot="side" text={text.hero.drawing} />
   </Hero>
 
   <section class="wrap section">
