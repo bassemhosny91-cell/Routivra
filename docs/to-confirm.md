@@ -64,13 +64,16 @@ These lines come from the approved design. Bassem has not yet said that they are
 
 ## Leave off the site
 
-- Cisco ACI and FortiWeb: hands-on experience not confirmed.
+- FortiWeb: hands-on experience not confirmed.
 - Bassem's Cisco certification: exact title and date not confirmed.
 - Names of employers and clients.
 - An engineer on call 24/7: no night or weekend cover yet.
 
 ## Confirmed by Bassem
 
+- On 23 December 2026: Bassem asked for ISE, ACI, voice, DNA and the rest of the experience in the profile he sent. Keep that profile out of this repository.
+- Cisco ACI: Bassem named it, but it is not in his profile. List it as a platform only, with no claims about past ACI work, until he describes it.
+- Cisco DNA: in the profile as a platform only.
 - The Route map look.
 - On 23 December 2026: fuller, more formal text on Home, Services, Managed services, NOC monitoring and About. It replaces the wording in `design/pages`. The look stays the same.
 - On 23 December 2026: student accounts, paid videos, booking and the admin console are built into this site, not on a separate course platform. This replaces the course platform advice in `CLAUDE.md`.

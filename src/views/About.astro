@@ -29,14 +29,20 @@ const text = locales[locale].about;
 
   <section class="wrap section"><Features {...text.approach} /></section>
 
-  <section class="band-yellow">
+  <section class="band-aqua">
+    <div class="wrap band-section">
+      <Features {...text.expertise} colours={['navy', 'yellow', 'violet']} />
+    </div>
+  </section>
+
+  <section>
     <div class="wrap band-section">
       <h2>{text.work.heading}</h2>
       <p>{text.work.text}</p>
       <div class="columns">
         {
           text.work.items.map(({ title, text }, index) => (
-            <CableColumn colour={(['navy', 'aqua', 'violet'] as const)[index % 3]} tight>
+            <CableColumn colour={(['yellow', 'aqua', 'violet'] as const)[index % 3]} tight>
               <h3>{title}</h3>
               <p>{text}</p>
             </CableColumn>

@@ -38,10 +38,12 @@
     {
       "heading": "What we can take on",
       "text": [
-        "Firewalls: FortiGate, Palo Alto, Check Point, Cisco ASA and FTD.",
-        "Access and email: Cisco ISE, Cisco Duo, FortiMail and Cisco ESA.",
+        "Firewalls: FortiGate, FortiManager, Palo Alto and Panorama, Check Point, Cisco ASA and FTD.",
+        "Access: Cisco ISE and Cisco Duo.",
+        "Email, web and DNS: FortiMail, Cisco ESA, Cisco WSA and Cisco Umbrella.",
         "Application delivery: FortiADC, F5 BIG-IP and Citrix ADC.",
-        "Networks: Cisco Nexus, Catalyst and wireless. Cisco voice on request."
+        "Networks: Cisco Nexus, ACI, Catalyst, DNA Center (Catalyst Center) and wireless.",
+        "Voice: Cisco CUCM, UCCX, Unity, voice gateways and Webex."
       ]
     },
     {

@@ -15,7 +15,7 @@ const { heading, intro, items, colours = ['yellow', 'aqua', 'violet'] } = Astro.
 
 <h2>{heading}</h2>
 {intro && <p class="lead intro">{intro}</p>}
-<div class:list={['columns', { pairs: items.length === 4 }]}>
+<div class:list={['columns', { pairs: items.length === 4, four: items.length === 8 }]}>
   {
     items.map(({ title, text }, index) => (
       <CableColumn colour={colours[index % colours.length]} tight>
@@ -30,6 +30,10 @@ const { heading, intro, items, colours = ['yellow', 'aqua', 'violet'] } = Astro.
   /* Four blocks sit two by two, so none is left alone. */
   .pairs {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  }
+  .four {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    gap: 36px 32px;
   }
   .intro {
     max-width: 44em;

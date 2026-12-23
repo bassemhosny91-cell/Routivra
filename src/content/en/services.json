@@ -1,6 +1,6 @@
 {
-  "title": "Network and security project services | {company}",
-  "description": "Project services for firewalls, VPN, access control, email security, application delivery, routing, switching and wireless, led by a senior engineer.",
+  "title": "Network, voice and security projects | {company}",
+  "description": "Project services for firewalls, Cisco ISE, data centre and campus networks, voice, email security and application delivery, led by a senior engineer.",
   "hero": {
     "heading": "Network and security project services",
     "text": "We design, deploy, migrate and document network and security systems. Every project has a fixed scope, a written plan and a senior engineer from the first review to the handover.",
@@ -21,33 +21,70 @@
       "title": "Firewalls and VPN",
       "problem": "Firewall rules grow over the years until nobody is sure what is safe to remove. We bring the policy back under control and give your sites a secure, tested connection.",
       "receive": "a tested firewall, a change record and a way back if anything fails.",
-      "platforms": "FortiGate, Palo Alto, Check Point, Cisco ASA and FTD",
+      "platforms": "FortiGate, FortiManager, FortiAnalyzer, Palo Alto and Panorama, Check Point, Cisco ASA and FTD",
       "scope": [
         "Firewall review, deployment, migration and software upgrades",
-        "Policy clean-up, with your approval for every removal",
+        "Policy and address translation clean-up, with your approval for every removal",
+        "Central management and log reporting",
         "Site-to-site VPN design with a second path"
       ]
     },
     {
-      "title": "Network access control",
-      "problem": "Without access control, any laptop that is plugged in joins your network. We make sure that only known users and healthy devices are allowed in.",
+      "title": "Network access control with Cisco ISE",
+      "problem": "Without access control, any laptop that is plugged in joins your network. We use Cisco ISE to make sure that only known users and healthy devices are allowed in.",
       "receive": "documented access rules and a guide for your helpdesk.",
       "platforms": "Cisco ISE, Cisco Duo",
       "scope": [
         "Sign-in for wired, wireless and VPN users",
-        "Device health checks before access is given",
-        "Access rules by user and by device"
+        "Device posture checks before access is given",
+        "Access rules by user and by device",
+        "Cisco ISE upgrade planning and fault finding"
       ]
     },
     {
-      "title": "Email security",
-      "problem": "Email is a common way in for fraud, and wrong settings send your own messages to spam. We protect incoming mail and prove that outgoing mail is yours.",
+      "title": "Data centre networks",
+      "problem": "Servers and applications depend on the data centre network, so every change there carries risk. We plan each change, test it and document the result.",
+      "scope": [
+        "Data centre switching and routing",
+        "Segmentation with VLANs, VRFs and VXLAN",
+        "Fault finding and upgrade planning"
+      ],
+      "receive": "a tested change, up-to-date diagrams and notes for your team.",
+      "platforms": "Cisco Nexus, Cisco ACI"
+    },
+    {
+      "title": "Campus, wireless and routing",
+      "problem": "Many networks work, but no diagram matches them, and each change becomes a risk. We assess, organise and document the network your business runs on.",
+      "receive": "up-to-date diagrams, an address plan and a ranked list of fixes.",
+      "platforms": "Cisco Catalyst, Cisco DNA Center (Catalyst Center) and Cisco wireless controllers",
+      "scope": [
+        "Assessment of switching, routing and wireless",
+        "Network segmentation with VLANs and VRFs",
+        "Links between sites",
+        "Diagrams and address planning"
+      ]
+    },
+    {
+      "title": "Voice and contact centre",
+      "problem": "Phones share the network with everything else, so a network fault becomes a call fault. We look after the voice system and the network under it together.",
+      "scope": [
+        "Support for call control, voicemail and contact centre systems",
+        "Voice gateways and phone administration",
+        "Fault finding across voice and network"
+      ],
+      "receive": "a stable voice service and support notes for your team.",
+      "platforms": "Cisco CUCM, UCCX, Unity, voice gateways and Webex"
+    },
+    {
+      "title": "Email, web and DNS security",
+      "problem": "Email and unsafe websites are common ways in for fraud, and wrong settings send your own messages to spam. We protect your users and prove that your outgoing mail is yours.",
       "receive": "working mail flow, correct records and a mail-flow diagram.",
-      "platforms": "FortiMail, Cisco ESA",
+      "platforms": "FortiMail, Cisco ESA, Cisco WSA and Cisco Umbrella",
       "scope": [
         "Email gateway deployment and migration",
         "Sender authentication with SPF, DKIM and DMARC",
-        "Encrypted delivery with Microsoft 365"
+        "Encrypted delivery with Microsoft 365",
+        "Web and DNS filtering"
       ]
     },
     {
@@ -59,17 +96,6 @@
         "Load balancing for business applications",
         "Certificate management and application publishing",
         "Web application protection"
-      ]
-    },
-    {
-      "title": "Routing, switching and wireless",
-      "problem": "Many networks work, but no diagram matches them, and each change becomes a risk. We assess, organise and document the network your business runs on.",
-      "receive": "up-to-date diagrams, an address plan and a ranked list of fixes.",
-      "platforms": "Cisco Nexus, Catalyst and wireless controllers",
-      "scope": [
-        "Assessment of switching, routing and wireless",
-        "Network segmentation",
-        "Diagrams and address planning"
       ]
     }
   ],

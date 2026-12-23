@@ -16,7 +16,7 @@ The design is approved. Rebuild it as a real site; do not redesign it.
 1. Never invent a fact. No made-up clients, testimonials, numbers, certifications, partner status, addresses, phone numbers or prices.
 2. Anything listed in `docs/to-confirm.md` comes from `src/config/site.ts`, never typed into a page. Unconfirmed values stay `null` there. In development, show a visible `[TO CONFIRM: name]` marker in their place.
 3. Never promise a person answers 24/7. The approved wording is "24/7 automated monitoring, with engineer response during support hours". Full NOC stays marked "not available yet".
-4. Do not mention Cisco ACI, FortiWeb or any personal certification until they are confirmed.
+4. Do not mention FortiWeb or any personal certification until they are confirmed.
 5. Do not name the founder's employers, past employers or clients.
 6. Name vendor products in plain text only. No vendor logos, no "partner" or "authorised" wording, and no vendor names in course titles.
 7. The sample monthly report must keep its "Sample report" label.

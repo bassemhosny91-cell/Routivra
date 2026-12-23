@@ -25,7 +25,7 @@
       },
       {
         "title": "Network and security projects",
-        "text": "Design, deployment and migration of firewalls, access control, email security, load balancing and networks.",
+        "text": "Firewalls, Cisco ISE, data centre and campus networks, voice, email security and load balancing: designed, upgraded, migrated and documented.",
         "receive": "You receive a tested system, full documents and a handover.",
         "link": "See project services",
         "href": "/services"
@@ -129,7 +129,7 @@
       },
       {
         "title": "One contact for the network",
-        "text": "Firewalls, VPN, access, email security, switching and wireless are handled together."
+        "text": "Firewalls, access control, data centre, campus, voice and email security are handled together."
       }
     ]
   }

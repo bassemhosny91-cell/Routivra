@@ -16,11 +16,23 @@
       },
       {
         "title": "Network access control for an enterprise",
-        "text": "Sign-in and device health checks for wired, wireless and VPN users, so that only known devices connect."
+        "text": "Cisco ISE for wired, wireless and VPN users, with device posture checks, so that only known devices connect."
+      },
+      {
+        "title": "Firewall upgrades with a way back",
+        "text": "Upgrade plans for Palo Alto firewalls and Panorama, covering firewall pairs, risk controls, testing and rollback."
       },
       {
         "title": "A second path between sites",
         "text": "A backup site-to-site VPN, designed and documented, using extra public addresses and address translation."
+      },
+      {
+        "title": "Application delivery and protection",
+        "text": "Service and security design on FortiADC, covering certificates and web application protection."
+      },
+      {
+        "title": "Voice in a banking environment",
+        "text": "Support for Cisco call control, contact centre, voicemail and voice gateways."
       }
     ]
   },
@@ -60,6 +72,44 @@
       {
         "title": "Honest scope",
         "text": "You get a clear price before we start. If a job needs a specialist we do not have, we tell you before you sign."
+      }
+    ]
+  },
+  "expertise": {
+    "heading": "Areas of experience",
+    "intro": "The technologies Bassem works with, grouped by the job they do.",
+    "items": [
+      {
+        "title": "Firewalls and VPN",
+        "text": "FortiGate, FortiManager, FortiAnalyzer, Palo Alto and Panorama, Check Point, Cisco ASA and FTD."
+      },
+      {
+        "title": "Identity and access",
+        "text": "Cisco ISE for wired, wireless and VPN sign-in with posture checks, and Cisco Duo."
+      },
+      {
+        "title": "Data centre and campus",
+        "text": "Cisco Nexus, ACI, Catalyst, DNA Center (Catalyst Center) and wireless controllers."
+      },
+      {
+        "title": "Voice and contact centre",
+        "text": "Cisco CUCM, UCCX, Unity, voice gateways and Webex."
+      },
+      {
+        "title": "Email, web and DNS security",
+        "text": "FortiMail, Cisco ESA, Cisco WSA and Cisco Umbrella."
+      },
+      {
+        "title": "Application delivery",
+        "text": "FortiADC, F5 BIG-IP and Citrix ADC, with load balancing, certificates and web application protection."
+      },
+      {
+        "title": "Monitoring and operations",
+        "text": "Network operations centre experience, with SolarWinds and PRTG."
+      },
+      {
+        "title": "Endpoint and vulnerability tools",
+        "text": "CrowdStrike, FortiEDR and Nessus."
       }
     ]
   }
