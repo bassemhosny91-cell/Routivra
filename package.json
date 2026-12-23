@@ -12,8 +12,10 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "test": "node --disable-warning=ExperimentalWarning --test \"src/**/*.test.ts\"",
-    "db:local": "cf d1 migrations apply 00000000-0000-4000-8000-000000000001 --local",
-    "check:launch": "npm run build && node scripts/check-launch.ts"
+    "db:local": "node scripts/db.ts --local",
+    "check:launch": "npm run build && node scripts/check-launch.ts",
+    "db:live": "node scripts/db.ts",
+    "publish:site": "npm run check:launch && cf deploy"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.0",

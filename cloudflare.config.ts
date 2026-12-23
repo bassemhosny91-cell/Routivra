@@ -1,4 +1,5 @@
 import { bindings, defineConfig } from 'cf/config';
+import { site } from './src/config/site.ts';
 
 /**
  * The database's ID. This one works only on your own computer. Replace it with
@@ -12,6 +13,10 @@ export default defineConfig({
     name: 'routivra-website',
     compatibilityDate: '2026-12-01',
     compatibilityFlags: ['nodejs_compat'],
+    // The site's own address once it is set, and a free workers.dev address until then.
+    domains: site.domain ? [new URL(site.domain).host] : [],
+    workersDev: site.domain === null,
+    previewUrls: false,
     env: {
       /** Accounts, courses, bookings and settings. */
       DB: bindings.d1({ name: 'routivra-academy', id: databaseId }),
