@@ -1,4 +1,4 @@
-import { env } from 'cloudflare:workers';
+import { env } from './academy/env';
 import { notFound } from './academy/links';
 import { defineMiddleware } from 'astro:middleware';
 import { sessionUser } from './academy/auth';

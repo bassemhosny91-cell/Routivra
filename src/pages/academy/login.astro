@@ -1,5 +1,5 @@
 ---
-import { env } from 'cloudflare:workers';
+import { env } from '../../academy/env';
 import { checkLogin, cleanEmail, passwordLimits, startSession, tooManyTries } from '../../academy/auth';
 import { setSession } from '../../academy/cookie';
 import { safeNext } from '../../academy/links';
@@ -18,10 +18,12 @@ if (Astro.request.method === 'POST') {
   const form = await Astro.request.formData();
   email = String(form.get('email') ?? '').slice(0, 254);
   const password = String(form.get('password') ?? '').slice(0, passwordLimits.max);
-  const address = Astro.request.headers.get('CF-Connecting-IP') ?? 'local';
+  const address = Astro.clientAddress;
   const tries = await Promise.all([
     tooManyTries(env.DB, `login ${address} ${cleanEmail(email)}`, 8),
     tooManyTries(env.DB, `login ${address}`, 40),
+    // Visitors can fake their address, so each account also has a limit of its own.
+    tooManyTries(env.DB, `login to ${cleanEmail(email)}`, 60),
   ]);
   const user = tries.includes(true) ? null : await checkLogin(env.DB, email, password);
   if (user) {

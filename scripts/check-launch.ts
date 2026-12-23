@@ -3,8 +3,8 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { site } from '../src/config/site.ts';
 
-const worker = '.cloudflare/output/v1/workers/default';
-const assets = join(worker, 'assets');
+const output = 'dist';
+const assets = join(output, 'client');
 const files = (folder: string) =>
   readdirSync(folder, { recursive: true, encoding: 'utf8' }).map((name) => join(folder, name));
 const problems: string[] = [];
@@ -21,17 +21,13 @@ const open = missing(site, '');
 const isOptional = (name: string) => optional.some((start) => name.startsWith(start));
 for (const name of open.filter((name) => !isOptional(name))) problems.push(`Not confirmed in src/config/site.ts: ${name}`);
 
-// 2. The database made for this computer only.
-if (readFileSync('cloudflare.config.ts', 'utf8').includes('00000000-0000-4000-8000-000000000001'))
-  problems.push('cloudflare.config.ts still has the local database ID');
-
-// 3. Reminders left in the built site.
-const built = files(worker).filter((name) => /\.(html|mjs|js|xml)$/.test(name));
+// 2. Reminders left in the built site.
+const built = files(output).filter((name) => /\.(html|mjs|js|xml)$/.test(name));
 for (const name of built)
   for (const marker of ['[TO CONFIRM', '[YOUR'])
     if (readFileSync(name, 'utf8').includes(marker)) problems.push(`${marker} is still in ${name}`);
 
-// 4. Links between pages. Pages made on demand are recognised by their source file.
+// 3. Links between pages. Pages made on demand are recognised by their source file.
 const onDemand = files('src/pages')
   .filter((name) => /\.(astro|ts)$/.test(name))
   .map((name) => name.slice('src/pages'.length).replace(/\\/g, '/').replace(/\.(astro|ts)$/, '').replace(/\/index$/, '') || '/')

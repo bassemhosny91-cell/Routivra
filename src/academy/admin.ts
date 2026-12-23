@@ -1,4 +1,5 @@
 /** What the admin can change. Every function here is called only from /admin pages. */
+import { isDuplicate } from './database.ts';
 import { cairoNow, datesWithSeats, type OrderDetails } from './courses.ts';
 import type { Course, CourseDate, Db, Lesson, Stream, User } from './types.ts';
 
@@ -35,11 +36,11 @@ export async function decideOrder(db: Db, form: FormData, now = Date.now()): Pro
   const decision = decisions[text(form, 'decision') as keyof typeof decisions];
   const id = wholeNumber(text(form, 'id'));
   if (!decision || id === null) return { problem: 'Nothing was changed.' };
-  const { meta } = await db
+  const { changes } = await db
     .prepare(`UPDATE orders SET status = ?, decided_at = ? WHERE id = ? AND status IN (${decision.from})`)
     .bind(decision.to, now, id)
     .run();
-  return meta.changes ? { done: decision.done } : { problem: 'This order was already changed.' };
+  return changes ? { done: decision.done } : { problem: 'This order was already changed.' };
 }
 
 export const allCourses = async (db: Db) =>
@@ -116,14 +117,18 @@ export async function saveCourse(db: Db, id: number | null, form: FormData): Pro
   }
   const base = slugFrom(title) || 'course';
   for (const slug of [base, ...[2, 3, 4, 5, 6, 7, 8, 9].map((n) => `${base}-${n}`)]) {
-    const row = await db
-      .prepare(
-        `INSERT INTO courses (title, summary, sessions, length, note, kind, free, price_egp, published, position, slug)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING RETURNING id`,
-      )
-      .bind(...values, slug)
-      .first<{ id: number }>();
-    if (row) return { done: 'Course added. Now add its dates or videos.', id: row.id };
+    try {
+      const added = await db
+        .prepare(
+          `INSERT INTO courses (title, summary, sessions, length, note, kind, free, price_egp, published, position, slug)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        )
+        .bind(...values, slug)
+        .run();
+      return { done: 'Course added. Now add its dates or videos.', id: added.id };
+    } catch (error) {
+      if (!isDuplicate(error)) throw error;
+    }
   }
   return { problem: 'There are already several courses with this title. Choose another one.' };
 }
@@ -156,8 +161,8 @@ export async function saveDate(db: Db, courseId: number, form: FormData): Promis
              WHERE course_id = ? AND id = ?`,
           )
           .bind(...values, courseId, id);
-  const { meta } = await query.run();
-  return meta.changes ? { done: 'Date saved.' } : { problem: 'This date was not found.' };
+  const { changes } = await query.run();
+  return changes ? { done: 'Date saved.' } : { problem: 'This date was not found.' };
 }
 
 function isHttps(link: string) {
@@ -211,7 +216,7 @@ export async function saveLesson(db: Db, stream: Stream, course: Course, form: F
       await stream.video(videoId).update({ requireSignedURLs: true });
     } catch {
       return {
-        problem: 'Cloudflare Stream did not accept this video ID, so the lesson was not saved. Check the ID and try again.',
+        problem: 'Cloudflare Stream did not accept this video ID, so the lesson was not saved. Check the ID, and that Stream is connected (see README.md).',
       };
     }
   } else {
@@ -232,17 +237,17 @@ export async function saveLesson(db: Db, stream: Stream, course: Course, form: F
              WHERE course_id = ? AND id = ?`,
           )
           .bind(...values, course.id, id);
-  const { meta } = await query.run();
-  return meta.changes ? { done: 'Lesson saved.' } : { problem: 'This lesson was not found.' };
+  const { changes } = await query.run();
+  return changes ? { done: 'Lesson saved.' } : { problem: 'This lesson was not found.' };
 }
 
 /** Removes the lesson from the site. The video itself stays on YouTube or Stream. */
 export async function removeLesson(db: Db, courseId: number, form: FormData): Promise<Result> {
-  const { meta } = await db
+  const { changes } = await db
     .prepare('DELETE FROM lessons WHERE id = ? AND course_id = ?')
     .bind(wholeNumber(text(form, 'id')) ?? 0, courseId)
     .run();
-  return meta.changes ? { done: 'Lesson removed from the site.' } : { problem: 'This lesson was not found.' };
+  return changes ? { done: 'Lesson removed from the site.' } : { problem: 'This lesson was not found.' };
 }
 
 export const students = async (db: Db) =>
@@ -280,7 +285,7 @@ export async function saveInstapay(db: Db, form: FormData): Promise<Result> {
     return { problem: 'Paste the payment link from the InstaPay app. It starts with https://ipn.eg/.' };
   await db
     .prepare(
-      "INSERT INTO settings (key, value) VALUES ('instapay_link', ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+      "REPLACE INTO settings (name, value) VALUES ('instapay_link', ?)",
     )
     .bind(link)
     .run();

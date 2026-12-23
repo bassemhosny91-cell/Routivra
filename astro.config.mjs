@@ -1,6 +1,6 @@
-import cloudflare from '@astrojs/cloudflare';
+import node from '@astrojs/node';
 import sitemap from '@astrojs/sitemap';
-import { defineConfig } from 'astro/config';
+import { defineConfig, passthroughImageService } from 'astro/config';
 import { site } from './src/config/site.ts';
 
 const { domain } = site;
@@ -14,8 +14,16 @@ export default defineConfig({
   integrations: domain
     ? [sitemap({ filter: (page) => !/\/(admin|pay|academy\/(login|my|register|reset))/.test(page) })]
     : [],
-  adapter: cloudflare({ imageService: 'passthrough' }),
+  adapter: node({ mode: 'standalone', bodySizeLimit: 1024 * 1024 }),
+  image: { service: passthroughImageService() },
   session: false,
+  // Behind Hostinger's proxy, these are the only names the site answers to as itself.
+  security: {
+    allowedDomains: [
+      { hostname: 'localhost' },
+      ...(domain ? [new URL(domain).host, `www.${new URL(domain).host}`].map((hostname) => ({ hostname, protocol: 'https' })) : []),
+    ],
+  },
   // Files such as services.html are served at /services, without a redirect.
   build: { format: 'file' },
   devToolbar: { enabled: false },

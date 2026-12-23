@@ -1,5 +1,5 @@
 ---
-import { env } from 'cloudflare:workers';
+import { env } from '../../academy/env';
 import { createStudent, passwordLimits, startSession, tooManyTries } from '../../academy/auth';
 import { setSession } from '../../academy/cookie';
 import { safeNext } from '../../academy/links';
@@ -29,7 +29,7 @@ if (Astro.request.method === 'POST') {
   if (password.length < passwordLimits.min || password.length > passwordLimits.max)
     problems.password = text.problems.password;
   if (Object.keys(problems).length === 0) {
-    const address = Astro.request.headers.get('CF-Connecting-IP') ?? 'local';
+    const address = Astro.clientAddress;
     if (await tooManyTries(env.DB, `register ${address}`, 10)) problem = text.problems.slow;
     else {
       const user = await createStudent(env.DB, { ...values, password });

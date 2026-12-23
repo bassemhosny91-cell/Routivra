@@ -1,5 +1,5 @@
 ---
-import { env } from 'cloudflare:workers';
+import { env } from '../../academy/env';
 import { saveInstapay, type Result } from '../../academy/admin';
 import { checkLogin, tooManyTries } from '../../academy/auth';
 import { getSetting } from '../../academy/courses';

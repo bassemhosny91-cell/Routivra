@@ -69,7 +69,7 @@ export interface SiteFacts {
 export const site: SiteFacts = {
   companyName: 'ROUTIVRA',
   nameCheckDone: null,
-  domain: null,
+  domain: 'https://routivra.org',
   email: null,
   whatsapp: null,
   phone: null,

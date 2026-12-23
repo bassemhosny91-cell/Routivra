@@ -1,5 +1,6 @@
 /** What visitors and students can see, book and watch. */
 import { randomInt } from 'node:crypto';
+import { isDuplicate } from './database.ts';
 import type { Course, CourseDate, Db, Lesson, Order, User } from './types.ts';
 
 /** An unpaid booking keeps its seat for this long. */
@@ -44,7 +45,7 @@ export const courseLessons = async (db: Db, courseId: number) =>
   ).results;
 
 export const getSetting = async (db: Db, key: 'instapay_link') =>
-  (await db.prepare('SELECT value FROM settings WHERE key = ?').bind(key).first<{ value: string }>())
+  (await db.prepare('SELECT value FROM settings WHERE name = ?').bind(key).first<{ value: string }>())
     ?.value || null;
 
 /** A confirmed booking or purchase opens every lesson of that course. */
@@ -110,23 +111,38 @@ export async function placeOrder(
     if (!date) return { problem: 'unavailable' };
   }
 
-  // The seat check and the booking are one statement, so two people cannot take the last seat.
   const code = newCode();
-  const saved = await db
-    .prepare(
-      `INSERT INTO orders (code, user_id, course_id, date_id, amount_egp, status, created_at, hold_until)
-       SELECT ?, ?, ?, ?, ?, ?, ?, ?
-       WHERE ? IS NULL OR (SELECT count(*) FROM orders WHERE date_id = ? AND ${holdsSeat})
-         < (SELECT seats FROM course_dates WHERE id = ?)
-       ON CONFLICT DO NOTHING`,
-    )
-    .bind(
-      code, user.id, courseId, dateId, course.free ? 0 : course.price_egp,
-      course.free ? 'confirmed' : 'waiting', now, now + holdHours * 3_600_000,
-      dateId, dateId, now, dateId,
-    )
-    .run();
-  return saved.meta.changes ? { code } : { problem: 'full' };
+  try {
+    return await db.transaction(async (db) => {
+      if (dateId !== null) {
+        // Bookings for the same date wait here for each other, so two people cannot take the last seat.
+        const date = await db
+          .prepare('SELECT seats FROM course_dates WHERE id = ? FOR UPDATE')
+          .bind(dateId)
+          .first<{ seats: number }>();
+        const row = await db
+          .prepare(`SELECT count(*) AS taken FROM orders WHERE date_id = ? AND ${holdsSeat}`)
+          .bind(dateId, now)
+          .first<{ taken: number }>();
+        if (!date || row!.taken >= date.seats) return { problem: 'full' as const };
+      }
+      await db
+        .prepare(
+          `INSERT INTO orders (code, user_id, course_id, date_id, amount_egp, status, created_at, hold_until)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        )
+        .bind(
+          code, user.id, courseId, dateId, course.free ? 0 : course.price_egp,
+          course.free ? 'confirmed' : 'waiting', now, now + holdHours * 3_600_000,
+        )
+        .run();
+      return { code };
+    });
+  } catch (error) {
+    // The same student pressed the button twice.
+    if (isDuplicate(error)) return { problem: 'already' };
+    throw error;
+  }
 }
 
 export type OrderDetails = Order &
@@ -171,7 +187,7 @@ export const reportPayment = async (db: Db, user: User, code: string, reference:
       )
       .bind(reference, code, user.id)
       .run()
-  ).meta.changes > 0;
+  ).changes > 0;
 
 export const cancelOrder = async (db: Db, user: User, code: string) =>
   (
@@ -179,4 +195,4 @@ export const cancelOrder = async (db: Db, user: User, code: string) =>
       .prepare("UPDATE orders SET status = 'cancelled' WHERE code = ? AND user_id = ? AND status = 'waiting'")
       .bind(code, user.id)
       .run()
-  ).meta.changes > 0;
+  ).changes > 0;

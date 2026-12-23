@@ -1,4 +1,4 @@
-import { env } from 'cloudflare:workers';
+import { env } from '../../academy/env';
 import type { APIRoute } from 'astro';
 import { endSession } from '../../academy/auth';
 import { clearSession, sessionCookie } from '../../academy/cookie';

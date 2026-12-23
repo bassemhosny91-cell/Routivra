@@ -5,6 +5,4 @@ dist/
 .env.*
 !.env.example
 .DS_Store
-.cloudflare/
-.dev.vars
-.secrets
+.hostinger/

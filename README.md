@@ -25,13 +25,17 @@ You need [Node.js](https://nodejs.org) 22.23.4 or later. Run the commands in a t
    npm install
    ```
 
-2. Create the practice database:
+2. Make a copy of the file `.env.example` and name the copy `.env`. Put a random text of 20 characters or more after `ADMIN_SETUP_CODE=`.
 
-   ```bash
-   npm run db:local
+3. For the Academy, payment and admin pages, install [MariaDB Community Server](https://mariadb.org/download/) and run these lines in its command window. The other pages work without it.
+
+   ```sql
+   CREATE DATABASE routivra;
+   CREATE USER routivra@localhost IDENTIFIED BY 'practice';
+   GRANT ALL ON `routivra%`.* TO routivra@localhost;
    ```
 
-3. Make a copy of the file `.dev.vars.example` and name the copy `.dev.vars`. Open it and put a random text of 20 characters or more after `ADMIN_SETUP_CODE=`.
+   The site creates its tables by itself. This password is only for the practice database on your computer.
 
 **Every time**
 
@@ -115,61 +119,40 @@ Open **Students** and press **Make a password link**. Send the link only to the 
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Tests the rules for booking, access, passwords and the contact form |
+| `npm test` | Tests the rules for booking, access, passwords and the contact form. Without MariaDB, the database tests are skipped |
 | `npm run build` | Checks the code and builds the site |
 | `npm run check:launch` | Says whether the site is ready to go public, and lists what is missing |
 
 ## Publish it
 
-**Publishing makes the site public. Do it only when `npm run check:launch` lists nothing but the database ID.**
+**Publishing makes the site public. Do it only when `npm run check:launch` lists nothing.**
 
-The site is made for Cloudflare. These steps were rehearsed without an account, so go through them with Claude Code the first time.
+The site is made for your Hostinger plan, at `routivra.org`. Claude Code can do these steps through the Hostinger connector. They have not been tried on the real account yet.
 
 **The first time only**
 
-1. Create a Cloudflare account and turn on two-step login. The Workers Paid plan is needed, because checking passwords takes more computing time than the free plan allows. Paid videos also need Cloudflare Stream. Check the current prices first.
-2. Add your domain to the Cloudflare account, and write it in `src/config/site.ts` as `domain: 'https://...',`.
-3. Connect this computer to the account:
+1. In Hostinger, open Websites, choose `routivra.org`, and connect GitHub under Advanced, then Git.
+2. Deploy the `Routivra` repository as a Node.js app with these settings:
 
-   ```bash
-   npx cf auth login
-   ```
+   | Setting | Value |
+   | --- | --- |
+   | Branch | `main` |
+   | Framework | Other |
+   | Node.js version | 22 or 24 |
+   | Build command | `npm run build` |
+   | Output folder | `dist` |
+   | Entry file | `server.mjs` |
 
-4. Create the real database:
+3. Create a MySQL database for the site. Hostinger fills in `DATABASE_URL`.
+4. Add the environment variable `ADMIN_SETUP_CODE` with a new random text of 20 characters or more. Do not reuse the practice one.
+5. Open `/admin/setup` on the live site straight away and create your admin account. The setup page closes for good after that.
+6. Test one real booking with a small payment.
 
-   ```bash
-   npx cf d1 create --name routivra-academy
-   ```
-
-   Copy the ID it shows (`uuid`) into `cloudflare.config.ts`, in place of the ID after `databaseId =`. The ID is not a secret. Your practice database starts empty again after this, so run `npm run db:local` once more.
-
-5. Prepare the real database:
-
-   ```bash
-   npm run db:live
-   ```
-
-6. Create a file named `.secrets` with one line, `ADMIN_SETUP_CODE=` and a new random text of 20 characters or more. Do not reuse the practice one. Then publish:
-
-   ```bash
-   npm run check:launch
-   ```
-
-   ```bash
-   npx cf deploy --secrets-file .secrets
-   ```
-
-7. Open `/admin/setup` on the live site straight away and create your admin account. The setup page closes for good after that. Delete the `.secrets` file.
-
-8. Test one real booking with a small payment. Then test one paid video: it must play for a confirmed student. Its direct address in Cloudflare Stream must not play.
+**For paid videos**, open a Cloudflare Stream account and add the environment variables `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_STREAM_TOKEN`. Then test one paid video: it must play for a confirmed student, and its direct address in Stream must not play.
 
 **Every time after that**
 
-```bash
-npm run publish:site
-```
-
-It runs the launch check first and stops if something is missing. If a file was added to the `migrations` folder, run `npm run db:live` before it.
+Once Hostinger is connected to GitHub, every change uploaded to the `main` branch goes live by itself. Run `npm run check:launch` before you upload.
 
 **Let search engines find the site**
 
@@ -177,18 +160,18 @@ Every page is hidden from search engines on purpose. When you decide the site is
 
 ## After it is online
 
-- **Protect the admin account.** Use a long password that you use nowhere else. Cloudflare Access can add a second login step in front of `/admin`.
-- **Backups.** Cloudflare can take the database back to any minute of the last 30 days on the paid plan (7 days on the free plan). Ask Claude Code for help before you restore, because newer bookings are lost.
-- **Student data.** The database holds names, emails, phone numbers and bookings. Keep that in mind for the privacy text, and give nobody else the Cloudflare login.
+- **Protect the admin account.** Use a long password that you use nowhere else, and turn on two-step login at Hostinger and GitHub.
+- **Backups.** Look in Hostinger under Backups to see how often your plan saves the files and the database. Ask Claude Code for help before you restore, because newer bookings are lost.
+- **Student data.** The database holds names, emails, phone numbers and bookings. Keep that in mind for the privacy text, and give nobody else the Hostinger login.
 - **Updates.** Every month or two, ask Claude Code to update the site's parts and run all checks.
-- **GitHub.** If you put this project on GitHub, make the repository private.
+- **GitHub.** The repository is public, so anyone can read everything in it. Never put passwords, student details or private notes there.
 
 ## If something goes wrong
 
 | What you see | What to do |
 | --- | --- |
-| The Academy page shows an error on your computer | Run `npm run db:local`, then start the site again |
-| `/admin/setup` says the page does not exist | An admin account already exists, or the setup code is missing or under 20 characters. After changing `.dev.vars`, restart the site |
+| The Academy page shows an error on your computer | Check that MariaDB is running and that `.env` exists, then start the site again |
+| `/admin/setup` says the page does not exist | An admin account already exists, or the setup code is missing or under 20 characters. After changing it, restart the site |
 | A page stops working after a text change | Look for a missing quotation mark or comma. `npm run build` shows the file and line |
 | A paid video says it cannot be played | Check in Cloudflare Stream that the video is still there and has finished processing |
 | "Paid booking is closed" | Add the InstaPay link in the admin console |
@@ -202,3 +185,4 @@ Every page is hidden from search engines on purpose. When you decide the site is
 | `src/views/`, `src/pages/` | The pages |
 | `src/academy/` | Accounts, booking, payment and video rules |
 | `migrations/` | The database tables |
+| `server.mjs` | Starts the site on Hostinger |

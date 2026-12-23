@@ -1,6 +1,6 @@
 ---
 /** Read from the database for each visit, so prices and dates are always current. */
-import { env } from 'cloudflare:workers';
+import { env } from '../academy/env';
 import { getSetting, listCourses, upcomingDates } from '../academy/courses';
 import { showDate, showPrice } from '../academy/format';
 import Tabs from '../components/academy/Tabs.astro';

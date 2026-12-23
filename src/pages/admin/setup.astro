@@ -1,6 +1,6 @@
 ---
 /** Creates the first admin account. Closed once an admin exists. */
-import { env } from 'cloudflare:workers';
+import { env } from '../../academy/env';
 import { notFound } from '../../academy/links';
 import type { Result } from '../../academy/admin';
 import { adminExists, createFirstAdmin, passwordLimits, sameText, startSession, tooManyTries } from '../../academy/auth';

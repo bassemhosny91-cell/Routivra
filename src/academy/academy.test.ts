@@ -1,30 +1,35 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { DatabaseSync } from 'node:sqlite';
-import { test } from 'node:test';
+import { readFileSync, readdirSync } from 'node:fs';
+import { after, test } from 'node:test';
+import mysql from 'mysql2/promise';
 import * as admin from './admin.ts';
 import * as auth from './auth.ts';
 import * as courses from './courses.ts';
-import type { Course, Db, Lesson, Statement, Stream, User } from './types.ts';
+import { openDatabase } from './database.ts';
+import type { Course, Db, Lesson, Stream, User } from './types.ts';
 
-/** The real tables, in memory, behind the same interface as Cloudflare's D1. */
-function newDb(): Db {
-  const sqlite = new DatabaseSync(':memory:');
-  sqlite.exec(readFileSync('migrations/0001_academy.sql', 'utf8'));
-  const prepare = (sql: string, values: (string | number | null)[] = []): Statement => {
-    const query = sqlite.prepare(sql);
-    return {
-      bind: (...next) => prepare(sql, next),
-      first: async <T>() => (query.get(...values) as T) ?? null,
-      all: async <T>() => ({ results: query.all(...values) as T[] }),
-      run: async () => {
-        const { changes, lastInsertRowid } = query.run(...values);
-        return { meta: { changes: Number(changes), last_row_id: Number(lastInsertRowid) } };
-      },
-    };
-  };
-  return { prepare: (sql) => prepare(sql), batch: async (list) => Promise.all(list.map((one) => one.run())) };
+/** Each test gets an empty database of its own on a real MySQL or MariaDB server. */
+const server = process.env.TEST_DATABASE_URL ?? 'mysql://routivra:practice@127.0.0.1:3306';
+const files = Object.fromEntries(
+  readdirSync('migrations').map((name) => [name, readFileSync(`migrations/${name}`, 'utf8')]),
+);
+const root = await mysql.createConnection(server).catch(() => null);
+const needsDb = { skip: root ? false : 'No practice database is running. See README.md.' };
+const opened: { name: string; close(): Promise<void> }[] = [];
+async function newDb() {
+  const name = `routivra_test_${process.pid}_${opened.length}`;
+  await root!.query(`CREATE DATABASE ${name}`);
+  const db = openDatabase(`${server}/${name}`, files);
+  opened.push({ name, close: db.close });
+  return db;
 }
+after(async () => {
+  for (const { name, close } of opened) {
+    await close();
+    await root!.query(`DROP DATABASE ${name}`);
+  }
+  await root?.end();
+});
 
 const protectedVideos: string[] = [];
 const stream: Stream = {
@@ -62,8 +67,8 @@ const codeOf = (result: { code: string } | { problem: string }) => {
   return result.code;
 };
 
-test('passwords are stored scrambled and checked', async () => {
-  const db = newDb();
+test('passwords are stored scrambled and checked', needsDb, async () => {
+  const db = await newDb();
   const user = await student(db, 'mona');
   assert.equal((await auth.checkLogin(db, ' MONA@example.com', 'a long password'))?.id, user.id);
   assert.equal(await auth.checkLogin(db, 'mona@example.com', 'wrong'), null);
@@ -73,8 +78,8 @@ test('passwords are stored scrambled and checked', async () => {
   assert.ok(!row!.password_hash.includes('a long password'));
 });
 
-test('a session ends on sign-out and when it expires', async () => {
-  const db = newDb();
+test('a session ends on sign-out and when it expires', needsDb, async () => {
+  const db = await newDb();
   const user = await student(db, 'a');
   const { token, expiresAt } = await auth.startSession(db, user);
   assert.equal((await auth.sessionUser(db, token))?.id, user.id);
@@ -83,8 +88,8 @@ test('a session ends on sign-out and when it expires', async () => {
   assert.equal(await auth.sessionUser(db, token), null);
 });
 
-test('a reset link works once and signs the student out', async () => {
-  const db = newDb();
+test('a reset link works once and signs the student out', needsDb, async () => {
+  const db = await newDb();
   const user = await student(db, 'a');
   const { token: session } = await auth.startSession(db, user);
   const old = await auth.createReset(db, user.id);
@@ -97,15 +102,15 @@ test('a reset link works once and signs the student out', async () => {
   assert.ok(await auth.checkLogin(db, user.email, 'brand new password'));
 });
 
-test('only the first admin can be created on the setup page', async () => {
-  const db = newDb();
+test('only the first admin can be created on the setup page', needsDb, async () => {
+  const db = await newDb();
   const details = { name: 'A', password: 'a long password' };
   assert.equal((await auth.createFirstAdmin(db, { ...details, email: 'one@example.com' }))?.role, 'admin');
   assert.equal(await auth.createFirstAdmin(db, { ...details, email: 'two@example.com' }), null);
 });
 
-test('password guessing is slowed down', async () => {
-  const db = newDb();
+test('password guessing is slowed down', needsDb, async () => {
+  const db = await newDb();
   const now = Date.now();
   for (let i = 0; i < 3; i++) assert.equal(await auth.tooManyTries(db, 'k', 3, now), false);
   assert.equal(await auth.tooManyTries(db, 'k', 3, now), true);
@@ -124,8 +129,8 @@ test('who can watch a lesson', () => {
   assert.equal(canWatch(course(1, 1), { published: 0, free: 1 }, true), false, 'hidden lesson');
 });
 
-test('access opens only when the admin confirms the payment', async () => {
-  const db = newDb();
+test('access opens only when the admin confirms the payment', needsDb, async () => {
+  const db = await newDb();
   const { course, date } = await paidCourse(db);
   const [mona, omar] = [await student(db, 'mona'), await student(db, 'omar')];
   const code = codeOf(await place(db, mona, course.id, date.id));
@@ -148,8 +153,8 @@ test('access opens only when the admin confirms the payment', async () => {
   assert.equal(await owns(), false);
 });
 
-test('seats run out, and an unpaid seat is released after the hold', async () => {
-  const db = newDb();
+test('seats run out, and an unpaid seat is released after the hold', needsDb, async () => {
+  const db = await newDb();
   const { course, date } = await paidCourse(db, 1);
   const [a, b] = [await student(db, 'a'), await student(db, 'b')];
   const now = Date.now();
@@ -162,8 +167,8 @@ test('seats run out, and an unpaid seat is released after the hold', async () =>
   assert.equal(courses.seatIsLost((await courses.studentOrder(db, a, code, later))!, later), true);
 });
 
-test('what cannot be booked', async () => {
-  const db = newDb();
+test('what cannot be booked', needsDb, async () => {
+  const db = await newDb();
   const user = await student(db, 'a');
   const { course, date } = await paidCourse(db);
   const other = (await courses.courseBySlug(db, 'noc-engineer-skills'))!;
@@ -175,8 +180,8 @@ test('what cannot be booked', async () => {
   assert.deepEqual(await place(db, user, course.id, date.id), { problem: 'paymentClosed' });
 });
 
-test('a free course is booked at once, still within its seats', async () => {
-  const db = newDb();
+test('a free course is booked at once, still within its seats', needsDb, async () => {
+  const db = await newDb();
   const { course, date } = await paidCourse(db, 1);
   await admin.saveCourse(db, course.id, form({ title: 'T', summary: 'S', type: 'free', published: 'on' }));
   const user = await student(db, 'a');
@@ -185,8 +190,8 @@ test('a free course is booked at once, still within its seats', async () => {
   assert.deepEqual(await place(db, await student(db, 'b'), course.id, date.id), { problem: 'full' });
 });
 
-test('paid lessons cannot be public videos', async () => {
-  const db = newDb();
+test('paid lessons cannot be public videos', needsDb, async () => {
+  const db = await newDb();
   const { course } = await paidCourse(db);
   const youtube = { title: 'L', provider: 'youtube', video: 'https://youtu.be/dQw4w9WgXcQ?t=3', published: 'on' };
   assert.ok('problem' in (await admin.saveLesson(db, stream, course, form(youtube))));
@@ -212,4 +217,56 @@ test('addresses the admin can enter', () => {
     assert.equal(admin.youtubeId(good), 'dQw4w9WgXcQ', good);
   for (const bad of ['https://evil.com/watch?v=dQw4w9WgXcQ', 'https://youtube.com/watch?v="><script>', 'x'])
     assert.equal(admin.youtubeId(bad), null, bad);
+});
+
+test('ten people cannot share the last two seats', needsDb, async () => {
+  const db = await newDb();
+  const { course, date } = await paidCourse(db, 2);
+  const people = await Promise.all(Array.from({ length: 10 }, (_, i) => student(db, `p${i}`)));
+  const results = await Promise.all(people.map((user) => place(db, user, course.id, date.id)));
+  assert.equal(results.filter((one) => 'code' in one).length, 2);
+  assert.equal(results.filter((one) => 'problem' in one && one.problem === 'full').length, 8);
+});
+
+test('pressing a button twice does nothing twice', needsDb, async () => {
+  const db = await newDb();
+  const { course, date } = await paidCourse(db, 5);
+  const user = await student(db, 'a');
+  const twice = await Promise.all([1, 2, 3].map(() => place(db, user, course.id, date.id)));
+  assert.equal(twice.filter((one) => 'code' in one).length, 1);
+  await courses.cancelOrder(db, user, codeOf(twice.find((one) => 'code' in one)!));
+  codeOf(await place(db, user, course.id, date.id));
+
+  const details = { name: 'A', password: 'a long password' };
+  const admins = await Promise.all(['x', 'y'].map((n) => auth.createFirstAdmin(db, { ...details, email: `${n}@example.com` })));
+  assert.equal(admins.filter(Boolean).length, 1);
+  const link = await auth.createReset(db, user.id);
+  const resets = await Promise.all([1, 2].map((n) => auth.useReset(db, link, `new password ${n}`)));
+  assert.equal(resets.filter(Boolean).length, 1);
+});
+
+test('a failed first admin leaves the setup page open', needsDb, async () => {
+  const db = await newDb();
+  const user = await student(db, 'a');
+  const details = { name: 'A', password: 'a long password' };
+  assert.equal(await auth.createFirstAdmin(db, { ...details, email: user.email }), null);
+  assert.equal(await auth.adminExists(db), false);
+  assert.ok(await auth.createFirstAdmin(db, { ...details, email: 'b@example.com' }));
+});
+
+test('the tables are made once, and saving without a change still works', needsDb, async () => {
+  const db = await newDb();
+  const again = openDatabase(`${server}/${opened.at(-1)!.name}`, files);
+  const lists = await Promise.all([db, again, db].map((one) => courses.listCourses(one, false)));
+  await again.close();
+  assert.deepEqual(lists.map((list) => list.length), [3, 3, 3]);
+  const { course, date } = await paidCourse(db, 1);
+  const same = form({ id: date.id, starts_on: date.starts_on, mode: 'online', seats: 1, open: 'on' });
+  assert.ok('done' in (await admin.saveDate(db, course.id, same)));
+  assert.ok('done' in (await admin.saveInstapay(db, form(instapay))));
+  const twin = () => admin.saveCourse(db, null, form({ title: 'دورة Twin é', summary: 'S', type: 'free' }));
+  const [one, two] = [await twin(), await twin()];
+  assert.ok(one.id && two.id && one.id !== two.id);
+  assert.equal((await admin.courseById(db, one.id))?.title, 'دورة Twin é');
+  await assert.rejects(db.prepare("INSERT INTO settings (name, value) VALUES (?, 'x')").bind('n'.repeat(41)).run());
 });

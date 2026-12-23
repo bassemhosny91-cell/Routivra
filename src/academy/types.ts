@@ -1,14 +1,19 @@
-/** The parts of Cloudflare's D1 database and Stream that this site uses. */
+export type Value = string | number | null;
 export interface Statement {
-  bind(...values: (string | number | null)[]): Statement;
+  bind(...values: Value[]): Statement;
   first<T>(): Promise<T | null>;
   all<T>(): Promise<{ results: T[] }>;
-  run(): Promise<{ meta: { changes: number; last_row_id: number } }>;
+  /** `changes` counts the rows that matched, `id` is the number of a new row. */
+  run(): Promise<{ changes: number; id: number }>;
 }
-export interface Db {
+export interface Queries {
   prepare(sql: string): Statement;
-  batch(statements: Statement[]): Promise<{ meta: { changes: number } }[]>;
 }
+export interface Db extends Queries {
+  /** Saves everything in `work`, or nothing when it throws. */
+  transaction<T>(work: (db: Queries) => Promise<T>): Promise<T>;
+}
+/** The parts of Cloudflare Stream that this site uses. */
 export interface StreamVideo {
   details(): Promise<{ preview?: string; readyToStream?: boolean }>;
   update(change: { requireSignedURLs: boolean }): Promise<unknown>;
