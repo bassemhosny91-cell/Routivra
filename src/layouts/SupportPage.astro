@@ -1,0 +1,40 @@
+---
+/** The client support pages: a navy band with the heading, then white. */
+import '../styles/forms.css';
+import { locales, withCompany, type Locale } from '../i18n';
+import Base from './Base.astro';
+
+interface Props {
+  locale: Locale;
+  heading: string;
+  text?: string;
+}
+const { locale, heading, text } = Astro.props;
+const { support } = locales[locale];
+---
+
+<Base locale={locale} title={`${heading} | ${withCompany(support.title)}`} description={withCompany(support.description)} tone="navy">
+  <div slot="hero" class="wrap hero">
+    <h1>{heading}</h1>
+    {text && <p class="lead">{text}</p>}
+  </div>
+  <div class="wrap page"><slot /></div>
+</Base>
+
+<style>
+  .hero {
+    padding-block: 36px 48px;
+  }
+  .lead {
+    max-width: 40em;
+    margin-block-start: 16px;
+    overflow-wrap: anywhere;
+  }
+  .page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 36px;
+    padding-block: 56px 80px;
+  }
+</style>

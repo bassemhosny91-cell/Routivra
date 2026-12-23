@@ -1,14 +1,14 @@
 {
-  "title": "About Bassem Hosny and {company}",
-  "description": "{company} was started by Bassem Hosny, a senior network and security engineer with 12+ years in enterprise networks.",
+  "title": "About {company}",
+  "description": "{company} is a network and security company for small and mid-sized companies in Egypt and Kuwait, with 12+ years of enterprise network experience.",
   "hero": {
-    "heading": "A network and security company led by an engineer",
-    "text": "{company} was started by Bassem Hosny, a senior network and security engineer with 12+ years in enterprise networks, including banking and managed services.",
-    "button": "Contact me"
+    "heading": "A network and security company led by engineers",
+    "text": "{company} designs, manages and monitors networks for small and mid-sized companies in Egypt and Kuwait. Our engineering team brings 12+ years of experience in enterprise networks, including banking and managed services.",
+    "button": "Contact us"
   },
   "work": {
-    "heading": "Experience from Bassem’s career",
-    "text": "Client names are left out on purpose.",
+    "heading": "The experience behind {company}",
+    "text": "Examples from our team’s careers in enterprise networks. Client names are left out on purpose.",
     "items": [
       {
         "title": "Email security migration for a university",
@@ -54,7 +54,7 @@
     }
   ],
   "closing": {
-    "heading": "Learn from the same engineer",
+    "heading": "Learn from our engineers",
     "text": "{company} Academy runs small live courses for IT teams and new engineers.",
     "button": "See the courses"
   },
@@ -63,7 +63,7 @@
     "items": [
       {
         "title": "Direct responsibility",
-        "text": "You work with the engineer who designs, changes and supports your network. There is no sales team in between."
+        "text": "The team that designs your network also changes and supports it, so nothing is lost between departments."
       },
       {
         "title": "Careful change",
@@ -77,7 +77,7 @@
   },
   "expertise": {
     "heading": "Areas of experience",
-    "intro": "The technologies Bassem works with, grouped by the job they do.",
+    "intro": "The technologies we work with, grouped by the job they do.",
     "items": [
       {
         "title": "Firewalls and VPN",

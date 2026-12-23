@@ -17,7 +17,7 @@
   "plans": {
     "heading": "Service plans",
     "note": "Each contract lists the devices, included hours and support times. Hardware, licences, travel and larger projects are quoted separately.",
-    "intro": "Choose the level that matches your network. Every plan includes a named engineer and a monthly report."
+    "intro": "Choose the level that matches your network, from monitoring only to full care of several sites. Clients open and follow support tickets online."
   },
   "takeover": {
     "heading": "Onboarding: how we take over your network",
@@ -124,7 +124,7 @@
     "items": [
       {
         "title": "Senior knowledge from day one",
-        "text": "Your network is looked after by a senior engineer with 12+ years in enterprise networks. The person who answers is the person who does the work."
+        "text": "Your network is looked after by a senior engineering team with 12+ years of enterprise network experience. The team that answers is the team that does the work."
       },
       {
         "title": "Several technologies, one contact",

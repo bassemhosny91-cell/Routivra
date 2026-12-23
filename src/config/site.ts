@@ -15,6 +15,8 @@ export interface Price {
 export interface SiteFacts {
   /** Working name used in the approved design. See `nameCheckDone`. */
   companyName: string;
+  /** Tickets are sent to this group, and support emails come from it. */
+  supportEmail: string;
   /** true once the company name and trademark check is finished. */
   nameCheckDone: true | null;
   /** Full address, for example 'https://example.com'. */
@@ -31,8 +33,6 @@ export interface SiteFacts {
   supportHours: string | null;
   /** How contact messages are delivered. Set it only after /api/contact works. */
   contactDelivery: string | null;
-  /** File in the public folder, for example '/bassem.jpg'. */
-  founderPhoto: string | null;
   /** true once the legal text is supplied. */
   legalTextReady: true | null;
   /** true once Bassem says the legal checks are finished. */
@@ -68,6 +68,7 @@ export interface SiteFacts {
 
 export const site: SiteFacts = {
   companyName: 'ROUTIVRA',
+  supportEmail: 'managedservices@routivra.org',
   nameCheckDone: null,
   domain: 'https://routivra.org',
   email: null,
@@ -77,7 +78,6 @@ export const site: SiteFacts = {
   facebook: null,
   supportHours: null,
   contactDelivery: null,
-  founderPhoto: null,
   legalTextReady: null,
   legalChecksDone: null,
   replyTimes: {

@@ -30,6 +30,10 @@
         "href": "/about"
       },
       {
+        "label": "Client support",
+        "href": "/support"
+      },
+      {
         "label": "Contact",
         "href": "/contact"
       }
@@ -88,9 +92,5 @@
         "href": "/privacy"
       }
     ]
-  },
-  "photo": {
-    "alt": "Bassem Hosny",
-    "empty": "Photo of Bassem"
   }
 }

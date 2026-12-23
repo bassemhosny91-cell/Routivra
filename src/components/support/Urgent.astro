@@ -1,0 +1,49 @@
+---
+/** The hotline and WhatsApp for urgent support. A sample number, without a link, until the admin adds the real one. */
+import { env } from '../../academy/env';
+import { locales, type Locale } from '../../i18n';
+import { urgentNumbers } from '../../support/tickets';
+
+interface Props {
+  locale: Locale;
+}
+const text = locales[Astro.props.locale].support.urgent;
+const { hotline, whatsapp } = await urgentNumbers(env.DB);
+const lines = [
+  { label: text.hotline, number: hotline, href: `tel:${hotline}` },
+  { label: text.whatsapp, number: whatsapp, href: `https://wa.me/${whatsapp.slice(1)}` },
+];
+---
+
+<section>
+  <h2>{text.heading}</h2>
+  <p>{text.text}</p>
+  <ul role="list">
+    {
+      lines.map(({ label, number, href }) => (
+        <li>
+          <strong>{label}:</strong>{' '}
+          {number ? <a class="tap" href={href}>{number}</a> : <span class="tap">{text.dummy} ({text.soon})</span>}
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  section {
+    width: 100%;
+    padding: 20px 24px;
+    border-inline-start: var(--cable) solid var(--yellow);
+    background: #fff8df;
+  }
+  h2 {
+    margin-block-end: 6px;
+    font-size: var(--size-h3);
+  }
+  ul {
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>

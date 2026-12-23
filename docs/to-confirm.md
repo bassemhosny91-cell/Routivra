@@ -15,7 +15,6 @@ Bassem fills in the last column. Claude Code keeps each value `null` in `src/con
 | Facebook page address | None | Asked for by Bassem. Missing | |
 | Working and support hours, with time zone | [YOUR WORKING HOURS] | Missing | |
 | Where contact messages are sent | None | Not chosen. Suggested: to the business email, through Hostinger | |
-| Photo of Bassem | Empty frame | Missing | |
 | Privacy, terms and refund text | None | Needs legal text | |
 | Reply time, urgent | 2 support hours | Draft | |
 | Reply time, important | 4 support hours | Draft | |
@@ -72,6 +71,9 @@ These lines come from the approved design. Bassem has not yet said that they are
 ## Confirmed by Bassem
 
 - On 23 December 2026: Bassem asked for ISE, ACI, voice, DNA and the rest of the experience in the profile he sent. Keep that profile out of this repository.
+- On 23 December 2026: the site names no person and speaks as a company. The photo is no longer needed.
+- On 23 December 2026: client support with tickets. NOC only opens P3 tickets to add devices. The other packages open P1, P2 and P3. Emails go to and from `managedservices@routivra.org`. Clients hear about every comment and when a ticket is resolved or closed.
+- Hotline and WhatsApp for urgent support: a sample number shows until the real ones are added in the admin console, under Clients.
 - Cisco ACI: Bassem named it, but it is not in his profile. List it as a platform only, with no claims about past ACI work, until he describes it.
 - Cisco DNA: in the profile as a platform only.
 - The Route map look.

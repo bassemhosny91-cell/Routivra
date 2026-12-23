@@ -1,7 +1,7 @@
 /** Accounts, passwords and sign-in sessions. */
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { isDuplicate } from './database.ts';
-import type { Db, User } from './types.ts';
+import type { Db, Queries, User } from './types.ts';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -56,7 +56,7 @@ export const cleanEmail = (email: string) => email.trim().toLowerCase();
 
 /** Returns null when the email already has an account. */
 export async function createStudent(
-  db: Db,
+  db: Queries,
   { email, name, phone, password }: { email: string; name: string; phone: string; password: string },
   now = Date.now(),
 ): Promise<User | null> {
@@ -113,6 +113,17 @@ export async function checkLogin(db: Db, email: string, password: string): Promi
   if (!row || !matches) return null;
   const { password_hash: _, ...user } = row;
   return user;
+}
+
+/** One login try, with the limits that slow down password guessing. */
+export async function signIn(db: Db, address: string, email: string, password: string): Promise<User | 'slow' | null> {
+  const tries = await Promise.all([
+    tooManyTries(db, `login ${address} ${cleanEmail(email)}`, 8),
+    tooManyTries(db, `login ${address}`, 40),
+    // Visitors can fake their address, so each account also has a limit of its own.
+    tooManyTries(db, `login to ${cleanEmail(email)}`, 60),
+  ]);
+  return tries.includes(true) ? 'slow' : checkLogin(db, email, password);
 }
 
 export async function startSession(db: Db, user: User, now = Date.now()) {

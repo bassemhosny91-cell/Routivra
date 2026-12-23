@@ -53,7 +53,7 @@
   "audience": {
     "heading": "Built for companies with a small IT team",
     "text": "You depend on your offices, branches and firewall, but do not need a full-time network engineer. We provide that experience as a service.",
-    "engineer": "You speak directly to the engineer who does the work.",
+    "engineer": "You speak directly to our engineering team.",
     "prices": "Starting prices are on the website.",
     "items": [
       {
@@ -83,11 +83,11 @@
   "proof": {
     "number": "23",
     "heading": "A university domain and its 22 subdomains, moved to a new email security platform",
-    "text": "From our founder’s own career: 12+ years in enterprise networks.",
-    "link": "Read more about Bassem"
+    "text": "From our team’s career experience: 12+ years in enterprise networks.",
+    "link": "Read more about {company}"
   },
   "academy": {
-    "heading": "Training from a working engineer",
+    "heading": "Training from working engineers",
     "text": "{company} Academy runs small live courses in networking and security, with practical work in every one.",
     "button": "See the courses"
   },
@@ -109,7 +109,7 @@
     "items": [
       {
         "title": "Senior expertise",
-        "text": "A senior engineer with 12+ years in enterprise networks leads the work, from the first call to the handover."
+        "text": "Senior engineering with 12+ years of enterprise network experience, from the first call to the handover."
       },
       {
         "title": "Controlled change",

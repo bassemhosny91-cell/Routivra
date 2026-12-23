@@ -1,0 +1,97 @@
+{
+  "title": "Client support | {company}",
+  "description": "{company} clients log in here to open and follow support tickets.",
+  "login": {
+    "heading": "Client support",
+    "text": "For companies with a {company} service. Log in to open a ticket or follow one.",
+    "new": "First time here?",
+    "register": "Create a client account"
+  },
+  "register": {
+    "heading": "Create your client account",
+    "text": "After you register, we check your contract and open ticket access for your package.",
+    "company": "Company name",
+    "button": "Create account",
+    "companyProblem": "Enter your company name.",
+    "phoneHint": "We use it only for your support tickets."
+  },
+  "access": {
+    "heading": "Ask for client access",
+    "text": "Your account has no support service yet. Enter your company name, and we will check your contract.",
+    "button": "Ask for access"
+  },
+  "home": {
+    "heading": "Your support tickets",
+    "hello": "{company}. You are logged in as {email}.",
+    "package": "Your package: {package}",
+    "pending": "Your account is waiting for approval. We check your contract first, then you can open tickets.",
+    "paused": "Ticket access is paused. You can still read your earlier tickets. Contact us if this is not right.",
+    "open": "Open a ticket",
+    "empty": "You have no tickets yet.",
+    "logout": "Log out",
+    "updated": "Last update: {when}"
+  },
+  "packages": { "noc": "NOC only", "essential": "Essential", "professional": "Professional", "enterprise": "Enterprise" },
+  "priorities": {
+    "P1": "P1, critical: a site or key service is down",
+    "P2": "P2, important: something is slow or at risk",
+    "P3": "P3, normal: a question, a small fault or a change request"
+  },
+  "status": {
+    "open": "Open",
+    "working": "An engineer is working on it",
+    "waiting": "Waiting for your answer",
+    "resolved": "Resolved",
+    "closed": "Closed"
+  },
+  "form": {
+    "heading": "Open a ticket",
+    "nocHeading": "Add devices to monitoring",
+    "nocText": "Your NOC only package covers P3 tickets to add devices to monitoring.",
+    "priority": "Priority",
+    "choose": "Choose a priority",
+    "subject": "Subject",
+    "body": "Describe the issue",
+    "bodyHint": "What happened, when it started, who is affected and what you have tried.",
+    "nocBody": "Devices to add",
+    "nocBodyHint": "For each device: name, type, IP address and site.",
+    "files": "Log files (optional)",
+    "filesHint": "Up to 3 files, 5 MB each and 10 MB together. Logs, text, CSV, configuration, ZIP, packet captures, pictures or PDF. Remove passwords and keys first. The files are emailed to our support team.",
+    "button": "Send ticket"
+  },
+  "ticket": {
+    "created": "Your ticket number is {code}.",
+    "createdEmailed": "Your ticket number is {code}. We also sent it to {email}.",
+    "sent": "Your message was added.",
+    "opened": "Opened {when}",
+    "you": "You",
+    "team": "{company} engineer",
+    "add": "Add a message",
+    "message": "Message",
+    "reopen": "If the problem is still there, add a message and the ticket opens again.",
+    "closed": "This ticket is closed. Open a new one if you need more help.",
+    "button": "Send message",
+    "back": "All tickets"
+  },
+  "urgent": {
+    "heading": "Urgent support",
+    "text": "For a critical problem, open a P1 ticket and then call us.",
+    "hotline": "Hotline",
+    "whatsapp": "WhatsApp",
+    "dummy": "+00 000 000 0000",
+    "soon": "sample number, not active yet"
+  },
+  "problems": {
+    "subject": "Enter a subject.",
+    "body": "Enter a description.",
+    "priority": "Choose a priority.",
+    "message": "Write a message.",
+    "tooMany": "You can add up to 3 files.",
+    "tooLarge": "The files are too large. Each can be up to 5 MB, and 10 MB together.",
+    "type": "One of the files has a type we do not accept. Put it in a ZIP file and try again.",
+    "full": "Your file space is full. Send the ticket without files, and we will tell you how to share them.",
+    "slow": "Too many messages in a short time. Please wait 15 minutes and try again.",
+    "refused": "Your package does not allow this at the moment, so nothing was sent.",
+    "again": "Choose your files again before you send."
+  }
+}

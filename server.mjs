@@ -18,6 +18,11 @@ createServer((request, response) => {
     response.writeHead(301, { Location: `https://routivra.org/${(request.url ?? '').replace(/^\/+/, '')}` }).end();
     return;
   }
+  // Only support tickets carry files.
+  if (Number(request.headers['content-length'] ?? 0) > 1024 * 1024 && !/^\/(support|admin\/tickets)\//.test(request.url ?? '')) {
+    response.writeHead(413, { Connection: 'close' }).end();
+    return;
+  }
   if (!/^(localhost|127\.0\.0\.1)(:|$)/.test(host)) {
     // Hostinger receives the visitor over HTTPS and passes the request on without it.
     request.headers['x-forwarded-proto'] ??= 'https';

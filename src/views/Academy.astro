@@ -6,7 +6,6 @@ import { showDate, showPrice } from '../academy/format';
 import Tabs from '../components/academy/Tabs.astro';
 import AcademyDrawing from '../components/AcademyDrawing.astro';
 import Button from '../components/Button.astro';
-import FounderPhoto from '../components/FounderPhoto.astro';
 import Hero from '../components/Hero.astro';
 import ToConfirm from '../components/ToConfirm.astro';
 import { site } from '../config/site';
@@ -126,8 +125,7 @@ const answers = [
   </section>
 
   <section class="band-aqua">
-    <div class="wrap band-section teacher">
-      <div class="photo"><FounderPhoto locale={locale} shape="4 / 5" /></div>
+    <div class="wrap band-section">
       <div class="words">
         <h2>{text.teacher.heading}</h2>
         <p class="lead">{text.teacher.lead}</p>
@@ -190,19 +188,6 @@ const answers = [
     line-height: 1.3;
   }
 
-  .teacher {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 40px 72px;
-  }
-  .photo {
-    flex: 0 1 320px;
-  }
-  .words {
-    flex: 1 1 440px;
-    min-width: 0;
-  }
   .words h2 {
     margin-block-end: 14px;
   }

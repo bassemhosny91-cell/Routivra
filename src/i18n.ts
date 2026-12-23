@@ -11,6 +11,7 @@ import nocMonitoring from './content/en/noc-monitoring.json';
 import notFound from './content/en/not-found.json';
 import services from './content/en/services.json';
 import shared from './content/en/shared.json';
+import support from './content/en/support.json';
 import student from './content/en/student.json';
 
 /**
@@ -29,6 +30,7 @@ export const locales = {
     itPartners,
     academy,
     student,
+    support,
     about,
     contact,
     legal,

@@ -1,0 +1,64 @@
+---
+import { env } from '../../../academy/env';
+import type { Result } from '../../../academy/admin';
+import { notFound } from '../../../academy/links';
+import Messages from '../../../components/support/Messages.astro';
+import { locales } from '../../../i18n';
+import AdminPage from '../../../layouts/AdminPage.astro';
+import { clientShouldHear, tellClientUpdate } from '../../../support/notify';
+import { sender } from '../../../support/sender';
+import { limits, messagesOf, reply, ticketCode, ticketFor, ticketId } from '../../../support/tickets';
+
+export const prerender = false;
+const id = ticketId(Astro.params.code);
+const code = ticketCode(id);
+const user = Astro.locals.user!;
+let ticket = await ticketFor(env.DB, user, id);
+if (!ticket) return notFound();
+
+let result: Result | null = null;
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const body = String(form.get('body') ?? '').replace(/\r\n/g, '\n').trim().slice(0, limits.body);
+  const change = await reply(env.DB, user, id, { body, files: [], status: String(form.get('status') ?? '') });
+  if (typeof change === 'string') result = { problem: 'Nothing was changed.' };
+  else {
+    const hear = clientShouldHear(change, body);
+    const emailed = hear && (await tellClientUpdate(sender(Astro.url), ticket, change, ticket, body));
+    return Astro.redirect(`/admin/tickets/${code}?saved=${hear ? (emailed ? 'emailed' : 'failed') : '1'}`, 303);
+  }
+}
+const saved = Astro.url.searchParams.get('saved');
+if (saved && !result)
+  result =
+    saved === 'failed'
+      ? { problem: 'Saved, but no email was sent. The client sees it only after logging in.' }
+      : { done: saved === 'emailed' ? 'Saved. The client was told by email.' : 'Saved.' };
+const messages = await messagesOf(env.DB, id);
+const { packages } = locales.en.support;
+const states = { open: 'Open', working: 'Working on it', waiting: 'Waiting for the client', resolved: 'Resolved', closed: 'Closed' };
+---
+
+<AdminPage heading={`${code}: ${ticket.subject}`} result={result}>
+  <p>
+    <span class="tag">{ticket.priority}</span> <strong>{states[ticket.status]}</strong><br />
+    {ticket.company}, {packages[ticket.package]}<br />
+    {ticket.name}, {ticket.email}, {ticket.phone}
+  </p>
+  <Messages messages={messages} names={(author) => (author === ticket.user_id ? ticket.name : 'Engineer')} />
+  <form class="form" method="post">
+    <div class="field">
+      <label for="body">Comment to the client</label>
+      <textarea id="body" name="body" rows="6" maxlength={limits.body} aria-describedby="help"></textarea>
+      <p id="help" class="hint">The client gets an email for every comment, and when the ticket becomes resolved or closed.</p>
+    </div>
+    <div class="field">
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        {Object.entries(states).map(([value, label]) => <option value={value} selected={ticket.status === value}>{label}</option>)}
+      </select>
+    </div>
+    <button class="push">Save</button>
+  </form>
+  <a class="tap" href="/admin/tickets">All tickets</a>
+</AdminPage>

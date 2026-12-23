@@ -1,9 +1,10 @@
 ---
 import { env } from '../../academy/env';
-import { checkLogin, cleanEmail, passwordLimits, startSession, tooManyTries } from '../../academy/auth';
+import { passwordLimits, signIn, startSession } from '../../academy/auth';
 import { setSession } from '../../academy/cookie';
 import { safeNext } from '../../academy/links';
 import { locales } from '../../i18n';
+import { clientOf } from '../../support/tickets';
 import AcademyPage from '../../layouts/AcademyPage.astro';
 
 export const prerender = false;
@@ -18,19 +19,14 @@ if (Astro.request.method === 'POST') {
   const form = await Astro.request.formData();
   email = String(form.get('email') ?? '').slice(0, 254);
   const password = String(form.get('password') ?? '').slice(0, passwordLimits.max);
-  const address = Astro.clientAddress;
-  const tries = await Promise.all([
-    tooManyTries(env.DB, `login ${address} ${cleanEmail(email)}`, 8),
-    tooManyTries(env.DB, `login ${address}`, 40),
-    // Visitors can fake their address, so each account also has a limit of its own.
-    tooManyTries(env.DB, `login to ${cleanEmail(email)}`, 60),
-  ]);
-  const user = tries.includes(true) ? null : await checkLogin(env.DB, email, password);
-  if (user) {
+  const user = await signIn(env.DB, Astro.clientAddress, email, password);
+  if (user && user !== 'slow') {
     setSession(Astro.cookies, await startSession(env.DB, user));
-    return Astro.redirect(user.role === 'admin' && next === '/academy/my' ? '/admin' : next, 303);
+    // Someone who came without a page in mind goes to their own area.
+    const home = user.role === 'admin' ? '/admin' : (await clientOf(env.DB, user.id)) ? '/support' : next;
+    return Astro.redirect(next === '/academy/my' && !Astro.url.searchParams.has('next') ? home : next, 303);
   }
-  problem = tries.includes(true) ? text.slow : text.wrong;
+  problem = user ? text.slow : text.wrong;
 }
 ---
 

@@ -1,0 +1,44 @@
+---
+import { env } from '../../../academy/env';
+import { showMoment } from '../../../academy/format';
+import { locales } from '../../../i18n';
+import AdminPage from '../../../layouts/AdminPage.astro';
+import { adminTickets, ticketCode } from '../../../support/tickets';
+
+export const prerender = false;
+const closed = Astro.url.searchParams.has('closed');
+const tickets = await adminTickets(env.DB, closed);
+const { packages } = locales.en.support;
+const states = { open: 'Open', working: 'Working on it', waiting: 'Waiting for the client', resolved: 'Resolved', closed: 'Closed' };
+---
+
+<AdminPage heading={closed ? 'Closed tickets' : 'Support tickets'}>
+  {tickets.length === 0 && <p>{closed ? 'No closed tickets.' : 'No open tickets.'}</p>}
+  <ul class="items" role="list">
+    {
+      tickets.map((ticket) => (
+        <li class="item">
+          <div>
+            <h2>
+              <a href={`/admin/tickets/${ticketCode(ticket.id)}`}>{ticketCode(ticket.id)}: {ticket.subject}</a>
+            </h2>
+            <p>{ticket.company}, {packages[ticket.package]}</p>
+            <p class="hint">Last update: {showMoment(ticket.updated_at, 'en')}</p>
+            {!ticket.team_emailed && <p class="hint"><strong>The team was not emailed about this ticket.</strong></p>}
+          </div>
+          <p>
+            <span class="tag">{ticket.priority}</span> <strong>{states[ticket.status]}</strong>
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+  <a class="tap" href={closed ? '/admin/tickets' : '/admin/tickets?closed'}>{closed ? 'Open tickets' : 'Closed tickets'}</a>
+</AdminPage>
+
+<style>
+  h2 {
+    margin-block-end: 4px;
+    font-size: 19px;
+  }
+</style>

@@ -13,11 +13,11 @@ const { locale, detailed = false } = Astro.props;
 const { plans } = locales[locale].shared;
 const items = plans.items.map((plan) => ({
   ...plan,
-  price: site.prices[plan.id as 'essential' | 'professional' | 'enterprise'],
+  price: site.prices[plan.id === 'noc' ? 'standardNoc' : (plan.id as 'essential' | 'professional' | 'enterprise')],
 }));
 ---
 
-<div class="columns">
+<div class="columns plans">
   {
     items.map(({ name, scope, included, price }, index) => (
       <CableColumn index={index}>
@@ -46,6 +46,10 @@ const items = plans.items.map((plan) => ({
 </div>
 
 <style>
+  .plans {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    gap: 36px 32px;
+  }
   h3 {
     font-size: 22px;
     line-height: var(--line-body);

@@ -5,6 +5,17 @@
     "askPrice": "Ask for a price",
     "items": [
       {
+        "id": "noc",
+        "name": "NOC only",
+        "scope": "Monitoring of agreed devices and links",
+        "included": [
+          "24/7 automated monitoring and alerts",
+          "Engineer response during support hours",
+          "Monthly availability report",
+          "Support tickets: P3, to add devices to monitoring"
+        ]
+      },
+      {
         "id": "essential",
         "name": "Essential",
         "scope": "One small firewall",
@@ -13,7 +24,8 @@
           "Monthly health check",
           "VPN and interface review",
           "Limited policy changes",
-          "Monthly report"
+          "Monthly report",
+          "Support tickets: P1, P2 and P3"
         ]
       },
       {

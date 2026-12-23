@@ -134,3 +134,14 @@
   align-items: center;
   min-height: 44px;
 }
+/* What is wrong with a field. */
+.wrong {
+  color: var(--violet);
+  font-weight: 700;
+}
+.field .wrong {
+  margin-block-start: 6px;
+}
+.wrong:empty {
+  display: none;
+}

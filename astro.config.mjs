@@ -12,10 +12,11 @@ export default defineConfig({
   output: 'static',
   site: domain ?? undefined,
   integrations: domain
-    ? [sitemap({ filter: (page) => !/\/(admin|pay|academy\/(login|my|register|reset))/.test(page) })]
+    ? [sitemap({ filter: (page) => !/\/(admin|pay|support|academy\/(login|my|register|reset))/.test(page) })]
     : [],
+  // Support tickets may carry log files. server.mjs keeps every other form to 1 MB.
   // Pages are sent whole, so a page that fails says so instead of stopping halfway.
-  adapter: node({ mode: 'standalone', bodySizeLimit: 1024 * 1024, experimentalDisableStreaming: true }),
+  adapter: node({ mode: 'standalone', bodySizeLimit: 12 * 1024 * 1024, experimentalDisableStreaming: true }),
   image: { service: passthroughImageService() },
   session: false,
   // Behind Hostinger's proxy, these are the only names the site answers to as itself.

@@ -1,6 +1,6 @@
 # ROUTIVRA website
 
-Build the public website for ROUTIVRA, a network and security company for small and mid-sized companies in Egypt and Kuwait. The founder is Bassem Hosny, a senior network and security engineer. The site must get visitors to ask for a firewall health check, a monthly plan or engineering hours.
+Build the public website for ROUTIVRA, a network and security company for small and mid-sized companies in Egypt and Kuwait. The site must get visitors to ask for a firewall health check, a monthly plan or engineering hours.
 
 The design is approved. Rebuild it as a real site; do not redesign it.
 
@@ -22,6 +22,7 @@ The design is approved. Rebuild it as a real site; do not redesign it.
 7. The sample monthly report must keep its "Sample report" label.
 8. Do not buy a domain, create paid accounts, deploy publicly or remove the no-index setting unless Bassem asks for that step.
 9. Keep secrets in environment variables. Never commit them.
+10. The site speaks as a company. No person’s name, photo, “founder” or “I” on any page. Past work is described as the team’s career experience, never as projects of ROUTIVRA.
 
 ## Build route
 
@@ -43,7 +44,7 @@ Why not WordPress: this site is mostly fixed pages, so a static site is faster, 
 | `/noc-monitoring` | `noc-monitoring.html` | Ask about monitoring |
 | `/it-partners` | `it-partners.html` | Request engineering hours |
 | `/academy` | `academy.html` | Join the waiting list |
-| `/about` | `about.html` | Contact me |
+| `/about` | `about.html` | Contact us |
 | `/contact` | `contact.html` | Send message |
 | `/privacy`, `/terms`, `/refunds` | none | Placeholder pages; Bassem supplies the legal text |
 
@@ -62,7 +63,7 @@ Header with navigation, footer, hero, cable-topped column, numbered cable steps,
 - Violet is the academy's main colour. Elsewhere it is an accent.
 - Yellow buttons are for the page's main action. On a yellow band, use a navy button.
 - No stock photos, gradients, shadows, or fade-in effects on scroll.
-- Keep the photo frame on About and Academy as a labelled empty frame until Bassem supplies a photo.
+- No photo frame on About and Academy: the site shows a company, not a person.
 
 ### One change from the design
 

@@ -1,0 +1,60 @@
+---
+/** The conversation on a ticket. */
+import { showMoment } from '../../academy/format';
+import type { Message } from '../../support/tickets';
+
+interface Props {
+  messages: Message[];
+  names: (authorId: number) => string;
+}
+const { messages, names } = Astro.props;
+const size = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.ceil(bytes / 1024)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`);
+---
+
+<ol role="list" class="items">
+  {
+    messages.map(({ author_id, body, created_at, files }) => (
+      <li>
+        <p>
+          <strong>{names(author_id)}</strong> <span class="hint">{showMoment(created_at, 'en')}, Cairo time</span>
+        </p>
+        <p class="body">{body}</p>
+        {files.length > 0 && (
+          <ul role="list" class="files">
+            {files.map(({ id, name, size: bytes }) => (
+              <li>
+                <a class="tap" href={`/support/file/${id}`}>
+                  {name} ({size(bytes)})
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  ol {
+    width: 100%;
+  }
+  ol > li {
+    padding-block: 20px;
+    border-block-start: 1px solid var(--line);
+  }
+  ol > li:first-child {
+    border-block-start: 2px solid var(--navy);
+  }
+  .body {
+    margin-block-start: 6px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .files {
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+    overflow-wrap: anywhere;
+  }
+</style>

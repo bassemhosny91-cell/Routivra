@@ -1,6 +1,6 @@
 {
   "title": "Live network and security courses | {company} Academy",
-  "description": "Small live courses in networking and security, taught by a working engineer. Start with a three-hour workshop on SPF, DKIM and DMARC.",
+  "description": "Small live courses in networking and security, taught by working engineers. Start with a three-hour workshop on SPF, DKIM and DMARC.",
   "hero": {
     "heading": "Stop other people sending email in your company’s name",
     "text": "A three-hour live workshop on SPF, DKIM and DMARC. Bring your own domain, and leave with a plan to protect it.",
@@ -29,8 +29,8 @@
     }
   },
   "teacher": {
-    "heading": "Taught by the engineer who does the work",
-    "lead": "Bassem Hosny has 12+ years in enterprise networks: firewalls, network access control, email security and a network operations centre.",
+    "heading": "Taught by engineers who do the work",
+    "lead": "Our teaching comes from 12+ years of work in enterprise networks: firewalls, network access control, email security and a network operations centre.",
     "text": "You finish with a practical task and a {company} certificate of completion. It is not a vendor certification."
   },
   "teams": {

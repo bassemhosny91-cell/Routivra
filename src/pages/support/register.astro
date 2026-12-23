@@ -1,0 +1,87 @@
+---
+import { env } from '../../academy/env';
+import { passwordLimits, startSession, tooManyTries } from '../../academy/auth';
+import { setSession } from '../../academy/cookie';
+import { locales } from '../../i18n';
+import SupportPage from '../../layouts/SupportPage.astro';
+import { tellTeamNewClient } from '../../support/notify';
+import { sender } from '../../support/sender';
+import { createClient } from '../../support/tickets';
+
+export const prerender = false;
+const locale = 'en';
+const { register: text } = locales[locale].support;
+const { register: common, login } = locales[locale].student;
+if (Astro.locals.user) return Astro.redirect('/support', 303);
+
+type Name = 'company' | 'name' | 'email' | 'phone' | 'password';
+const values: Record<Name, string> = { company: '', name: '', email: '', phone: '', password: '' };
+const problems: Partial<Record<Name, string>> = {};
+let problem = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const read = (name: Name, max: number) => String(form.get(name) ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+  values.company = read('company', 160);
+  values.name = read('name', 100);
+  values.email = read('email', 254);
+  values.phone = read('phone', 30);
+  const password = String(form.get('password') ?? '');
+  if (!values.company) problems.company = text.companyProblem;
+  if (!values.name) problems.name = common.problems.name;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(values.email)) problems.email = common.problems.email;
+  if (!/^\+?[\d ()-]{8,}$/.test(values.phone)) problems.phone = common.problems.phone;
+  if (password.length < passwordLimits.min || password.length > passwordLimits.max) problems.password = common.problems.password;
+  if (Object.keys(problems).length === 0) {
+    if (await tooManyTries(env.DB, `register ${Astro.clientAddress}`, 10)) problem = common.problems.slow;
+    else {
+      const user = await createClient(env.DB, { ...values, password });
+      if (user) {
+        await tellTeamNewClient(sender(Astro.url), user, values.company);
+        setSession(Astro.cookies, await startSession(env.DB, user));
+        return Astro.redirect('/support', 303);
+      }
+      problems.email = common.problems.taken;
+    }
+  }
+}
+const fields = [
+  { name: 'company', label: text.company, type: 'text', autocomplete: 'organization', hint: '' },
+  { name: 'name', label: common.name, type: 'text', autocomplete: 'name', hint: '' },
+  { name: 'email', label: common.email, type: 'email', autocomplete: 'email', hint: '' },
+  { name: 'phone', label: common.phone, type: 'tel', autocomplete: 'tel', hint: text.phoneHint },
+  { name: 'password', label: common.password, type: 'password', autocomplete: 'new-password', hint: common.passwordHint },
+] as const;
+const first = fields.find(({ name }) => problems[name])?.name;
+---
+
+<SupportPage locale={locale} heading={text.heading} text={text.text}>
+  <div class="stack">
+    {problem && <p class="message" role="alert">{problem}</p>}
+    <form class="form" method="post">
+      {
+        fields.map(({ name, label, type, autocomplete, hint }) => (
+          <div class="field">
+            <label for={name}>{label}</label>
+            <input
+              id={name}
+              name={name}
+              type={type}
+              autocomplete={autocomplete}
+              minlength={name === 'password' ? passwordLimits.min : undefined}
+              required
+              value={values[name]}
+              aria-invalid={problems[name] ? 'true' : undefined}
+              aria-describedby={`${name}-help`}
+              autofocus={name === first}
+            />
+            <p id={`${name}-help`} class="hint">
+              {problems[name] ? <strong class="wrong">{problems[name]}</strong> : hint}
+            </p>
+          </div>
+        ))
+      }
+      <button class="push">{text.button}</button>
+    </form>
+    <p>{common.have} <a class="tap" href="/support/login">{login.button}</a></p>
+  </div>
+</SupportPage>

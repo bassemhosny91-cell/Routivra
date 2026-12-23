@@ -1,0 +1,50 @@
+---
+import { env } from '../../academy/env';
+import { passwordLimits, signIn, startSession } from '../../academy/auth';
+import { setSession } from '../../academy/cookie';
+import { safeNext } from '../../academy/links';
+import Urgent from '../../components/support/Urgent.astro';
+import { locales, withCompany } from '../../i18n';
+import SupportPage from '../../layouts/SupportPage.astro';
+
+export const prerender = false;
+const locale = 'en';
+const { support, student } = locales[locale];
+const { login: text } = support;
+const wanted = Astro.url.searchParams.get('next');
+const next = wanted?.startsWith('/support') ? safeNext(wanted) : '/support';
+if (Astro.locals.user && Astro.request.method === 'GET') return Astro.redirect(next, 303);
+
+let email = '';
+let problem = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  email = String(form.get('email') ?? '').slice(0, 254);
+  const user = await signIn(env.DB, Astro.clientAddress, email, String(form.get('password') ?? '').slice(0, passwordLimits.max));
+  if (user && user !== 'slow') {
+    setSession(Astro.cookies, await startSession(env.DB, user));
+    return Astro.redirect(user.role === 'admin' ? '/admin/tickets' : next, 303);
+  }
+  problem = user ? student.login.slow : student.login.wrong;
+}
+---
+
+<SupportPage locale={locale} heading={text.heading} text={withCompany(text.text)}>
+  <div class="stack">
+    {problem && <p class="message" role="alert">{problem}</p>}
+    <form class="form" method="post">
+      <div class="field">
+        <label for="email">{student.login.email}</label>
+        <input id="email" name="email" type="email" autocomplete="username" required value={email} />
+      </div>
+      <div class="field">
+        <label for="password">{student.login.password}</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required />
+      </div>
+      <button class="push">{student.login.button}</button>
+    </form>
+    <p>{text.new} <a class="tap" href="/support/register">{text.register}</a></p>
+    <p>{student.login.forgot} <a href="/contact">{student.login.contact}</a></p>
+  </div>
+  <Urgent locale={locale} />
+</SupportPage>

@@ -2,6 +2,8 @@
 import { openDatabase } from './database';
 import { openStream } from './stream';
 import type { Db } from './types';
+import { site } from '../config/site';
+import { openMail, type Send } from '../support/mail';
 
 const files = Object.fromEntries(
   Object.entries(
@@ -9,6 +11,7 @@ const files = Object.fromEntries(
   ).map(([path, sql]) => [path.split('/').pop()!, sql]),
 );
 let db: Db | undefined;
+let mail: Send | undefined;
 
 export const env = {
   get DB() {
@@ -17,6 +20,16 @@ export const env = {
   },
   get STREAM() {
     return openStream(process.env.CLOUDFLARE_ACCOUNT_ID, process.env.CLOUDFLARE_STREAM_TOKEN);
+  },
+  /** Email from the support mailbox. Without SMTP_PASSWORD nothing is sent, and it says so. */
+  get MAIL() {
+    return (mail ??= openMail({
+      from: site.supportEmail,
+      company: site.companyName,
+      host: process.env.SMTP_HOST,
+      port: process.env.SMTP_PORT,
+      password: process.env.SMTP_PASSWORD,
+    }));
   },
   get ADMIN_SETUP_CODE() {
     return process.env.ADMIN_SETUP_CODE;

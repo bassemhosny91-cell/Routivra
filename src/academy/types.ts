@@ -1,4 +1,4 @@
-export type Value = string | number | null;
+export type Value = string | number | null | Buffer;
 export interface Statement {
   bind(...values: Value[]): Statement;
   first<T>(): Promise<T | null>;

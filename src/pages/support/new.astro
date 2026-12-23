@@ -1,0 +1,104 @@
+---
+import { env } from '../../academy/env';
+import { tooManyTries } from '../../academy/auth';
+import { supportLogin } from '../../academy/links';
+import { fill, locales } from '../../i18n';
+import SupportPage from '../../layouts/SupportPage.astro';
+import { tellClientNumber, tellTeamNewTicket } from '../../support/notify';
+import { sender } from '../../support/sender';
+import { clientOf, fileTypes, limits, markEmailed, mayOpen, openTicket, prioritiesFor, readFiles, ticketCode } from '../../support/tickets';
+
+export const prerender = false;
+const locale = 'en';
+const { support } = locales[locale];
+const { form: text, problems: messages } = support;
+const { user } = Astro.locals;
+if (!user) return Astro.redirect(supportLogin('/support/new'), 303);
+const client = await clientOf(env.DB, user.id);
+if (!mayOpen(client)) return Astro.redirect('/support', 303);
+const noc = client.package === 'noc';
+const priorities = prioritiesFor(client.package);
+
+const values = { subject: '', body: '', priority: '' };
+const problems: { subject?: string; body?: string; priority?: string; files?: string } = {};
+let problem = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  values.subject = String(form.get('subject') ?? '').replace(/\s+/g, ' ').trim().slice(0, limits.subject);
+  values.body = String(form.get('body') ?? '').replace(/\r\n/g, '\n').trim().slice(0, limits.body);
+  values.priority = String(form.get('priority') ?? '');
+  const files = await readFiles(form);
+  if (!values.subject) problems.subject = messages.subject;
+  if (!values.body) problems.body = messages.body;
+  if (!noc && !priorities.some((level) => level === values.priority)) problems.priority = messages.priority;
+  if (typeof files === 'string') problems.files = messages[files];
+  else if (Object.keys(problems).length === 0) {
+    if (await tooManyTries(env.DB, `ticket ${user.id}`, 10)) problem = messages.slow;
+    else {
+      const ticket = await openTicket(env.DB, user.id, { ...values, priority: noc ? 'P3' : values.priority, files });
+      if (typeof ticket === 'string') problem = messages[ticket];
+      else {
+        const from = sender(Astro.url);
+        const [team, number] = await Promise.all([
+          tellTeamNewTicket(from, ticket, client, user, values.body, files),
+          tellClientNumber(from, ticket, user),
+        ]);
+        if (team) await markEmailed(env.DB, ticket.id);
+        return Astro.redirect(`/support/ticket/${ticketCode(ticket.id)}?new=${number ? 'emailed' : '1'}`, 303);
+      }
+    }
+  }
+  if (form.getAll('files').some((file) => file instanceof File && file.size > 0)) problems.files ??= messages.again;
+}
+const first = (['priority', 'subject', 'body', 'files'] as const).find((name) => problems[name]);
+---
+
+<SupportPage
+  locale={locale}
+  heading={noc ? text.nocHeading : text.heading}
+  text={noc ? text.nocText : fill(support.home.package, { package: support.packages[client.package] })}
+>
+  <div class="stack">
+    {problem && <p class="message" role="alert">{problem}</p>}
+    <form class="form" method="post" enctype="multipart/form-data">
+      {
+        noc ? (
+          <p>
+            {text.priority}: <span class="tag">P3</span>
+          </p>
+        ) : (
+          <div class="field">
+            <label for="priority">{text.priority}</label>
+            <select id="priority" name="priority" required aria-invalid={problems.priority ? 'true' : undefined} aria-describedby="priority-help" autofocus={first === 'priority'}>
+              <option value="">{text.choose}</option>
+              {priorities.map((level) => (
+                <option value={level} selected={values.priority === level}>
+                  {support.priorities[level]}
+                </option>
+              ))}
+            </select>
+            <p id="priority-help" class="hint wrong">{problems.priority}</p>
+          </div>
+        )
+      }
+      <div class="field">
+        <label for="subject">{text.subject}</label>
+        <input id="subject" name="subject" required maxlength={limits.subject} value={values.subject} aria-invalid={problems.subject ? 'true' : undefined} aria-describedby="subject-help" autofocus={first === 'subject'} />
+        <p id="subject-help" class="hint wrong">{problems.subject}</p>
+      </div>
+      <div class="field">
+        <label for="body">{noc ? text.nocBody : text.body}</label>
+        <textarea id="body" name="body" rows="8" required maxlength={limits.body} aria-invalid={problems.body ? 'true' : undefined} aria-describedby="body-help" autofocus={first === 'body'}>{values.body}</textarea>
+        <p id="body-help" class="hint">{problems.body ? <strong class="wrong">{problems.body}</strong> : noc ? text.nocBodyHint : text.bodyHint}</p>
+      </div>
+      <div class="field">
+        <label for="files">{text.files}</label>
+        <input id="files" name="files" type="file" multiple accept={fileTypes.map((type) => `.${type}`).join(',')} aria-invalid={problems.files ? 'true' : undefined} aria-describedby="files-help files-problem" autofocus={first === 'files'} />
+        <p id="files-problem" class="hint wrong">{problems.files}</p>
+        <p id="files-help" class="hint">{text.filesHint}</p>
+      </div>
+      <button class="push">{text.button}</button>
+    </form>
+    <a class="tap" href="/support">{support.ticket.back}</a>
+  </div>
+</SupportPage>

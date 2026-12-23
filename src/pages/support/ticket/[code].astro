@@ -1,0 +1,83 @@
+---
+import { env } from '../../../academy/env';
+import { tooManyTries } from '../../../academy/auth';
+import { showMoment } from '../../../academy/format';
+import { notFound, supportLogin } from '../../../academy/links';
+import Messages from '../../../components/support/Messages.astro';
+import { fill, locales, withCompany } from '../../../i18n';
+import SupportPage from '../../../layouts/SupportPage.astro';
+import { tellTeamReply } from '../../../support/notify';
+import { sender } from '../../../support/sender';
+import { clientOf, fileTypes, limits, mayOpen, messagesOf, readFiles, reply, ticketCode, ticketFor, ticketId } from '../../../support/tickets';
+
+export const prerender = false;
+const locale = 'en';
+const { support } = locales[locale];
+const { ticket: text, problems: messages } = support;
+const { user } = Astro.locals;
+const id = ticketId(Astro.params.code);
+const code = ticketCode(id);
+const here = `/support/ticket/${code}`;
+if (!user) return Astro.redirect(supportLogin(here), 303);
+if (user.role === 'admin') return Astro.redirect(`/admin/tickets/${code}`, 303);
+const ticket = await ticketFor(env.DB, user, id);
+if (!ticket) return notFound();
+
+let problem = '';
+let body = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  body = String(form.get('body') ?? '').replace(/\r\n/g, '\n').trim().slice(0, limits.body);
+  const files = await readFiles(form);
+  if (!body) problem = messages.message;
+  else if (typeof files === 'string') problem = messages[files];
+  else if (await tooManyTries(env.DB, `ticket ${user.id}`, 10)) problem = messages.slow;
+  else {
+    const change = await reply(env.DB, user, id, { body, files });
+    if (typeof change === 'string') problem = messages[change];
+    else {
+      await tellTeamReply(sender(Astro.url), ticket, ticket.company, user, body, files);
+      return Astro.redirect(`${here}?sent=1`, 303);
+    }
+  }
+}
+const canReply = ticket.status !== 'closed' && mayOpen(await clientOf(env.DB, user.id));
+const history = await messagesOf(env.DB, id);
+const { searchParams } = Astro.url;
+const done = searchParams.get('new')
+  ? fill(searchParams.get('new') === 'emailed' ? text.createdEmailed : text.created, { code, email: user.email })
+  : searchParams.has('sent') && text.sent;
+---
+
+<SupportPage locale={locale} heading={`${code}: ${ticket.subject}`} text={fill(text.opened, { when: showMoment(ticket.created_at, locale) })}>
+  {done && !problem && <p class="message good" role="status">{done}</p>}
+  {problem && <p class="message" role="alert">{problem}</p>}
+  <p><span class="tag">{ticket.priority}</span> <strong>{support.status[ticket.status]}</strong></p>
+  <Messages messages={history} names={(author) => (author === user.id ? text.you : withCompany(text.team))} />
+  {ticket.status === 'resolved' && canReply && <p>{text.reopen}</p>}
+  {ticket.status === 'closed' && <p>{text.closed}</p>}
+  {
+    canReply && (
+      <form class="form" method="post" enctype="multipart/form-data">
+        <h2>{text.add}</h2>
+        <div class="field">
+          <label for="body">{text.message}</label>
+          <textarea id="body" name="body" rows="5" required maxlength={limits.body}>{body}</textarea>
+        </div>
+        <div class="field">
+          <label for="files">{support.form.files}</label>
+          <input id="files" name="files" type="file" multiple accept={fileTypes.map((type) => `.${type}`).join(',')} aria-describedby="files-help" />
+          <p id="files-help" class="hint">{support.form.filesHint}</p>
+        </div>
+        <button class="push">{text.button}</button>
+      </form>
+    )
+  }
+  <a class="tap" href="/support">{text.back}</a>
+</SupportPage>
+
+<style>
+  h2 {
+    font-size: var(--size-h3);
+  }
+</style>

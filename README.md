@@ -61,6 +61,7 @@ The words are in `src/content/en/`, one file for each page. For example, the hom
 | --- | --- |
 | `common.json` | Menus and the bottom of every page |
 | `shared.json` | Text used on more than one page, such as plans and the sample report |
+| `support.json` | Client support: login, tickets and messages |
 | `student.json` | Login, booking, payment and video pages |
 | `legal.json` | Privacy, terms and refunds (placeholders for now) |
 
@@ -78,7 +79,6 @@ Look for the part that starts with `export const site`, and replace `null` with 
 | Instagram, Facebook | `instagram: 'https://...',` |
 | Monthly plan price | `essential: { currency: 'USD', amount: 250 },` |
 | NOC price | `standardNoc: { currency: 'USD', amount: 150, maxDevices: 25 },` |
-| Your photo | Put the photo in the `public` folder, then `founderPhoto: '/bassem.jpg',` |
 | A check that is finished | `legalChecksDone: true,` |
 
 The amounts above only show how to write a price. They are not confirmed prices.
@@ -114,6 +114,21 @@ An unpaid seat is held for 48 hours, then offered to others. **Remove access** r
 **A student forgot the password**
 
 Open **Students** and press **Make a password link**. Send the link only to the email or phone number on that account. It works once, for 24 hours.
+
+## Run client support
+
+Clients register at `/support/register`. They cannot open tickets until you allow it.
+
+1. Open **Clients** in the admin console. Check that the email really belongs to your client.
+2. Choose the package, set Access to **Can open tickets**, and save. NOC only opens P3 tickets to add devices to monitoring. The other packages open P1, P2 and P3.
+3. New tickets are under **Tickets**. Write a comment, change the status, and save. The client gets an email for every comment, and when a ticket becomes resolved or closed.
+4. The hotline and WhatsApp numbers for urgent support are at the bottom of **Clients**. Until you add them, clients see a sample number marked as not active.
+
+A client's message opens a resolved ticket again. A closed ticket stays closed.
+
+Emails need the mailbox `managedservices@routivra.org` and its password in `SMTP_PASSWORD` (see `docs/hosting.md`). Without it, tickets still work and are saved, but nobody is emailed. The console marks tickets the team was not emailed about.
+
+Files on tickets are kept in the database: up to 3 files per message, 5 MB each, and 200 MB per client.
 
 ## Check it
 

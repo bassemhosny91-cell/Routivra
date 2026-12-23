@@ -1,0 +1,100 @@
+---
+import { env } from '../../academy/env';
+import { tooManyTries } from '../../academy/auth';
+import { showMoment } from '../../academy/format';
+import { supportLogin } from '../../academy/links';
+import Urgent from '../../components/support/Urgent.astro';
+import { fill, locales } from '../../i18n';
+import SupportPage from '../../layouts/SupportPage.astro';
+import { tellTeamNewClient } from '../../support/notify';
+import { sender } from '../../support/sender';
+import { askForAccess, clientOf, clientTickets, mayOpen, ticketCode } from '../../support/tickets';
+
+export const prerender = false;
+const locale = 'en';
+const { support } = locales[locale];
+const { home: text, access } = support;
+const { user } = Astro.locals;
+if (!user) return Astro.redirect(supportLogin(), 303);
+if (user.role === 'admin') return Astro.redirect('/admin/tickets', 303);
+
+let client = await clientOf(env.DB, user.id);
+let problem = '';
+if (Astro.request.method === 'POST' && !client) {
+  const company = String((await Astro.request.formData()).get('company') ?? '').replace(/\s+/g, ' ').trim().slice(0, 160);
+  if (!company) problem = support.register.companyProblem;
+  else if (await tooManyTries(env.DB, `access ${user.id}`, 5)) problem = support.problems.slow;
+  else {
+    await askForAccess(env.DB, user.id, company);
+    await tellTeamNewClient(sender(Astro.url), user, company);
+    return Astro.redirect('/support', 303);
+  }
+}
+const tickets = client ? await clientTickets(env.DB, user.id) : [];
+---
+
+<SupportPage
+  locale={locale}
+  heading={client ? text.heading : access.heading}
+  text={client ? fill(text.hello, { company: client.company, email: user.email }) : access.text}
+>
+  {problem && <p class="message" role="alert">{problem}</p>}
+  {
+    !client && (
+      <form class="form" method="post">
+        <div class="field">
+          <label for="company">{support.register.company}</label>
+          <input id="company" name="company" required maxlength="160" autocomplete="organization" />
+        </div>
+        <button class="push">{access.button}</button>
+      </form>
+    )
+  }
+  {client?.status === 'pending' && <p class="message">{text.pending}</p>}
+  {client?.status === 'paused' && <p class="message">{text.paused}</p>}
+  {
+    mayOpen(client) && (
+      <div class="stack">
+        <p>{fill(text.package, { package: support.packages[client.package] })}</p>
+        <a class="push open" href="/support/new">{text.open}</a>
+      </div>
+    )
+  }
+  {client && client.status !== 'pending' && tickets.length === 0 && <p>{text.empty}</p>}
+  {
+    tickets.length > 0 && (
+      <ul class="items" role="list">
+        {tickets.map(({ id, subject, priority, status, updated_at }) => (
+          <li class="item">
+            <div>
+              <h2>
+                <a href={`/support/ticket/${ticketCode(id)}`}>{ticketCode(id)}: {subject}</a>
+              </h2>
+              <p class="hint">{fill(text.updated, { when: showMoment(updated_at, locale) })}</p>
+            </div>
+            <p>
+              <span class="tag">{priority}</span> <strong>{support.status[status]}</strong>
+            </p>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  {mayOpen(client) && client.package !== 'noc' && <Urgent locale={locale} />}
+  <form method="post" action="/academy/logout"><button class="push quiet">{text.logout}</button></form>
+</SupportPage>
+
+<style>
+  .items {
+    width: 100%;
+  }
+  h2 {
+    margin-block-end: 4px;
+    font-size: 19px;
+  }
+  .open {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+  }
+</style>

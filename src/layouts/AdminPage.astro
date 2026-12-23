@@ -12,6 +12,8 @@ const { heading, result } = Astro.props;
 const here = Astro.url.pathname.replace(/\/$/, '');
 const links = [
   { label: 'Payments', href: '/admin' },
+  { label: 'Tickets', href: '/admin/tickets' },
+  { label: 'Clients', href: '/admin/clients' },
   { label: 'Courses', href: '/admin/courses' },
   { label: 'Students', href: '/admin/students' },
   { label: 'InstaPay link', href: '/admin/settings' },

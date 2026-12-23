@@ -1,0 +1,129 @@
+---
+import { env } from '../../academy/env';
+import type { Result } from '../../academy/admin';
+import { createReset } from '../../academy/auth';
+import { locales } from '../../i18n';
+import AdminPage from '../../layouts/AdminPage.astro';
+import { tellClientAccess } from '../../support/notify';
+import { sender } from '../../support/sender';
+import { allClients, packages, phoneNumber, saveNumbers, setClient, urgentNumbers, type Package } from '../../support/tickets';
+
+export const prerender = false;
+const names = locales.en.support.packages;
+let result: Result | null = null;
+let link = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const read = (name: string) => String(form.get(name) ?? '').trim();
+  if (read('action') === 'numbers') {
+    const hotline = phoneNumber(read('hotline'));
+    const whatsapp = phoneNumber(read('whatsapp'));
+    if (hotline === null || whatsapp === null) result = { problem: 'Enter each number with + and the country code, like +965 or +20.' };
+    else {
+      await saveNumbers(env.DB, { hotline, whatsapp });
+      result = { done: 'Numbers saved. Clients see them now.' };
+    }
+  } else {
+    const id = Number(read('id')) || 0;
+    const person = (await allClients(env.DB)).find((client) => client.user_id === id);
+    if (!person) result = { problem: 'This client was not found.' };
+    else if (read('action') === 'password') {
+      link = new URL(`/academy/reset?token=${await createReset(env.DB, id)}`, Astro.url).href;
+      result = { done: `Send this link to ${person.email}, and only to that address. It works once, for 24 hours.` };
+    } else {
+      const before = await setClient(env.DB, id, read('package'), read('status'));
+      if (!before) result = { problem: 'Choose a package before you open ticket access.' };
+      else {
+        const opened = read('status') === 'active' && before.status !== 'active';
+        const emailed = opened && (await tellClientAccess(sender(Astro.url), person, names[read('package') as Package]));
+        result = { done: `${person.company} saved.${opened ? (emailed ? ' The client was told by email.' : ' No email was sent, so tell the client yourself.') : ''}` };
+      }
+    }
+  }
+}
+const list = await allClients(env.DB);
+const numbers = await urgentNumbers(env.DB);
+const states = { pending: 'Waiting for approval', active: 'Can open tickets', paused: 'Paused' };
+---
+
+<AdminPage heading="Clients" result={result}>
+  {link && <p class="link">{link}</p>}
+  <section>
+    <h2>Client accounts</h2>
+    <p>Before you open ticket access, check that the email really belongs to your client. NOC only clients can open P3 tickets to add devices. The other packages can open P1, P2 and P3.</p>
+    {list.length === 0 && <p>No clients yet. They register at /support/register.</p>}
+    <ul class="items" role="list">
+      {
+        list.map((client) => (
+          <li class="item">
+            <div>
+              <h3>{client.company}</h3>
+              <p>{client.name}, {client.email}, {client.phone}</p>
+              <p class="hint">{states[client.status]}. {client.tickets} {client.tickets === 1 ? 'ticket' : 'tickets'}.</p>
+            </div>
+            <div class="stack">
+              <form method="post" class="row">
+                <input type="hidden" name="id" value={client.user_id} />
+                <div class="field">
+                  <label for={`package-${client.user_id}`}>Package</label>
+                  <select id={`package-${client.user_id}`} name="package">
+                    <option value="">Choose</option>
+                    {packages.map((name) => <option value={name} selected={client.package === name}>{names[name]}</option>)}
+                  </select>
+                </div>
+                <div class="field">
+                  <label for={`status-${client.user_id}`}>Access</label>
+                  <select id={`status-${client.user_id}`} name="status">
+                    {Object.entries(states).map(([value, label]) => <option value={value} selected={client.status === value}>{label}</option>)}
+                  </select>
+                </div>
+                <button class="push" aria-label={`Save ${client.company}`}>Save</button>
+              </form>
+              <form method="post">
+                <input type="hidden" name="id" value={client.user_id} />
+                <input type="hidden" name="action" value="password" />
+                <button class="push quiet" aria-label={`Make a password link for ${client.company}`}>Make a password link</button>
+              </form>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+  <section>
+    <h2>Urgent support numbers</h2>
+    <p>Clients see a sample number, marked as not active, until you add the real ones.</p>
+    <form class="form" method="post">
+      <input type="hidden" name="action" value="numbers" />
+      <div class="field">
+        <label for="hotline">Hotline</label>
+        <input id="hotline" name="hotline" type="tel" value={numbers.hotline} />
+      </div>
+      <div class="field">
+        <label for="whatsapp">WhatsApp</label>
+        <input id="whatsapp" name="whatsapp" type="tel" value={numbers.whatsapp} />
+      </div>
+      <button class="push">Save numbers</button>
+    </form>
+  </section>
+</AdminPage>
+
+<style>
+  section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  h2 {
+    margin: 0;
+    font-size: var(--size-h3);
+  }
+  h3 {
+    margin-block-end: 4px;
+    font-size: 19px;
+  }
+  .link {
+    overflow-wrap: anywhere;
+    font-weight: 700;
+  }
+</style>

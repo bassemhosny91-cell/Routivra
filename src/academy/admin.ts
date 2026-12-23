@@ -256,7 +256,8 @@ export const students = async (db: Db) =>
       .prepare(
         `SELECT users.id, users.name, users.email, users.phone, users.created_at,
            (SELECT count(*) FROM orders WHERE user_id = users.id AND status = 'confirmed') AS courses
-         FROM users WHERE role = 'student' ORDER BY users.created_at DESC LIMIT 500`,
+         FROM users WHERE role = 'student'
+           AND (id NOT IN (SELECT user_id FROM clients) OR id IN (SELECT user_id FROM orders)) ORDER BY users.created_at DESC LIMIT 500`,
       )
       .all<User & { created_at: number; courses: number }>()
   ).results;
