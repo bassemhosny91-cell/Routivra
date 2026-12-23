@@ -1,0 +1,27 @@
+/* ROUTIVRA "Route map" design tokens, taken from the approved pages */
+:root {
+  --aqua: #6fd0d3;
+  --aqua-light: #b9e8ea;   /* empty photo frame */
+  --navy: #12304a;         /* text and dark bands */
+  --yellow: #ffd23f;       /* main action, highlights */
+  --violet: #a62b73;       /* academy, accents */
+  --white: #ffffff;
+  --line: #a9b8c4;         /* thin dividers on white */
+
+  --font: "Alexandria Variable", Alexandria, Arial, sans-serif;
+  --size-small: 14px;
+  --size-body: 16px;
+  --size-lead: 18px;
+  --size-h3: 21px;
+  --size-h2: clamp(28px, 3vw, 38px);
+  --size-h1: clamp(34px, 4vw, 50px);
+  --line-body: 1.6;
+  --line-heading: 1.15;
+
+  --content: 1160px;
+  --gutter: 24px;
+  --band-space: 72px;
+  --section-space: 80px;
+  --cable: 12px;
+  --radius: 6px;
+}
