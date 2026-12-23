@@ -1,9 +1,9 @@
 {
-  "title": "{company} | Networks and security in Egypt and Kuwait",
-  "description": "We design, secure and look after networks for small and mid-sized companies in Egypt and Kuwait. Start with a firewall health check.",
+  "title": "{company} | Managed network and security services in Egypt and Kuwait",
+  "description": "Managed firewall, network and monitoring services for small and mid-sized companies in Egypt and Kuwait, led by a senior engineer.",
   "hero": {
-    "heading": "The senior network engineer you don’t have to hire",
-    "text": "We design, secure and look after networks for small and mid-sized companies in Egypt and Kuwait.",
+    "heading": "Managed network and security services",
+    "text": "We design, secure and manage networks for small and mid-sized companies in Egypt and Kuwait, with a senior engineer responsible for your service.",
     "button": "Book a firewall health check",
     "link": "See monthly plans",
     "drawing": {
@@ -15,47 +15,71 @@
     }
   },
   "start": {
-    "heading": "Three ways to start",
+    "heading": "Our services",
+    "intro": "Start with a single review, hand us one project, or give us the daily care of your network.",
     "items": [
       {
         "title": "Firewall health check",
-        "text": "We review your rules, VPNs, backups and software versions, with your written approval first.",
-        "receive": "You receive a ranked list of what to fix, and how."
+        "text": "A review of your rules, VPNs, backups and software versions, carried out with your written approval.",
+        "receive": "You receive a ranked list of risks and how to fix each one."
       },
       {
-        "title": "Firewall deployment or migration",
-        "text": "We plan the change, move your policies, test every service and keep a way back.",
-        "receive": "You receive a working firewall, as-built documents and a handover."
+        "title": "Network and security projects",
+        "text": "Design, deployment and migration of firewalls, access control, email security, load balancing and networks.",
+        "receive": "You receive a tested system, full documents and a handover.",
+        "link": "See project services",
+        "href": "/services"
       },
       {
-        "title": "Monthly managed service",
-        "text": "Backups, health checks, policy changes and upgrade planning. Add monitoring if you want it.",
-        "receive": "You receive one clear report a month and a senior engineer to call."
+        "title": "Managed services",
+        "text": "Health checks, backups, controlled changes and vendor support every month, with monitoring if you need it.",
+        "receive": "You receive a named engineer and one clear monthly report.",
+        "link": "See managed services",
+        "href": "/managed-services"
       }
     ]
   },
   "report": {
-    "heading": "Know what happened on your network, without reading logs",
-    "lead": "Our tools watch your {watched} 24/7. An engineer looks into the alerts during support hours and tells you what they mean.",
+    "heading": "Visibility of your network, all day and night",
+    "lead": "Our tools monitor your {watched} 24/7. An engineer responds to the alerts during support hours and explains what they mean for your business.",
     "watchedWithServers": "network and servers",
     "watchedNetworkOnly": "network",
-    "text": "Each month you get one page: what broke, what we changed and what to do next.",
+    "text": "Each month you receive one page: what failed, what was changed and what to do next.",
     "button": "See NOC monitoring"
   },
-  "steps": { "heading": "From first look to steady running" },
+  "steps": {
+    "heading": "How we take over your network"
+  },
   "audience": {
-    "heading": "Made for companies with a small IT team",
-    "text": "You have offices, branches and a firewall that matters, and nobody whose only job is to look after it.",
-    "engineer": "You speak to the engineer who does the work.",
+    "heading": "Built for companies with a small IT team",
+    "text": "You depend on your offices, branches and firewall, but do not need a full-time network engineer. We provide that experience as a service.",
+    "engineer": "You speak directly to the engineer who does the work.",
     "prices": "Starting prices are on the website.",
     "items": [
-      { "who": "Growing companies", "text": "with a few sites to connect" },
-      { "who": "Clinics, hotels and shops", "text": "that can’t have a branch offline" },
-      { "who": "IT managers", "text": "who need a specialist now and then" },
-      { "who": "Integrators", "text": "short of a senior engineer.", "link": "See IT partners", "href": "/it-partners" }
+      {
+        "who": "Growing companies",
+        "text": "that need to connect and protect several sites"
+      },
+      {
+        "who": "Clinics, hotels and shops",
+        "text": "where a branch cannot be offline"
+      },
+      {
+        "who": "IT managers",
+        "text": "who need specialist support for firewalls and networks"
+      },
+      {
+        "who": "Integrators",
+        "text": "that need a senior engineer for a customer project.",
+        "link": "See IT partners",
+        "href": "/it-partners"
+      }
     ]
   },
-  "plans": { "heading": "Monthly plans", "button": "Compare what is included" },
+  "plans": {
+    "heading": "Managed service plans",
+    "button": "Compare what is included"
+  },
   "proof": {
     "number": "23",
     "heading": "A university domain and its 22 subdomains, moved to a new email security platform",
@@ -63,13 +87,13 @@
     "link": "Read more about Bassem"
   },
   "academy": {
-    "heading": "Learn it from a working engineer",
+    "heading": "Training from a working engineer",
     "text": "{company} Academy runs small live courses in networking and security, with practical work in every one.",
     "button": "See the courses"
   },
   "closing": {
-    "heading": "Tell us what is slowing you down",
-    "text": "A few lines are enough. We will reply with questions or a time to talk.",
+    "heading": "Talk to us about your network",
+    "text": "Tell us what you have and what you need. We will reply with questions or a time to talk.",
     "button": "Book a firewall health check"
   },
   "reach": {
@@ -79,5 +103,34 @@
     "instagram": "Instagram",
     "facebook": "Facebook",
     "pay": "Pay with InstaPay"
+  },
+  "why": {
+    "heading": "Why {company}",
+    "items": [
+      {
+        "title": "Senior expertise",
+        "text": "A senior engineer with 12+ years in enterprise networks leads the work, from the first call to the handover."
+      },
+      {
+        "title": "Controlled change",
+        "text": "Every change is approved in writing, backed up, tested and recorded, with a way back."
+      },
+      {
+        "title": "Clear reporting",
+        "text": "Management receives one page a month in plain language, with the next actions in order of importance."
+      },
+      {
+        "title": "Ownership stays with you",
+        "text": "Your licences, passwords and documents belong to you, during the contract and after it."
+      },
+      {
+        "title": "Defined scope and price",
+        "text": "You know the devices, hours and support times you are paying for before we start."
+      },
+      {
+        "title": "One contact for the network",
+        "text": "Firewalls, VPN, access, email security, switching and wireless are handled together."
+      }
+    ]
   }
 }

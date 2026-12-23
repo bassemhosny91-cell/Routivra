@@ -2,6 +2,7 @@
 import Button from '../components/Button.astro';
 import CableSteps from '../components/CableSteps.astro';
 import CallToAction from '../components/CallToAction.astro';
+import Features from '../components/Features.astro';
 import Hero from '../components/Hero.astro';
 import ManagedDrawing from '../components/ManagedDrawing.astro';
 import PlanPrices from '../components/PlanPrices.astro';
@@ -25,17 +26,27 @@ const text = locales[locale].managedServices;
     <ManagedDrawing slot="side" text={text.hero.drawing} />
   </Hero>
 
-  <section class="wrap section">
-    <h2>{text.plans.heading}</h2>
-    <PlanPrices locale={locale} detailed />
-    <p class="note">{text.plans.note}</p>
+  <section class="wrap section"><Features {...text.features} /></section>
+
+  <section class="band-navy">
+    <div class="wrap band-section">
+      <Features heading={withCompany(text.why.heading)} items={text.why.items} />
+    </div>
   </section>
 
   <section class="band-aqua">
     <div class="wrap band-section">
       <h2>{text.takeover.heading}</h2>
+      <p class="lead">{text.takeover.intro}</p>
       <CableSteps steps={takeoverSteps(locale)} cable="white" />
     </div>
+  </section>
+
+  <section class="wrap section" id="plans">
+    <h2>{text.plans.heading}</h2>
+    <p class="lead">{text.plans.intro}</p>
+    <PlanPrices locale={locale} detailed />
+    <p class="note">{text.plans.note}</p>
   </section>
 
   <ReplyTimes locale={locale} />

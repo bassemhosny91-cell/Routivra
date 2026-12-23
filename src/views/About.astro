@@ -3,6 +3,7 @@ import Button from '../components/Button.astro';
 import CableColumn from '../components/CableColumn.astro';
 import CallToAction from '../components/CallToAction.astro';
 import FounderPhoto from '../components/FounderPhoto.astro';
+import Features from '../components/Features.astro';
 import Hero from '../components/Hero.astro';
 import TextHalves from '../components/TextHalves.astro';
 import { locales, withCompany, type Locale } from '../i18n';
@@ -26,18 +27,22 @@ const text = locales[locale].about;
     <FounderPhoto slot="side" locale={locale} shape="1 / 1" />
   </Hero>
 
-  <section class="wrap section">
-    <h2>{text.work.heading}</h2>
-    <p>{text.work.text}</p>
-    <div class="columns">
-      {
-        text.work.items.map(({ title, text }, index) => (
-          <CableColumn index={index} tight>
-            <h3>{title}</h3>
-            <p>{text}</p>
-          </CableColumn>
-        ))
-      }
+  <section class="wrap section"><Features {...text.approach} /></section>
+
+  <section class="band-yellow">
+    <div class="wrap band-section">
+      <h2>{text.work.heading}</h2>
+      <p>{text.work.text}</p>
+      <div class="columns">
+        {
+          text.work.items.map(({ title, text }, index) => (
+            <CableColumn colour={(['navy', 'aqua', 'violet'] as const)[index % 3]} tight>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </CableColumn>
+          ))
+        }
+      </div>
     </div>
   </section>
 

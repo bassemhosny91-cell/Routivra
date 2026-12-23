@@ -1,6 +1,8 @@
 ---
 import Button from '../components/Button.astro';
 import CableColumn from '../components/CableColumn.astro';
+import CableSteps from '../components/CableSteps.astro';
+import CallToAction from '../components/CallToAction.astro';
 import Hero from '../components/Hero.astro';
 import ServicesDrawing from '../components/ServicesDrawing.astro';
 import { contactLink } from '../config/topics';
@@ -22,7 +24,7 @@ const text = locales[locale].services;
 
   <div class="wrap services">
     {
-      text.items.map(({ title, problem, work, receive, platforms }, index) => (
+      text.items.map(({ title, problem, scope, receive, platforms }, index) => (
         <CableColumn index={index}>
           <section>
             <div class="problem">
@@ -30,7 +32,12 @@ const text = locales[locale].services;
               <p>{problem}</p>
             </div>
             <div class="work">
-              <p>{work}</p>
+              <h3>{text.scopeLabel}</h3>
+              <ul class="bullets">
+                {scope.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
               <p class="receive">
                 {text.receiveLabel} {receive}
               </p>
@@ -47,16 +54,14 @@ const text = locales[locale].services;
   <section class="band-aqua">
     <div class="wrap project">
       <h2>{text.project.heading}</h2>
-      <ol>
-        {
-          text.project.steps.map(({ title, text }) => (
-            <li>
-              <strong>{title}</strong> {text}
-            </li>
-          ))
-        }
-      </ol>
+      <CableSteps steps={text.project.steps} cable="white" />
     </div>
+  </section>
+
+  <section class="band-section">
+    <CallToAction heading={text.closing.heading} text={text.closing.text}>
+      <Button href={contactLink('project-quote')}>{text.closing.button}</Button>
+    </CallToAction>
   </section>
 </Base>
 
@@ -83,7 +88,11 @@ const text = locales[locale].services;
     font-size: 25px;
     line-height: 1.25;
   }
-  .work p + p {
+  .work h3 {
+    margin-block-end: 6px;
+    font-size: var(--size-lead);
+  }
+  .work p {
     margin-block-start: 10px;
   }
   .receive {
@@ -94,13 +103,5 @@ const text = locales[locale].services;
   }
   .project {
     padding-block: 64px;
-  }
-  ol {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
-    gap: 24px 40px;
-    margin: 24px 0 0;
-    padding: 0;
-    padding-inline-start: 22px;
   }
 </style>

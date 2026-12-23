@@ -58,6 +58,9 @@ These lines come from the approved design. Bassem has not yet said that they are
 | Services, IT partners | The named products | Will you take paid work on all of them? | |
 | Managed services, NOC monitoring | Support by phone, WhatsApp or email | Will you take phone calls? | |
 | NOC monitoring | A separate check on the monitoring system | Is it in place? | |
+| Managed services | "We keep copies of your device configurations and check that they are complete" | Will you do this for every plan? | |
+| Managed services | "supply the technical evidence and follow it until it is closed" (vendor support cases) | Will you do this for every plan? | |
+| NOC monitoring | "We record who to contact, in which order", and alert tuning in the first weeks | Is this how you will work? | |
 
 ## Leave off the site
 
@@ -69,5 +72,6 @@ These lines come from the approved design. Bassem has not yet said that they are
 ## Confirmed by Bassem
 
 - The Route map look.
+- On 23 December 2026: fuller, more formal text on Home, Services, Managed services, NOC monitoring and About. It replaces the wording in `design/pages`. The look stays the same.
 - On 23 December 2026: student accounts, paid videos, booking and the admin console are built into this site, not on a separate course platform. This replaces the course platform advice in `CLAUDE.md`.
 - On 23 December 2026: free videos on YouTube, paid videos on a protected video service, and managed cloud hosting. Later the same day he chose Hostinger, `routivra.org`, and a public GitHub repository.

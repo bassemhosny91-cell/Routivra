@@ -3,6 +3,7 @@ import Button from '../components/Button.astro';
 import CableColumn from '../components/CableColumn.astro';
 import CableSteps from '../components/CableSteps.astro';
 import FactText from '../components/FactText.astro';
+import Features from '../components/Features.astro';
 import Hero from '../components/Hero.astro';
 import NocDrawing from '../components/NocDrawing.astro';
 import TextHalves from '../components/TextHalves.astro';
@@ -52,6 +53,7 @@ const standardPrice =
 
   <section class="wrap section">
     <h2>{watch.heading}</h2>
+    <p class="lead">{watch.intro}</p>
     <div class="columns">
       {
         columns.map(({ title, items, colour, open }) => (
@@ -75,6 +77,8 @@ const standardPrice =
       <CableSteps steps={steps} cable="white" />
     </div>
   </section>
+
+  <section class="wrap section"><Features {...text.includes} /></section>
 
   <section class="band-aqua">
     <div class="wrap band-section">

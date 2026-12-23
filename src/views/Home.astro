@@ -4,6 +4,7 @@ import CableColumn from '../components/CableColumn.astro';
 import CableSteps from '../components/CableSteps.astro';
 import CallToAction from '../components/CallToAction.astro';
 import FactText from '../components/FactText.astro';
+import Features from '../components/Features.astro';
 import Hero from '../components/Hero.astro';
 import HomeDrawing from '../components/HomeDrawing.astro';
 import PlanPrices from '../components/PlanPrices.astro';
@@ -34,23 +35,35 @@ const watched =
   <Hero slot="hero" heading={text.hero.heading} text={text.hero.text} drawingToEdge side="1 1 440px">
     <Fragment slot="actions">
       <Button href={contactLink('health-check')}>{text.hero.button}</Button>
-      <a class="plain" href="/managed-services">{text.hero.link}</a>
+      <a class="plain" href="/managed-services#plans">{text.hero.link}</a>
     </Fragment>
     <HomeDrawing slot="side" text={text.hero.drawing} />
   </Hero>
 
   <section class="wrap section">
     <h2>{text.start.heading}</h2>
+    <p class="lead">{text.start.intro}</p>
     <div class="columns">
       {
-        text.start.items.map(({ title, text, receive }, index) => (
+        text.start.items.map(({ title, text, receive, link, href }, index) => (
           <CableColumn index={index}>
             <h3>{title}</h3>
             <p>{text}</p>
             <p class="receive">{receive}</p>
+            {link && <a class="plain more" href={href}>{link}</a>}
           </CableColumn>
         ))
       }
+    </div>
+  </section>
+
+  <section class="band-aqua">
+    <div class="wrap band-section">
+      <Features
+        heading={withCompany(text.why.heading)}
+        items={text.why.items}
+        colours={['navy', 'yellow', 'violet']}
+      />
     </div>
   </section>
 
@@ -100,7 +113,7 @@ const watched =
   <section class="wrap section">
     <h2>{text.plans.heading}</h2>
     <PlanPrices locale={locale} />
-    <p class="compare"><Button href="/managed-services" look="navy">{text.plans.button}</Button></p>
+    <p class="compare"><Button href="/managed-services#plans" look="navy">{text.plans.button}</Button></p>
   </section>
 
   <section class="band-yellow">
@@ -137,6 +150,9 @@ const watched =
     margin-block-end: 10px;
     font-size: var(--size-h3);
     line-height: 1.3;
+  }
+  .more {
+    display: inline-block;
   }
   .receive {
     margin-block-start: 14px;

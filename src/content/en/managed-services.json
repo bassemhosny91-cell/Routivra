@@ -1,9 +1,9 @@
 {
-  "title": "Monthly managed firewall and network service | {company}",
-  "description": "Monthly plans for your firewall and network, with a named engineer, backups, health checks, policy changes and a report you can read.",
+  "title": "Managed firewall and network services | {company}",
+  "description": "Managed firewall and network services with a named engineer: health checks, controlled changes, backups, vendor support and a clear monthly report.",
   "hero": {
-    "heading": "Your firewall and network, looked after every month",
-    "text": "A fixed monthly price, a named engineer, agreed reply times and a report you can read.",
+    "heading": "Managed firewall and network services",
+    "text": "We take responsibility for the daily care of your firewall and network, so your IT team can concentrate on the business. A named engineer, agreed reply times and one clear report every month.",
     "button": "Ask about a plan",
     "drawing": {
       "alt": "A support request travels from you to an engineer and back as a report",
@@ -15,11 +15,13 @@
     }
   },
   "plans": {
-    "heading": "Choose your monthly plan",
-    "note": "Each contract lists the devices, included hours and support times. Hardware, licences, travel and larger projects are quoted separately."
+    "heading": "Service plans",
+    "note": "Each contract lists the devices, included hours and support times. Hardware, licences, travel and larger projects are quoted separately.",
+    "intro": "Choose the level that matches your network. Every plan includes a named engineer and a monthly report."
   },
   "takeover": {
-    "heading": "How we take over and run it"
+    "heading": "Onboarding: how we take over your network",
+    "intro": "A controlled handover in four stages, so that your service continues while responsibility moves to us."
   },
   "reply": {
     "heading": "How fast we reply",
@@ -54,37 +56,88 @@
     ]
   },
   "people": {
-    "heading": "Who gets involved, and when",
+    "heading": "How a request is handled",
     "steps": [
       {
-        "title": "You or our tools raise it",
-        "text": "By phone, WhatsApp or email, or by automatic alert if you add monitoring."
+        "title": "Request or alert",
+        "text": "Your team contacts us by phone, WhatsApp or email. With monitoring added, alerts also reach us automatically."
       },
       {
-        "title": "An engineer takes it",
-        "text": "You hear what we see and what we are trying."
+        "title": "Engineer investigation",
+        "text": "An engineer takes ownership, confirms the effect on your business and tells you what is being done."
       },
       {
-        "title": "The vendor joins in",
-        "text": "If it is a product fault, we open and run the support case under your licence."
+        "title": "Vendor escalation",
+        "text": "If it is a product fault, we open and manage the support case under your licence."
       },
       {
-        "title": "Your decision maker is called",
-        "text": "For a long outage, or a choice only you can make."
+        "title": "Management escalation",
+        "text": "For a long outage, or a decision only you can make, we call the contact you have chosen."
       }
     ]
   },
   "report": {
-    "heading": "One page a month, in plain words",
-    "lead": "You can hand it straight to your manager.",
+    "heading": "A monthly report your management can use",
+    "lead": "One page in plain language, ready to share with your managers.",
     "text": [
-      "It covers faults, changes, backups and the state of your devices.",
-      "It ends with a short list of what to do next, most important first."
+      "It covers faults, changes, backups and the condition of your devices.",
+      "It closes with recommended actions, the most important first, so you can plan work and budget early."
     ]
   },
   "closing": {
-    "heading": "Not sure which plan fits?",
-    "text": "Start with a firewall health check. You keep the results, whatever you decide next.",
+    "heading": "Start with a clear picture of your network",
+    "text": "A firewall health check shows the condition of your firewall today and which plan fits. You keep the results, whatever you decide next.",
     "button": "Book a firewall health check"
+  },
+  "features": {
+    "heading": "What the service covers",
+    "intro": "Many network problems start quietly: backups stop, certificates expire, software falls behind and old rules stay in place. Our managed service puts these tasks on a schedule, gives each one an owner and records the result.",
+    "items": [
+      {
+        "title": "Preventive maintenance",
+        "text": "Scheduled health checks on your firewall and the network devices in your plan. We review software versions, interfaces, VPNs and certificates, and report what needs attention."
+      },
+      {
+        "title": "Incident response and escalation",
+        "text": "Every fault follows an agreed procedure. An engineer investigates during support hours, keeps your team informed and escalates to your decision maker when a choice is needed."
+      },
+      {
+        "title": "Change and policy management",
+        "text": "Each change is requested, approved in writing, backed up, applied and tested. You keep a record of what changed, when and why."
+      },
+      {
+        "title": "Configuration backup",
+        "text": "We keep copies of your device configurations and check that they are complete, so a failed device or a wrong change has a way back."
+      },
+      {
+        "title": "Vendor support management",
+        "text": "When a fault is in the product, we open the support case under your licence, supply the technical evidence and follow it until it is closed."
+      },
+      {
+        "title": "Reporting and governance",
+        "text": "A monthly report covers faults, changes, backups and device condition, and ends with recommended actions in order of importance."
+      }
+    ]
+  },
+  "why": {
+    "heading": "Why {company}",
+    "items": [
+      {
+        "title": "Senior knowledge from day one",
+        "text": "Your network is looked after by a senior engineer with 12+ years in enterprise networks. The person who answers is the person who does the work."
+      },
+      {
+        "title": "Several technologies, one contact",
+        "text": "Firewalls, VPN, access control, email security, load balancing, switching and wireless are handled together, so faults are not passed between suppliers."
+      },
+      {
+        "title": "You stay in control",
+        "text": "Nothing changes without your written approval. You own your licences, your passwords and your documents."
+      },
+      {
+        "title": "A clear scope",
+        "text": "Your contract lists the devices, the included hours and the support times. Anything outside it is quoted before work starts."
+      }
+    ]
   }
 }

@@ -1,9 +1,9 @@
 {
-  "title": "24/7 automated network monitoring | {company}",
-  "description": "24/7 automated monitoring, with engineer response during support hours. See what we watch, what is not included and what happens when something breaks.",
+  "title": "Network monitoring services (NOC) | {company}",
+  "description": "24/7 automated monitoring, with engineer response during support hours. See what is monitored, how alerts are handled and what is reported.",
   "hero": {
-    "heading": "Hear about the problem before your staff do",
-    "text": "24/7 automated monitoring for networks{servers}, with an engineer behind it during support hours.",
+    "heading": "Network monitoring that finds faults early",
+    "text": "24/7 automated monitoring for networks{servers}, with engineer response during support hours. Faults are detected, investigated and recorded.",
     "servers": " and servers",
     "button": "Ask about monitoring",
     "drawing": {
@@ -13,14 +13,14 @@
     }
   },
   "watch": {
-    "heading": "What we watch",
+    "heading": "What is monitored",
     "network": {
-      "title": "Network",
+      "title": "Network and firewall",
       "items": [
-        "Devices and links up or down",
-        "Traffic and errors",
+        "Availability of devices and links",
+        "Traffic levels and interface errors",
         "VPN tunnels between sites",
-        "Firewall pairs ready to take over",
+        "Readiness of firewall pairs to take over",
         "Certificates close to expiry"
       ]
     },
@@ -35,39 +35,40 @@
       ]
     },
     "excluded": {
-      "title": "Not included",
+      "title": "Outside this service",
       "items": [
         "Server patching",
         "Application and database work",
         "Restoring data",
         "Security monitoring (SOC)"
       ]
-    }
+    },
+    "intro": "We agree the list of devices and services with you, then set alert levels that suit your network."
   },
   "breaks": {
-    "heading": "What happens when something breaks",
+    "heading": "How an alert is handled",
     "serverExample": ", a disk fills up",
     "steps": [
       {
-        "title": "Something changes",
-        "text": "A link drops{serverExample} or a backup fails."
+        "title": "Detection",
+        "text": "A link drops{serverExample} or a backup fails, and the monitoring system records it."
       },
       {
-        "title": "You both get an alert",
-        "text": "It goes to your contacts and to us, day or night."
+        "title": "Notification",
+        "text": "An alert goes to your contacts and to us, at any time of day or night."
       },
       {
-        "title": "An engineer investigates",
-        "text": "During support hours, using your reply-time targets."
+        "title": "Investigation",
+        "text": "An engineer investigates during support hours, within your agreed reply times."
       },
       {
-        "title": "It goes in the report",
-        "text": "With the cause, the fix and how to stop it happening again."
+        "title": "Resolution and record",
+        "text": "The cause, the fix and the steps to prevent a repeat go into your monthly report."
       }
     ]
   },
   "cover": {
-    "heading": "Two levels of cover",
+    "heading": "Service levels",
     "standard": {
       "title": "Standard NOC",
       "price": "From {currency} {amount} a month, up to {devices} devices",
@@ -95,17 +96,46 @@
     {
       "heading": "Getting connected",
       "text": [
-        "You send a list of devices and choose who gets the alerts.",
+        "You provide the list of devices and the people who should receive alerts.",
         "We agree read-only access and a secure connection in writing.",
-        "We tune the alerts in the first weeks, so you hear about real problems and not noise."
+        "Monitoring only reads from your devices. It does not change them."
       ]
     },
     {
-      "heading": "If our own tool fails",
+      "heading": "Continuity of the monitoring itself",
       "text": [
-        "A separate check watches the monitoring system itself and warns us if it stops.",
-        "Your network keeps running as normal. Monitoring only reads from your devices."
+        "A separate check watches the monitoring system and warns us if it stops.",
+        "If our system is unavailable, your network keeps running as normal."
       ]
     }
-  ]
+  ],
+  "includes": {
+    "heading": "What the service includes",
+    "items": [
+      {
+        "title": "Continuous automated monitoring",
+        "text": "Our monitoring system checks your devices and links day and night, and raises an alert when something fails or passes an agreed limit."
+      },
+      {
+        "title": "Alerts to the right people",
+        "text": "You choose who is notified. Alerts reach your contacts and our engineer at the same time."
+      },
+      {
+        "title": "Engineer investigation",
+        "text": "During support hours an engineer reviews the alert, finds the cause and advises on the fix."
+      },
+      {
+        "title": "Escalation you agree in advance",
+        "text": "We record who to contact, in which order and for what kind of fault, before the service starts."
+      },
+      {
+        "title": "Alert tuning",
+        "text": "We adjust alert levels in the first weeks, so your team is notified about real problems and not noise."
+      },
+      {
+        "title": "Monthly availability report",
+        "text": "You see what was available, what failed, the cause and what should be done to prevent it."
+      }
+    ]
+  }
 }

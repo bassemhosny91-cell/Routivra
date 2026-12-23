@@ -1,0 +1,42 @@
+---
+/** A heading, an optional introduction and a grid of titled blocks. */
+import CableColumn from './CableColumn.astro';
+
+type Colour = 'yellow' | 'aqua' | 'violet' | 'navy';
+interface Props {
+  heading: string;
+  intro?: string;
+  items: { title: string; text: string }[];
+  /** Leave out the colour of the band behind the grid. */
+  colours?: Colour[];
+}
+const { heading, intro, items, colours = ['yellow', 'aqua', 'violet'] } = Astro.props;
+---
+
+<h2>{heading}</h2>
+{intro && <p class="lead intro">{intro}</p>}
+<div class:list={['columns', { pairs: items.length === 4 }]}>
+  {
+    items.map(({ title, text }, index) => (
+      <CableColumn colour={colours[index % colours.length]} tight>
+        <h3>{title}</h3>
+        <p>{text}</p>
+      </CableColumn>
+    ))
+  }
+</div>
+
+<style>
+  /* Four blocks sit two by two, so none is left alone. */
+  .pairs {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  }
+  .intro {
+    max-width: 44em;
+  }
+  h3 {
+    margin-block-end: 8px;
+    font-size: var(--size-h3);
+    line-height: 1.3;
+  }
+</style>

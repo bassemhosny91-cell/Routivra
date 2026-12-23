@@ -44,21 +44,21 @@
   },
   "takeoverSteps": [
     {
-      "title": "Assess",
-      "text": "We list your devices, find the risks and agree what matters most."
+      "title": "Assessment",
+      "text": "We list your devices, review the risks and agree what matters most."
     },
     {
-      "title": "Take over",
-      "text": "We set up safe access, backups, reports and your contact list."
+      "title": "Service setup",
+      "text": "We set up secure access, backups, reports and your contact and escalation list."
     },
     {
-      "title": "Run",
-      "text": "We check, change, fix and report, month after month."
+      "title": "Operation",
+      "text": "We check, change, support and report, month after month."
     },
     {
-      "title": "Improve",
-      "text": "{resultsReview} we review the results and suggest what to fix next.",
-      "textWithoutFact": "We review the results and suggest what to fix next."
+      "title": "Review and improvement",
+      "text": "{resultsReview} we review the results with you and recommend improvements.",
+      "textWithoutFact": "We review the results with you and recommend improvements."
     }
   ],
   "report": {

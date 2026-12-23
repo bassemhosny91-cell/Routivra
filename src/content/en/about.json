@@ -2,44 +2,42 @@
   "title": "About Bassem Hosny and {company}",
   "description": "{company} was started by Bassem Hosny, a senior network and security engineer with 12+ years in enterprise networks.",
   "hero": {
-    "heading": "You work with the engineer, not a sales team",
+    "heading": "A network and security company led by an engineer",
     "text": "{company} was started by Bassem Hosny, a senior network and security engineer with 12+ years in enterprise networks, including banking and managed services.",
     "button": "Contact me"
   },
   "work": {
-    "heading": "Work from Bassem’s career",
+    "heading": "Experience from Bassem’s career",
     "text": "Client names are left out on purpose.",
     "items": [
       {
-        "title": "A university’s email moved to a new platform",
-        "text": "One domain and 22 subdomains, including sender authentication and encrypted delivery with Microsoft 365."
+        "title": "Email security migration for a university",
+        "text": "One domain and 22 subdomains moved to a new platform, including sender authentication and encrypted delivery with Microsoft 365."
       },
       {
-        "title": "Only known devices on the network",
-        "text": "Sign-in and device health checks for wired, wireless and VPN users on an enterprise network."
+        "title": "Network access control for an enterprise",
+        "text": "Sign-in and device health checks for wired, wireless and VPN users, so that only known devices connect."
       },
       {
         "title": "A second path between sites",
-        "text": "A backup site-to-site VPN designed and documented, using extra public addresses and address translation."
+        "text": "A backup site-to-site VPN, designed and documented, using extra public addresses and address translation."
       }
     ]
   },
   "more": [
     {
-      "heading": "How we work",
+      "heading": "What stays yours",
       "text": [
-        "Nothing changes without your written approval.",
-        "Every change has a backup and a way back.",
-        "You get a clear price before we start.",
-        "You own your licences, your passwords and your documents."
+        "You own your licences, your passwords and your documents.",
+        "You receive documents your own team can work from.",
+        "Client names stay confidential."
       ]
     },
     {
-      "heading": "What we don’t promise",
+      "heading": "What we do not offer",
       "text": [
-        "We don’t run a 24/7 security operations centre.",
-        "Our monitoring runs all day and night, and people respond in agreed support hours.",
-        "If a job needs a specialist we don’t have, we tell you before you sign."
+        "We do not run a 24/7 security operations centre.",
+        "Our monitoring runs all day and night, and engineers respond during agreed support hours."
       ]
     }
   ],
@@ -47,5 +45,22 @@
     "heading": "Learn from the same engineer",
     "text": "{company} Academy runs small live courses for IT teams and new engineers.",
     "button": "See the courses"
+  },
+  "approach": {
+    "heading": "What we stand for",
+    "items": [
+      {
+        "title": "Direct responsibility",
+        "text": "You work with the engineer who designs, changes and supports your network. There is no sales team in between."
+      },
+      {
+        "title": "Careful change",
+        "text": "Nothing changes without your written approval. Every change has a backup and a way back."
+      },
+      {
+        "title": "Honest scope",
+        "text": "You get a clear price before we start. If a job needs a specialist we do not have, we tell you before you sign."
+      }
+    ]
   }
 }

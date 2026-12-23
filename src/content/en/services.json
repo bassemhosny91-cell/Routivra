@@ -1,9 +1,9 @@
 {
-  "title": "Network and security projects | {company}",
-  "description": "Fixed-scope projects for firewalls, VPN, access control, email security, application delivery, routing, switching and wireless, led by a senior engineer.",
+  "title": "Network and security project services | {company}",
+  "description": "Project services for firewalls, VPN, access control, email security, application delivery, routing, switching and wireless, led by a senior engineer.",
   "hero": {
-    "heading": "Fix the network you have, or build the next one",
-    "text": "Fixed-scope projects led by a senior engineer, from the first review to the handover documents.",
+    "heading": "Network and security project services",
+    "text": "We design, deploy, migrate and document network and security systems. Every project has a fixed scope, a written plan and a senior engineer from the first review to the handover.",
     "button": "Ask for a quote",
     "drawing": {
       "alt": "Five service areas joined by one cable",
@@ -14,64 +14,90 @@
       "routing": "Routing, switching"
     }
   },
-  "receiveLabel": "You receive:",
+  "receiveLabel": "What you receive:",
   "platformsLabel": "Platforms:",
   "items": [
     {
       "title": "Firewalls and VPN",
-      "problem": "Rules have grown for years and nobody is sure what is safe to remove.",
-      "work": "We review, deploy, migrate and upgrade firewalls, clean up policies and design site-to-site VPNs with a second path.",
+      "problem": "Firewall rules grow over the years until nobody is sure what is safe to remove. We bring the policy back under control and give your sites a secure, tested connection.",
       "receive": "a tested firewall, a change record and a way back if anything fails.",
-      "platforms": "FortiGate, Palo Alto, Check Point, Cisco ASA and FTD"
+      "platforms": "FortiGate, Palo Alto, Check Point, Cisco ASA and FTD",
+      "scope": [
+        "Firewall review, deployment, migration and software upgrades",
+        "Policy clean-up, with your approval for every removal",
+        "Site-to-site VPN design with a second path"
+      ]
     },
     {
       "title": "Network access control",
-      "problem": "Any laptop that plugs in gets onto the network.",
-      "work": "We set up sign-in and device checks for wired, wireless and VPN users.",
-      "receive": "access rules by user and device, and a guide for your helpdesk.",
-      "platforms": "Cisco ISE, Cisco Duo"
+      "problem": "Without access control, any laptop that is plugged in joins your network. We make sure that only known users and healthy devices are allowed in.",
+      "receive": "documented access rules and a guide for your helpdesk.",
+      "platforms": "Cisco ISE, Cisco Duo",
+      "scope": [
+        "Sign-in for wired, wireless and VPN users",
+        "Device health checks before access is given",
+        "Access rules by user and by device"
+      ]
     },
     {
       "title": "Email security",
-      "problem": "Fake invoices arrive, or your own mail lands in spam.",
-      "work": "We move email gateways and set up SPF, DKIM, DMARC and encrypted delivery with Microsoft 365.",
+      "problem": "Email is a common way in for fraud, and wrong settings send your own messages to spam. We protect incoming mail and prove that outgoing mail is yours.",
       "receive": "working mail flow, correct records and a mail-flow diagram.",
-      "platforms": "FortiMail, Cisco ESA"
+      "platforms": "FortiMail, Cisco ESA",
+      "scope": [
+        "Email gateway deployment and migration",
+        "Sender authentication with SPF, DKIM and DMARC",
+        "Encrypted delivery with Microsoft 365"
+      ]
     },
     {
       "title": "Application delivery",
-      "problem": "One busy server takes the whole service down.",
-      "work": "We design load balancing, certificates, application publishing and web application protection.",
+      "problem": "When a service depends on one server, one fault stops everyone. We share the load, publish applications safely and plan for failure.",
       "receive": "a published service, a design document and an upgrade plan.",
-      "platforms": "FortiADC, F5 BIG-IP, Citrix ADC"
+      "platforms": "FortiADC, F5 BIG-IP, Citrix ADC",
+      "scope": [
+        "Load balancing for business applications",
+        "Certificate management and application publishing",
+        "Web application protection"
+      ]
     },
     {
       "title": "Routing, switching and wireless",
-      "problem": "The network works, but no diagram matches it.",
-      "work": "We assess, segment and document switching, routing and wireless networks.",
+      "problem": "Many networks work, but no diagram matches them, and each change becomes a risk. We assess, organise and document the network your business runs on.",
       "receive": "up-to-date diagrams, an address plan and a ranked list of fixes.",
-      "platforms": "Cisco Nexus, Catalyst and wireless controllers"
+      "platforms": "Cisco Nexus, Catalyst and wireless controllers",
+      "scope": [
+        "Assessment of switching, routing and wireless",
+        "Network segmentation",
+        "Diagrams and address planning"
+      ]
     }
   ],
   "project": {
-    "heading": "How a project runs",
+    "heading": "How we deliver a project",
     "steps": [
       {
-        "title": "Talk.",
-        "text": "We learn what you have and what has to change."
+        "title": "Discovery",
+        "text": "We review what you have, what must change and what cannot be interrupted."
       },
       {
-        "title": "Agree.",
-        "text": "You approve the scope, price, access and dates in writing."
+        "title": "Design and approval",
+        "text": "You approve the scope, price, access and dates in writing before any work starts."
       },
       {
-        "title": "Change.",
-        "text": "We back up, make the change, test it and keep a way back."
+        "title": "Implementation",
+        "text": "We back up, make the change, test each service and keep a way back."
       },
       {
-        "title": "Hand over.",
-        "text": "You get the documents and a walkthrough."
+        "title": "Handover",
+        "text": "You receive the documents and a walkthrough for your team."
       }
     ]
+  },
+  "scopeLabel": "Scope of work",
+  "closing": {
+    "heading": "Planning a change to your network?",
+    "text": "Tell us the systems, the goal and the date you have in mind. We will reply with questions or a time to talk.",
+    "button": "Ask for a quote"
   }
 }
