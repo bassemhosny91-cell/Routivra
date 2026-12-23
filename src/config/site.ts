@@ -1,0 +1,102 @@
+/**
+ * Every fact that is still open lives here, and only here.
+ *
+ * The list matches docs/to-confirm.md. A value stays `null` until Bassem
+ * confirms it. While it is null:
+ *   - `npm run dev` shows a yellow [TO CONFIRM: name] marker
+ *   - a production build leaves the item out
+ */
+
+export interface Price {
+  currency: 'USD' | 'EGP';
+  amount: number;
+}
+
+export interface CoursePrice {
+  egypt: Price;
+  elsewhere: Price;
+}
+
+export interface SiteFacts {
+  /** Working name used in the approved design. See `nameCheckDone`. */
+  companyName: string;
+  /** true once the company name and trademark check is finished. */
+  nameCheckDone: true | null;
+  /** Full address, for example 'https://example.com'. */
+  domain: string | null;
+  email: string | null;
+  /** International format, for example '+20...'. */
+  whatsapp: string | null;
+  /** Include the time zone. */
+  supportHours: string | null;
+  /** Where contact messages are sent. */
+  contactDelivery: string | null;
+  /** Path to the photo of Bassem. */
+  founderPhoto: string | null;
+  /** true once the legal text is supplied. */
+  legalTextReady: true | null;
+  /** true once Bassem says the legal checks are finished. */
+  legalChecksDone: true | null;
+  replyTimes: {
+    urgent: string | null;
+    important: string | null;
+    normal: string | null;
+    changeRequests: string | null;
+  };
+  resultsReview: string | null;
+  /** Starting prices for each month. */
+  prices: {
+    essential: Price | null;
+    professional: Price | null;
+    enterprise: Price | null;
+    standardNoc: Price | null;
+  };
+  /** true to offer Windows and Linux server monitoring, false to leave it off. */
+  serverMonitoring: boolean | null;
+  academy: {
+    /** true once the word "Academy" and any training licence are cleared. */
+    nameCleared: true | null;
+    emailWorkshopPrice: CoursePrice | null;
+    firewallCoursePrice: CoursePrice | null;
+    firstWorkshopDate: string | null;
+    teachingLanguage: string | null;
+    recordingAccess: string | null;
+    paymentMethod: string | null;
+  };
+}
+
+export const site: SiteFacts = {
+  companyName: 'ROUTIVRA',
+  nameCheckDone: null,
+  domain: null,
+  email: null,
+  whatsapp: null,
+  supportHours: null,
+  contactDelivery: null,
+  founderPhoto: null,
+  legalTextReady: null,
+  legalChecksDone: null,
+  replyTimes: {
+    urgent: null,
+    important: null,
+    normal: null,
+    changeRequests: null,
+  },
+  resultsReview: null,
+  prices: {
+    essential: null,
+    professional: null,
+    enterprise: null,
+    standardNoc: null,
+  },
+  serverMonitoring: null,
+  academy: {
+    nameCleared: null,
+    emailWorkshopPrice: null,
+    firewallCoursePrice: null,
+    firstWorkshopDate: null,
+    teachingLanguage: null,
+    recordingAccess: null,
+    paymentMethod: null,
+  },
+};
