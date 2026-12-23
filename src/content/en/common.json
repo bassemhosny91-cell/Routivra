@@ -1,0 +1,39 @@
+{
+  "skipLink": "Skip to content",
+  "menu": "Menu",
+  "company": {
+    "navLabel": "Main",
+    "brandSuffix": "",
+    "nav": [
+      { "label": "Services", "href": "/services" },
+      { "label": "Managed services", "href": "/managed-services" },
+      { "label": "NOC monitoring", "href": "/noc-monitoring" },
+      { "label": "For IT partners", "href": "/it-partners" },
+      { "label": "Academy", "href": "/academy" },
+      { "label": "About", "href": "/about" },
+      { "label": "Contact", "href": "/contact" }
+    ],
+    "footerText": "{company}. Networks and security for small and mid-sized companies in Egypt and Kuwait.",
+    "showEmail": true,
+    "footerLinks": [
+      { "label": "Privacy", "href": "/privacy" },
+      { "label": "Terms", "href": "/terms" }
+    ]
+  },
+  "academy": {
+    "navLabel": "Academy",
+    "brandSuffix": "Academy",
+    "nav": [
+      { "label": "Courses", "href": "#courses" },
+      { "label": "For teams", "href": "#teams" },
+      { "label": "Questions", "href": "#questions" },
+      { "label": "Company site", "href": "/" }
+    ],
+    "footerText": "{company} Academy is independent. It is not affiliated with or endorsed by any equipment vendor.",
+    "showEmail": false,
+    "footerLinks": [
+      { "label": "Refund policy", "href": "/refunds" },
+      { "label": "Privacy", "href": "/privacy" }
+    ]
+  }
+}

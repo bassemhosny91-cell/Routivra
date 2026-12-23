@@ -1,0 +1,68 @@
+---
+import '@fontsource-variable/alexandria';
+import '../styles/global.css';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { locales, type Locale, type Section, type Tone } from '../i18n';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Colour of the band behind the header and hero. */
+  tone?: Tone;
+  section?: Section;
+  locale?: Locale;
+}
+const { title, description, tone = 'aqua', section = 'company', locale = 'en' } = Astro.props;
+const { dir, common } = locales[locale];
+---
+
+<!doctype html>
+<html lang={locale} dir={dir}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {/* Stays on every page until Bassem says the site is ready. */}
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#content">{common.skipLink}</a>
+    <div class={`band-${tone}`}>
+      <Header locale={locale} section={section} />
+      <slot name="hero" />
+    </div>
+    <main id="content" tabindex="-1">
+      <slot />
+    </main>
+    <Footer locale={locale} section={section} />
+  </body>
+</html>
+
+<style>
+  main:focus {
+    outline: none;
+  }
+  .skip {
+    position: absolute;
+    inset-block-start: 8px;
+    inset-inline-start: 8px;
+    padding: 12px 18px;
+    background: var(--navy);
+    color: var(--white);
+    font-weight: 700;
+  }
+  .skip:not(:focus) {
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+</style>

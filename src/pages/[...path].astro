@@ -1,0 +1,39 @@
+---
+/**
+ * Temporary stand-ins so every link works from step 1. When a real page is
+ * built, delete its entry from placeholders.json. Delete this file at the end.
+ */
+import Base from '../layouts/Base.astro';
+import { site } from '../config/site';
+import placeholders from '../content/en/placeholders.json';
+import type { Section, Tone } from '../i18n';
+
+export function getStaticPaths() {
+  return placeholders.pages.map((page) => ({
+    params: { path: page.path.slice(1) || undefined },
+    props: page,
+  }));
+}
+const { title, tone, section } = Astro.props;
+---
+
+<Base
+  title={`${title} | ${site.companyName}`}
+  description={`${title}: ${placeholders.note}`}
+  tone={tone as Tone}
+  section={section as Section}
+>
+  <div slot="hero" class="wrap hero">
+    <h1>{title}</h1>
+  </div>
+  <div class="wrap note"><p>{placeholders.note}</p></div>
+</Base>
+
+<style>
+  .hero {
+    padding-block: 48px 56px;
+  }
+  .note {
+    padding-block: var(--section-space);
+  }
+</style>

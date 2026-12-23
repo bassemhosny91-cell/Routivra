@@ -1,0 +1,68 @@
+---
+import { site } from '../config/site';
+import { locales, type Locale, type Section } from '../i18n';
+import ToConfirm from './ToConfirm.astro';
+
+interface Props {
+  locale: Locale;
+  section: Section;
+}
+const { locale, section } = Astro.props;
+const { footerText, footerLinks, showEmail } = locales[locale].common[section];
+---
+
+<footer class="band-navy">
+  <div class="wrap">
+    <p class="about">{footerText.replace('{company}', site.companyName)}</p>
+    {
+      showEmail && (site.email || import.meta.env.DEV) && (
+        <p>
+          {site.email ? (
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+          ) : (
+            <ToConfirm name="business email" />
+          )}
+        </p>
+      )
+    }
+    <ul role="list">
+      {
+        footerLinks.map(({ label, href }) => (
+          <li>
+            <a href={href}>{label}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 40px;
+    padding-block: 36px;
+    font-size: var(--size-small);
+  }
+  .about {
+    flex: 1 1 380px;
+  }
+  ul {
+    display: flex;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* 44 px touch target without making the footer taller */
+  a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    margin-block: -11px;
+  }
+</style>

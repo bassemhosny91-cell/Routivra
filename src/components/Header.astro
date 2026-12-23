@@ -1,0 +1,147 @@
+---
+import { site } from '../config/site';
+import { locales, type Locale, type Section } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  section: Section;
+}
+const { locale, section } = Astro.props;
+const text = locales[locale].common;
+const { nav, navLabel, brandSuffix } = text[section];
+const here = Astro.url.pathname.replace(/\.html$/, '').replace(/(.)\/$/, '$1');
+---
+
+<header class="wrap" data-header>
+  <a class="brand" href="/">{[site.companyName, brandSuffix].filter(Boolean).join(' ')}</a>
+  <button type="button" aria-expanded="false" aria-controls="site-nav" data-menu-button>
+    <svg viewBox="0 0 20 16" width="20" height="16" aria-hidden="true">
+      <path d="M2 2H18M2 8H18M2 14H18" stroke="currentColor" stroke-width="3" stroke-linecap="round"
+      ></path>
+    </svg>
+    {text.menu}
+  </button>
+  <nav id="site-nav" aria-label={navLabel}>
+    <ul role="list">
+      {
+        nav.map(({ label, href }) => (
+          <li>
+            <a href={href} aria-current={href === here ? 'page' : undefined}>
+              {label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>
+
+<style>
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 28px;
+    padding-block: 20px;
+  }
+  .brand {
+    margin-inline-end: auto;
+    padding-block: 4.4px;
+    font-size: 22px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 15px;
+  }
+  li a {
+    display: block;
+    min-width: 44px;
+    padding-block: 10px;
+    text-decoration: none;
+  }
+  li a:hover,
+  li a[aria-current] {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+  li a[aria-current] {
+    text-decoration-thickness: 3px;
+  }
+  button {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 6px 14px;
+    border: 2px solid currentColor;
+    border-radius: var(--radius);
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Without JavaScript the links simply stay visible under the name. */
+  @media (width < 60rem) {
+    /* A long name takes two lines so the Menu button stays beside it. */
+    .brand {
+      display: flex;
+      flex: 1 1 0;
+      align-items: center;
+      min-width: 0;
+      min-height: 44px;
+      padding-block: 0;
+      line-height: var(--line-heading);
+    }
+    nav {
+      flex-basis: 100%;
+    }
+    :global(.js) button {
+      display: inline-flex;
+    }
+    :global(.js) button[aria-expanded='false'] + nav {
+      display: none;
+    }
+    :global(.js) ul {
+      flex-direction: column;
+      gap: 0;
+      border-block-start: 2px solid currentColor;
+      font-size: var(--size-lead);
+    }
+    :global(.js) li + li {
+      border-block-start: 1px solid currentColor;
+    }
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const button = header?.querySelector<HTMLButtonElement>('[data-menu-button]');
+
+  if (header && button) {
+    const isOpen = () => button.getAttribute('aria-expanded') === 'true';
+    const setOpen = (open: boolean) => button.setAttribute('aria-expanded', String(open));
+
+    button.addEventListener('click', () => setOpen(!isOpen()));
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !isOpen()) return;
+      const focusWasInside = header.contains(document.activeElement);
+      setOpen(false);
+      if (focusWasInside) button.focus();
+    });
+
+    // Links to a part of the same page do not reload it, so close the menu here.
+    header.querySelector('nav')?.addEventListener('click', (event) => {
+      if (event.target instanceof Element && event.target.closest('a')) setOpen(false);
+    });
+  }
+</script>

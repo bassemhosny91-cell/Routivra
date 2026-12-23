@@ -1,0 +1,18 @@
+---
+/** Visible reminder of a missing fact. Development only; renders nothing in a build. */
+interface Props {
+  name: string;
+}
+const { name } = Astro.props;
+---
+
+{import.meta.env.DEV && <mark>[TO CONFIRM: {name}]</mark>}
+
+<style>
+  mark {
+    background: var(--yellow);
+    color: var(--navy);
+    padding: 2px 6px;
+    font-weight: 500;
+  }
+</style>

@@ -1,0 +1,77 @@
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--white);
+  color: var(--navy);
+  font-family: var(--font);
+  font-size: var(--size-body);
+  line-height: var(--line-body);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: var(--line-heading);
+  font-weight: 700;
+  overflow-wrap: break-word;
+}
+
+h1 {
+  font-size: var(--size-h1);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus, var(--violet));
+  outline-offset: 3px;
+}
+
+.wrap {
+  max-width: var(--content);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Full-width colour bands. Each sets a focus ring that shows up on it. */
+.band-aqua {
+  background: var(--aqua);
+  color: var(--navy);
+  --focus: var(--violet);
+}
+.band-yellow {
+  background: var(--yellow);
+  color: var(--navy);
+  --focus: var(--violet);
+}
+.band-navy {
+  background: var(--navy);
+  color: var(--white);
+  --focus: var(--yellow);
+}
+.band-violet {
+  background: var(--violet);
+  color: var(--white);
+  --focus: var(--yellow);
+}
