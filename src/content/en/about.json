@@ -1,9 +1,9 @@
 {
   "title": "About {company}",
-  "description": "{company} is a network and security company for small and mid-sized companies in Egypt and Kuwait, with 12+ years of enterprise network experience.",
+  "description": "{company} is a network and security company for small and mid-sized companies, with 12+ years of enterprise network experience.",
   "hero": {
     "heading": "A network and security company led by engineers",
-    "text": "{company} designs, manages and monitors networks for small and mid-sized companies in Egypt and Kuwait. Our engineering team brings 12+ years of experience in enterprise networks, including banking and managed services.",
+    "text": "{company} designs, manages and monitors networks for small and mid-sized companies. Our engineering team brings 12+ years of experience in enterprise networks, including banking and managed services.",
     "button": "Contact us"
   },
   "work": {
