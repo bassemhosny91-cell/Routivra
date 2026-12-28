@@ -1,0 +1,28 @@
+---
+interface Props {
+  text: Record<'alt' | 'visitors' | 'waf' | 'website' | 'senders' | 'scan' | 'mailboxes', string>;
+}
+const { text } = Astro.props;
+const rows = [
+  { y: 60, cable: 'white', boxes: [text.visitors, text.waf, text.website] },
+  { y: 220, cable: 'violet', boxes: [text.senders, text.scan, text.mailboxes] },
+];
+---
+
+<svg role="img" aria-label={text.alt} viewBox="0 0 560 330">
+  {
+    rows.map(({ y, cable, boxes }) => (
+      <Fragment>
+        <path d={`M90 ${y + 29} H470`} stroke={`var(--${cable})`} stroke-width="16" stroke-linecap="round" />
+        {boxes.map((label, index) => (
+          <Fragment>
+            <rect x={10 + index * 193} y={y} width="154" height="58" rx="6" fill={index === 1 ? 'var(--yellow)' : 'var(--navy)'} />
+            <text x={87 + index * 193} y={y + 36} text-anchor="middle" font-size="18" font-weight="500" fill={index === 1 ? 'var(--navy)' : 'var(--white)'}>
+              {label}
+            </text>
+          </Fragment>
+        ))}
+      </Fragment>
+    ))
+  }
+</svg>

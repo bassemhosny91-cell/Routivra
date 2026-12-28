@@ -44,6 +44,7 @@ Why not WordPress: this site is mostly fixed pages, so a static site is faster, 
 | `/services` | `services.html` | Ask for a quote |
 | `/managed-services` | `managed-services.html` | Ask about a plan |
 | `/noc-monitoring` | `noc-monitoring.html` | Ask about monitoring |
+| `/web-email` | none, asked for by Bassem on 28 December 2026 | Send a request |
 | `/it-partners` | `it-partners.html` | Request engineering hours |
 | `/academy` | `academy.html` | Join the waiting list |
 | `/about` | `about.html` | Contact us |

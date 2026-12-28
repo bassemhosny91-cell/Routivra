@@ -13,6 +13,7 @@ import services from './content/en/services.json';
 import shared from './content/en/shared.json';
 import support from './content/en/support.json';
 import student from './content/en/student.json';
+import webEmail from './content/en/web-email.json';
 
 /**
  * To add Arabic later: add src/content/ar/, register it here,
@@ -28,6 +29,7 @@ export const locales = {
     managedServices,
     nocMonitoring,
     itPartners,
+    webEmail,
     academy,
     student,
     support,

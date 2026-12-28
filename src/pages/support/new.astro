@@ -2,11 +2,11 @@
 import { env } from '../../academy/env';
 import { tooManyTries } from '../../academy/auth';
 import { supportLogin } from '../../academy/links';
-import { fill, locales } from '../../i18n';
+import { locales } from '../../i18n';
 import SupportPage from '../../layouts/SupportPage.astro';
 import { tellClientNumber, tellTeamNewTicket } from '../../support/notify';
 import { sender } from '../../support/sender';
-import { clientOf, fileTypes, limits, markEmailed, mayOpen, openTicket, prioritiesFor, readFiles, ticketCode } from '../../support/tickets';
+import { clientOf, fileTypes, clientPackages, limits, markEmailed, mayOpen, openTicket, packageNames, prioritiesFor, readFiles, ticketCode } from '../../support/tickets';
 
 export const prerender = false;
 const locale = 'en';
@@ -16,13 +16,19 @@ const { user } = Astro.locals;
 if (!user) return Astro.redirect(supportLogin('/support/new'), 303);
 const client = await clientOf(env.DB, user.id);
 if (!mayOpen(client)) return Astro.redirect('/support', 303);
-const noc = client.package === 'noc';
-const priorities = prioritiesFor(client.package);
+const names: Record<string, string> = { ...support.packages, ...(await packageNames(env.DB)) };
+const mine = clientPackages(client);
+// With one service there is nothing to choose. With more, the client chooses first.
+const chosen = mine.length === 1 ? mine[0] : mine.find(({ service }) => service === Astro.url.searchParams.get('service'));
+const noc = chosen?.package === 'noc';
+const priorities = prioritiesFor(chosen?.package ?? null);
+const level = (text.webLevels as Record<string, string>)[chosen?.package ?? ''];
+const hint = chosen?.service === 'web' ? text.webHint : chosen?.service === 'email' ? text.emailHint : text.bodyHint;
 
 const values = { subject: '', body: '', priority: '' };
 const problems: { subject?: string; body?: string; priority?: string; files?: string } = {};
 let problem = '';
-if (Astro.request.method === 'POST') {
+if (Astro.request.method === 'POST' && chosen) {
   const form = await Astro.request.formData();
   values.subject = String(form.get('subject') ?? '').replace(/\s+/g, ' ').trim().slice(0, limits.subject);
   values.body = String(form.get('body') ?? '').replace(/\r\n/g, '\n').trim().slice(0, limits.body);
@@ -35,7 +41,7 @@ if (Astro.request.method === 'POST') {
   else if (Object.keys(problems).length === 0) {
     if (await tooManyTries(env.DB, `ticket ${user.id}`, 10)) problem = messages.slow;
     else {
-      const ticket = await openTicket(env.DB, user.id, { ...values, priority: noc ? 'P3' : values.priority, files });
+      const ticket = await openTicket(env.DB, user.id, { ...values, service: chosen.service, priority: noc ? 'P3' : values.priority, files });
       if (typeof ticket === 'string') problem = messages[ticket];
       else {
         const from = sender(Astro.url);
@@ -55,12 +61,27 @@ const first = (['priority', 'subject', 'body', 'files'] as const).find((name) =>
 
 <SupportPage
   locale={locale}
-  heading={noc ? text.nocHeading : text.heading}
-  text={noc ? text.nocText : fill(support.home.package, { package: support.packages[client.package] })}
+  heading={!chosen ? text.serviceHeading : noc ? text.nocHeading : text.heading}
+  text={!chosen ? text.serviceText : noc ? text.nocText : `${support.services[chosen.service]}: ${names[chosen.package]}`}
 >
   <div class="stack">
     {problem && <p class="message" role="alert">{problem}</p>}
-    <form class="form" method="post" enctype="multipart/form-data">
+    {
+      !chosen && (
+        <ul class="items" role="list">
+          {mine.map(({ service, package: name }) => (
+            <li class="item">
+              <div>
+                <h2><a class="tap" href={`/support/new?service=${service}`}>{support.services[service]}</a></h2>
+                <p>{names[name]}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    {level && <p>{level}</p>}
+    {chosen && <form class="form" method="post" enctype="multipart/form-data">
       {
         noc ? (
           <p>
@@ -89,7 +110,7 @@ const first = (['priority', 'subject', 'body', 'files'] as const).find((name) =>
       <div class="field">
         <label for="body">{noc ? text.nocBody : text.body}</label>
         <textarea id="body" name="body" rows="8" required maxlength={limits.body} aria-invalid={problems.body ? 'true' : undefined} aria-describedby="body-help" autofocus={first === 'body'}>{values.body}</textarea>
-        <p id="body-help" class="hint">{problems.body ? <strong class="wrong">{problems.body}</strong> : noc ? text.nocBodyHint : text.bodyHint}</p>
+        <p id="body-help" class="hint">{problems.body ? <strong class="wrong">{problems.body}</strong> : noc ? text.nocBodyHint : hint}</p>
       </div>
       <div class="field">
         <label for="files">{text.files}</label>
@@ -98,7 +119,18 @@ const first = (['priority', 'subject', 'body', 'files'] as const).find((name) =>
         <p id="files-help" class="hint">{text.filesHint}</p>
       </div>
       <button class="push">{text.button}</button>
-    </form>
+    </form>}
+    {chosen && mine.length > 1 && <a class="tap" href="/support/new">{text.change}</a>}
     <a class="tap" href="/support">{support.ticket.back}</a>
   </div>
 </SupportPage>
+
+<style>
+  .items {
+    width: 100%;
+  }
+  h2 {
+    margin: 0;
+    font-size: var(--size-h3);
+  }
+</style>

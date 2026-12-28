@@ -8,6 +8,7 @@ You can also ask Claude Code to do any of these steps. Open this folder in Claud
 - [Change text](#change-text)
 - [Change prices, contact details and other facts](#change-prices-contact-details-and-other-facts)
 - [Run the Academy](#run-the-academy)
+- [Run website and email services](#run-website-and-email-services)
 - [Check it](#check-it)
 - [Publish it](#publish-it)
 - [After it is online](#after-it-is-online)
@@ -61,6 +62,7 @@ The words are in `src/content/en/`, one file for each page. For example, the hom
 | --- | --- |
 | `common.json` | Menus and the bottom of every page |
 | `shared.json` | Text used on more than one page, such as plans and the sample report |
+| `web-email.json` | Websites and business email |
 | `support.json` | Client support: login, tickets and messages |
 | `student.json` | Login, booking, payment and video pages |
 | `legal.json` | Privacy, terms and refunds (placeholders for now) |
@@ -120,11 +122,25 @@ Open **Students** and press **Make a password link**. Send the link only to the 
 Clients register at `/support/register`. They cannot open tickets until you allow it.
 
 1. Open **Clients** in the admin console. Check that the email really belongs to your client.
-2. Choose the package, set Access to **Can open tickets**, and save. NOC only opens P3 tickets to add devices to monitoring. The other packages open P1, P2 and P3.
+2. Choose the network, website and email packages the client has, set Access to **Can open tickets**, and save. NOC only opens P3 tickets to add devices to monitoring. The other packages open P1, P2 and P3.
 3. New tickets are under **Tickets**. Write a comment, change the status, and save. The client gets an email for every comment, and when a ticket becomes resolved or closed.
 4. The hotline and WhatsApp numbers for urgent support are at the bottom of **Clients**. Until you add them, clients see a sample number marked as not active.
 
 A client's message opens a resolved ticket again. A closed ticket stays closed.
+
+## Run website and email services
+
+The public page is `/web-email`. Everything on it that can change is in the admin console.
+
+- **Web and email**: switch the website or email service on or off, show or hide each package, and set names, prices, mailboxes and storage. An empty price shows "Ask for a price". With both services off, the menu link disappears.
+- **Requests**: every request from the page, with a number such as `RQ-1001`. Set its status as you work on it. Delete closed requests you no longer need, because they hold personal details.
+- **Clients**: after someone becomes a client, they register at `/support/register`, and you choose their services. They can open tickets only for those. "Creation and delivery" has no support, so it has no tickets.
+
+Switching a service off stops new requests only. Clients who already have it can still open tickets.
+
+The text about each package is in `src/content/en/web-email.json`.
+
+## Support emails
 
 Emails need the mailbox `managedservices@routivra.org` and its password in `SMTP_PASSWORD` (see `docs/hosting.md`). Without it, tickets still work and are saved, but nobody is emailed. The console marks tickets the team was not emailed about.
 

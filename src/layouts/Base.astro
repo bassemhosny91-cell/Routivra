@@ -32,6 +32,7 @@ const { dir, common } = locales[locale];
     {Astro.site && <meta property="og:image" content={new URL('/share.png', Astro.site).href} />}
     {Astro.site && <meta name="twitter:card" content="summary_large_image" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {section === 'company' && <link rel="stylesheet" href="/menu.css" />}
     <script is:inline>
       document.documentElement.classList.add('js');
     </script>

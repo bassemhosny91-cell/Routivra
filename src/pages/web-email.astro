@@ -1,0 +1,235 @@
+---
+import '../styles/forms.css';
+import { tooManyTries } from '../academy/auth';
+import { env } from '../academy/env';
+import Button from '../components/Button.astro';
+import CableSteps from '../components/CableSteps.astro';
+import Features from '../components/Features.astro';
+import Hero from '../components/Hero.astro';
+import OfferedPackages from '../components/OfferedPackages.astro';
+import WebEmailDrawing from '../components/WebEmailDrawing.astro';
+import { addRequest, checkRequest, domainChoices, isSecurity, markRequestEmailed, offers, priceLines, readRequest, requestCode, requestLimits, serviceOf, type RequestProblem } from '../hosting/services';
+import { fill, locales, withCompany } from '../i18n';
+import Base from '../layouts/Base.astro';
+import { tellTeamNewRequest } from '../support/notify';
+import { sender } from '../support/sender';
+
+export const prerender = false;
+const locale = 'en';
+const text = locales[locale].webEmail;
+const { form: words } = text;
+const { packages } = await offers(env.DB);
+const of = (service: 'web' | 'email') => packages.filter(({ id }) => serviceOf(id) === service && !isSecurity(id));
+const [web, email] = [of('web'), of('email')];
+const security = {
+  web: packages.find(({ id }) => id === 'web-security'),
+  email: packages.find(({ id }) => id === 'email-security'),
+};
+const open = packages.length > 0;
+
+const { searchParams } = Astro.url;
+const sent = /^RQ-\d{4,9}$/.exec(searchParams.get('sent') ?? '')?.[0];
+let values = readRequest(new FormData());
+const chosen = searchParams.get('package') ?? '';
+if (web.some(({ id }) => id === chosen)) values.web = chosen;
+if (email.some(({ id }) => id === chosen)) values['email-package'] = chosen;
+if (chosen === 'web-security' || chosen === 'email-security') values[chosen] = 'yes';
+
+let problem = '';
+let problems: RequestProblem[] = [];
+if (Astro.request.method === 'POST' && open) {
+  const form = await Astro.request.formData();
+  values = readRequest(form);
+  const check = checkRequest(values, packages);
+  problems = check.problems;
+  // Hidden from people. Bots that fill in every field give themselves away.
+  if (problems.length || form.get('website')) problem = words.check;
+  else if (await tooManyTries(env.DB, `request ${Astro.clientAddress}`, 5)) problem = words.slow;
+  else {
+    const saved = await addRequest(env.DB, values, check.wanted);
+    if (await tellTeamNewRequest(sender(Astro.url), saved)) await markRequestEmailed(env.DB, saved.id);
+    return Astro.redirect(`/web-email?sent=${requestCode(saved.id)}`, 303);
+  }
+}
+const wrong = (name: RequestProblem) => (problems.includes(name) ? words.problems[name] : '');
+const first = problems[0];
+const details = [
+  { name: 'name', label: words.name, type: 'text', autocomplete: 'name', max: requestLimits.name, hint: '', required: true },
+  { name: 'company', label: words.company, type: 'text', autocomplete: 'organization', max: requestLimits.company, hint: '', required: false },
+  { name: 'email', label: words.emailAddress, type: 'email', autocomplete: 'email', max: requestLimits.email, hint: '', required: true },
+  { name: 'phone', label: words.phone, type: 'tel', autocomplete: 'tel', max: requestLimits.phone, hint: words.phoneHint, required: true },
+] as const;
+---
+
+<Base locale={locale} title={withCompany(text.title)} description={text.description} tone="aqua">
+  {
+    sent || !open ? (
+      <Hero slot="hero" heading={sent ? text.sent.heading : text.closed.heading} text={sent ? fill(text.sent.text, { code: sent }) : text.closed.text}>
+        <Button slot="actions" href={sent ? '/web-email' : '/support'} look="navy">{sent ? text.sent.back : text.closed.support}</Button>
+      </Hero>
+    ) : (
+      <Hero slot="hero" heading={text.hero.heading} text={text.hero.text}>
+        <Button slot="actions" href="#request">{text.hero.button}</Button>
+        <WebEmailDrawing slot="side" text={text.hero.drawing} />
+      </Hero>
+    )
+  }
+  {!sent && !open && <p class="wrap band-section">{text.closed.client}</p>}
+  {
+    !sent && open && (
+      <Fragment>
+        {web.length > 0 && (
+          <section class="wrap section" id="website-packages">
+            <h2>{text.web.heading}</h2>
+            <p class="lead">{text.web.intro}</p>
+            <OfferedPackages locale={locale} packages={web} />
+          </section>
+        )}
+        {security.web && (
+          <section class="band-navy">
+            <div class="wrap band-section">
+              <Features {...text.webSecurity} />
+              <p class="note">{text.webSecurity.note}</p>
+              <p class="price">{security.web.name}: {priceLines(security.web, text.levels, locale).join(', ')}</p>
+              <p class="add"><Button href="/web-email?package=web-security#request" look="outline">{text.levels.add}</Button></p>
+            </div>
+          </section>
+        )}
+        {email.length > 0 && (
+          <section class="wrap section" id="email-packages">
+            <h2>{text.email.heading}</h2>
+            <p class="lead">{text.email.intro}</p>
+            <OfferedPackages locale={locale} packages={email} />
+          </section>
+        )}
+        {security.email && (
+          <section class="band-violet">
+            <div class="wrap band-section">
+              <Features {...text.emailSecurity} colours={['yellow', 'aqua']} />
+              <p class="note">{text.emailSecurity.note}</p>
+              <p class="price">{security.email.name}: {priceLines(security.email, text.levels, locale).join(', ')}</p>
+              <p class="add"><Button href="/web-email?package=email-security#request" look="outline">{text.levels.add}</Button></p>
+            </div>
+          </section>
+        )}
+        <section class="band-aqua">
+          <div class="wrap band-section">
+            <h2>{text.steps.heading}</h2>
+            <CableSteps steps={[...text.steps.items]} cable="white" />
+          </div>
+        </section>
+        <section class="wrap section" id="request">
+          <h2>{words.heading}</h2>
+          <p class="lead intro">{words.text}</p>
+          {problem && <p class="message" role="alert">{problem}</p>}
+          <form class="form" method="post" action="/web-email#request">
+            <fieldset aria-describedby="wanted-problem">
+              <legend>{words.need}</legend>
+              <p id="wanted-problem" class="wrong">{wrong('wanted')}</p>
+              {web.length > 0 && (
+                <div class="field">
+                  <label for="web">{words.web}</label>
+                  <select id="web" name="web" autofocus={first === 'wanted'}>
+                    <option value="">{words.noWeb}</option>
+                    {web.map(({ id, name }) => <option value={id} selected={values.web === id}>{name}</option>)}
+                  </select>
+                </div>
+              )}
+              {security.web && (
+                <label class="tick"><input type="checkbox" name="web-security" value="yes" checked={values['web-security'] !== ''} /> {security.web.name}</label>
+              )}
+              {email.length > 0 && (
+                <div class="field">
+                  <label for="email-package">{words.email}</label>
+                  <select id="email-package" name="email-package">
+                    <option value="">{words.noEmail}</option>
+                    {email.map(({ id, name }) => <option value={id} selected={values['email-package'] === id}>{name}</option>)}
+                  </select>
+                </div>
+              )}
+              {security.email && (
+                <label class="tick"><input type="checkbox" name="email-security" value="yes" checked={values['email-security'] !== ''} /> {security.email.name}</label>
+              )}
+              <div class="field">
+                <label for="domain">{words.domain}</label>
+                <select id="domain" name="domain">
+                  {[...domainChoices].reverse().map((choice) => <option value={choice} selected={values.domain === choice}>{words.domains[choice]}</option>)}
+                </select>
+              </div>
+              <div class="field">
+                <label for="domain-name">{words.domainName}</label>
+                <input id="domain-name" name="domain-name" maxlength={requestLimits.domain} autocapitalize="none" spellcheck="false" value={values['domain-name']} aria-invalid={wrong('domain-name') ? 'true' : undefined} aria-describedby="domain-help" autofocus={first === 'domain-name'} />
+                <p id="domain-help" class="hint">{wrong('domain-name') ? <strong class="wrong">{wrong('domain-name')}</strong> : words.domainHint}</p>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>{words.you}</legend>
+              {details.map(({ name, label, type, autocomplete, max, hint, required }) => {
+                const mistake = name === 'company' ? '' : wrong(name);
+                return (
+                  <div class="field">
+                    <label for={name}>{label}</label>
+                    <input id={name} name={name} type={type} autocomplete={autocomplete} maxlength={max} required={required} value={values[name]} aria-invalid={mistake ? 'true' : undefined} aria-describedby={`${name}-help`} autofocus={first === name} />
+                    <p id={`${name}-help`} class="hint">{mistake ? <strong class="wrong">{mistake}</strong> : hint}</p>
+                  </div>
+                );
+              })}
+              <div class="field">
+                <label for="notes">{words.notes}</label>
+                <textarea id="notes" name="notes" rows="5" maxlength={requestLimits.notes} aria-describedby="notes-help">{values.notes}</textarea>
+                <p id="notes-help" class="hint">{words.notesHint}</p>
+              </div>
+            </fieldset>
+            <div hidden>
+              <label for="website">{words.trap}</label>
+              <input id="website" name="website" tabindex="-1" autocomplete="off" />
+            </div>
+            <button class="push">{words.button}</button>
+          </form>
+        </section>
+      </Fragment>
+    )
+  }
+</Base>
+
+<style>
+  .note {
+    max-width: 46em;
+    margin-block-start: 32px;
+  }
+  .price {
+    margin-block-start: 20px;
+    font-size: var(--size-lead);
+    font-weight: 700;
+  }
+  .add {
+    margin-block-start: 20px;
+  }
+  .intro {
+    max-width: 40em;
+    margin-block-end: 28px;
+  }
+  .message {
+    max-width: 620px;
+    margin-block-end: 24px;
+  }
+  .form {
+    max-width: 620px;
+    gap: 32px;
+  }
+  fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  legend {
+    margin-block-end: 14px;
+    padding: 0;
+    font-size: var(--size-h3);
+    font-weight: 700;
+  }
+</style>

@@ -31,10 +31,10 @@ after(async () => {
 });
 const client = async (db: Db, name: string, chosen: support.Package | null) => {
   const user = (await support.createClient(db, { email: `${name}@example.com`, name, phone: '1', password: 'a long password', company: `${name} Ltd` }))!;
-  if (chosen) await support.setClient(db, user.id, chosen, 'active');
+  if (chosen) await support.setClient(db, user.id, { network: chosen, status: 'active' });
   return user;
 };
-const ticket = (priority: string, uploads: support.Upload[] = []) => ({ subject: 'S', body: 'B', priority, files: uploads });
+const ticket = (priority: string, uploads: support.Upload[] = []) => ({ service: 'network', subject: 'S', body: 'B', priority, files: uploads });
 const log = { name: 'a.log', content: Buffer.from([0, 255, 10, 200]) };
 
 test('the package decides which priorities are open', needsDb, async () => {
@@ -49,15 +49,34 @@ test('the package decides which priorities are open', needsDb, async () => {
   }
 });
 
+test('website and email tickets need that service', needsDb, async () => {
+  const db = await newDb();
+  const user = await client(db, 'web', null);
+  const open = (service: string, priority = 'P1') => support.openTicket(db, user.id, { ...ticket(priority), service });
+  // Creation and delivery ends at handover, so it opens no tickets.
+  assert.equal(await support.setClient(db, user.id, { web: 'web-build', status: 'active' }), null);
+  assert.ok(await support.setClient(db, user.id, { web: 'web-l1', status: 'active' }));
+  const made = await open('web');
+  assert.ok(typeof made === 'object' && made.package === 'web-l1' && support.ticketService(made.package) === 'web');
+  for (const service of ['network', 'email', '', 'nonsense']) assert.equal(await open(service), 'refused');
+  // Monitoring only stays at P3, also when the client has email support.
+  await support.setClient(db, user.id, { network: 'noc', email: 'email-3', status: 'active' });
+  assert.equal(await open('web'), 'refused');
+  assert.equal(await open('network'), 'refused');
+  assert.equal(typeof (await open('network', 'P3')), 'object');
+  assert.equal(typeof (await open('email')), 'object');
+  assert.deepEqual(support.clientPackages((await support.clientOf(db, user.id))!).map(({ package: name }) => name), ['noc', 'email-3']);
+});
+
 test('nobody opens tickets before approval, while paused, or without a client account', needsDb, async () => {
   const db = await newDb();
   const user = await client(db, 'new', null);
   assert.equal(await support.openTicket(db, user.id, ticket('P3')), 'refused');
-  assert.equal(await support.setClient(db, user.id, '', 'active'), null);
-  await support.setClient(db, user.id, 'essential', 'active');
+  assert.equal(await support.setClient(db, user.id, { network: '', status: 'active' }), null);
+  await support.setClient(db, user.id, { network: 'essential', status: 'active' });
   const made = await support.openTicket(db, user.id, ticket('P1'));
   assert.ok(typeof made === 'object');
-  await support.setClient(db, user.id, 'essential', 'paused');
+  await support.setClient(db, user.id, { network: 'essential', status: 'paused' });
   assert.equal(await support.openTicket(db, user.id, ticket('P3')), 'refused');
   assert.equal(await support.reply(db, user, made.id, { body: 'x', files: [] }), 'refused');
   const student = (await createStudent(db, { email: 's@example.com', name: 's', phone: '1', password: 'a long password' }))!;
@@ -135,7 +154,7 @@ test('the client hears about comments, resolved and closed', async () => {
   assert.equal(sent[0]!.to, 'n@example.com');
   assert.match(sent[0]!.subject, /^\[RT-1001\] Your ticket is resolved/);
   assert.match(sent[0]!.text, /Cable replaced/);
-  await tellTeamNewTicket(from, made, { user_id: 1, company: 'C', package: 'essential', status: 'active', created_at: 0 }, person, 'Body', [log]);
+  await tellTeamNewTicket(from, made, { user_id: 1, company: 'C', package: 'essential', web: null, email_package: null, status: 'active', created_at: 0 }, person, 'Body', [log]);
   assert.equal(sent[1]!.to, 'team@example.com');
   assert.match(sent[1]!.subject, /P1 C: Link down/);
   assert.equal(sent[1]!.attachments![0]!.filename, 'a.log');

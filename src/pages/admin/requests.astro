@@ -1,0 +1,69 @@
+---
+import type { Result } from '../../academy/admin';
+import { env } from '../../academy/env';
+import { showMoment } from '../../academy/format';
+import { allRequests, deleteRequest, requestCode, setRequest } from '../../hosting/services';
+import AdminPage from '../../layouts/AdminPage.astro';
+
+export const prerender = false;
+let result: Result | null = null;
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const id = Number(form.get('id')) || 0;
+  if (form.get('action') === 'delete')
+    result = (await deleteRequest(env.DB, id)) ? { done: `${requestCode(id)} deleted.` } : { problem: 'Close the request before you delete it.' };
+  else result = (await setRequest(env.DB, id, String(form.get('status')))) ? { done: `${requestCode(id)} saved.` } : { problem: 'Nothing was changed.' };
+}
+const requests = await allRequests(env.DB);
+const states = { new: 'New', contacted: 'Contacted', won: 'Became a client', closed: 'Closed' };
+const domains = { new: 'Needs a new domain', have: 'Already has a domain', unsure: 'Not sure about the domain' };
+---
+
+<AdminPage heading="Website and email requests" result={result}>
+  <p>When someone becomes a client, ask them to register at /support/register. Then choose their services under <a href="/admin/clients">Clients</a>.</p>
+  {requests.length === 0 && <p>No requests yet.</p>}
+  <ul class="items" role="list">
+    {
+      requests.map((item) => (
+        <li class="item">
+          <div>
+            <h2>{requestCode(item.id)}: {item.company || item.name}</h2>
+            <p><strong>{item.wanted}</strong></p>
+            <p>{domains[item.domain_choice]}{item.domain_name && `: ${item.domain_name}`}</p>
+            <p>{item.name}, <a href={`mailto:${item.email}`}>{item.email}</a>, {item.phone}</p>
+            {item.notes && <p class="notes">{item.notes}</p>}
+            <p class="hint">{showMoment(item.created_at, 'en')}. {states[item.status]}.{!item.team_emailed && <strong> The team was not emailed about this request.</strong>}</p>
+          </div>
+          <div class="stack">
+            <form class="row" method="post">
+              <input type="hidden" name="id" value={item.id} />
+              <div class="field">
+                <label for={`status-${item.id}`}>Status</label>
+                <select id={`status-${item.id}`} name="status">
+                  {Object.entries(states).map(([value, label]) => <option value={value} selected={item.status === value}>{label}</option>)}
+                </select>
+              </div>
+              <button class="push" aria-label={`Save ${requestCode(item.id)}`}>Save</button>
+            </form>
+            {item.status === 'closed' && (
+              <form method="post">
+                <input type="hidden" name="id" value={item.id} />
+                <button class="push quiet" name="action" value="delete" aria-label={`Delete ${requestCode(item.id)}`}>Delete for good</button>
+              </form>
+            )}
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</AdminPage>
+
+<style>
+  h2 {
+    margin-block-end: 4px;
+    font-size: 19px;
+  }
+  .notes {
+    white-space: pre-line;
+  }
+</style>

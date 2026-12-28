@@ -1,0 +1,113 @@
+---
+import type { Result } from '../../academy/admin';
+import { env } from '../../academy/env';
+import { allPackages, isSecurity, saveService, serviceOf, services, servicesOn } from '../../hosting/services';
+import AdminPage from '../../layouts/AdminPage.astro';
+
+export const prerender = false;
+const labels = { web: 'Website service', email: 'Email service' };
+let result: Result | null = null;
+let typed: FormData | null = null;
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const service = services.find((item) => item === form.get('service'));
+  if (service) {
+    const mistake = await saveService(env.DB, service, form);
+    if (mistake) typed = form;
+    result = mistake
+      ? { problem: `Nothing was saved. Check "${mistake}": it needs a name, and prices and sizes must be whole numbers above 0, or empty.` }
+      : { done: `${labels[service]} saved. Visitors see the change now.` };
+  }
+}
+const [packages, on] = [await allPackages(env.DB), await servicesOn(env.DB)];
+const now = (service: string) => (typed?.get('service') === service ? typed : null);
+---
+
+<AdminPage heading="Web and email" result={result}>
+  <p>Leave a price empty to show "Ask for a price". Leave mailboxes and storage empty to show that they are agreed with the client. Storage is for the whole package.</p>
+  {
+    services.map((service) => {
+      const kept = now(service);
+      return (
+        <section>
+          <h2>{labels[service]}</h2>
+          <form class="form wide" method="post">
+            <input type="hidden" name="service" value={service} />
+            <label class="tick">
+              <input type="checkbox" name="on" value="1" checked={kept ? kept.has('on') : on[service]} /> Show this service and take new requests
+            </label>
+            <p class="hint">Clients who already have it can still open tickets when this is off.</p>
+            {packages
+              .filter(({ id }) => serviceOf(id) === service)
+              .map((item) => {
+                const value = (name: 'name' | 'once_price' | 'month_price' | 'mailboxes' | 'storage_gb' | 'currency') => String((kept ? kept.get(`${item.id}.${name}`) : item[name]) ?? '');
+                const numbers = [
+                  { name: 'once_price', label: 'One-time price' },
+                  { name: 'month_price', label: 'Monthly price' },
+                  ...(service === 'email' && !isSecurity(item.id) ? [{ name: 'mailboxes', label: 'Mailboxes' }, { name: 'storage_gb', label: 'Storage in GB' }] : []),
+                ] as { name: 'once_price' | 'month_price' | 'mailboxes' | 'storage_gb'; label: string }[];
+                return (
+                  <fieldset>
+                    <legend>{item.name}</legend>
+                    <div class="row">
+                      <div class="field name">
+                        <label for={`${item.id}.name`}>Name</label>
+                        <input id={`${item.id}.name`} name={`${item.id}.name`} required maxlength="80" value={value('name')} />
+                      </div>
+                      <div class="field small">
+                        <label for={`${item.id}.currency`}>Currency</label>
+                        <select id={`${item.id}.currency`} name={`${item.id}.currency`}>
+                          {['USD', 'EGP'].map((code) => <option selected={value('currency') === code}>{code}</option>)}
+                        </select>
+                      </div>
+                      {numbers.map(({ name, label }) => (
+                        <div class="field small">
+                          <label for={`${item.id}.${name}`}>{label}</label>
+                          <input id={`${item.id}.${name}`} name={`${item.id}.${name}`} inputmode="numeric" value={value(name)} />
+                        </div>
+                      ))}
+                      <label class="tick">
+                        <input type="checkbox" name={`${item.id}.published`} value="1" checked={kept ? kept.has(`${item.id}.published`) : item.published === 1} /> Show
+                      </label>
+                    </div>
+                  </fieldset>
+                );
+              })}
+            <button class="push">Save {labels[service].toLowerCase()}</button>
+          </form>
+        </section>
+      );
+    })
+  }
+  <a class="tap" href="/web-email">See the page as visitors see it</a>
+</AdminPage>
+
+<style>
+  h2 {
+    font-size: var(--size-h2);
+  }
+  fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 18px 0 0;
+    border: 0;
+    border-block-start: 2px solid var(--navy);
+  }
+  legend {
+    float: inline-start;
+    width: 100%;
+    margin-block-end: 12px;
+    padding: 0;
+    font-size: 19px;
+    font-weight: 700;
+  }
+  .row {
+    clear: both;
+  }
+  .row > .name {
+    flex: 3 1 240px;
+  }
+  .row > .small {
+    flex: 1 1 120px;
+  }
+</style>

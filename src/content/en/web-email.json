@@ -1,0 +1,127 @@
+{
+  "title": "Websites and business email | {company}",
+  "description": "Website creation, domain, hosting and business email, with the level of support you choose and optional protection for both.",
+  "hero": {
+    "heading": "Your website and email, built, hosted and looked after",
+    "text": "We create your website, set up your domain and hosting, and run email on your own company name. You choose how much support you want after delivery.",
+    "button": "Send a request",
+    "drawing": {
+      "alt": "Visitors pass a web firewall to reach your website, and incoming email is scanned before it reaches your mailboxes",
+      "visitors": "Visitors",
+      "waf": "Cloud WAF",
+      "website": "Website",
+      "senders": "Email in",
+      "scan": "Scanning",
+      "mailboxes": "Mailboxes"
+    }
+  },
+  "levels": {
+    "once": "{currency} {amount} one time",
+    "month": "{currency} {amount} a month",
+    "ask": "Ask for a price",
+    "mailboxes": "{count} mailboxes",
+    "mailbox": "1 mailbox",
+    "storage": "{count} GB of storage",
+    "agreed": "Number of mailboxes and storage agreed with you",
+    "choose": "Choose this package",
+    "add": "Add this to my request"
+  },
+  "web": {
+    "heading": "Website packages",
+    "intro": "Every package starts with the same work: we create the website, test it and put it online. The difference is the support you get afterwards."
+  },
+  "webSecurity": {
+    "heading": "Protection for your website",
+    "intro": "We publish your website behind a cloud web application firewall (WAF). Visitors reach the WAF first, and harmful requests are filtered before they reach your site.",
+    "items": [
+      { "title": "Common attacks filtered", "text": "Rules look for known attack methods, such as SQL injection and cross-site scripting." },
+      { "title": "Cover for known weaknesses", "text": "When a weakness in website software becomes known, WAF rules can reduce the risk until the update is installed." },
+      { "title": "Your server stays behind", "text": "Visitors see the address of the protection service. Your server accepts website traffic only from there." }
+    ],
+    "note": "A WAF lowers the risk. It works together with updates and secure settings, and no product stops every attack."
+  },
+  "email": {
+    "heading": "Email packages",
+    "intro": "Email on your own domain, such as name@yourcompany.com. Every package includes setup, domain records and support tickets. Choose by the number of mailboxes and the storage you need."
+  },
+  "emailSecurity": {
+    "heading": "Protection for your email",
+    "intro": "An email security service checks each incoming message before it reaches your team.",
+    "items": [
+      { "title": "Spam and phishing filter", "text": "Unwanted and suspicious messages are held back or marked, so fewer of them reach your mailboxes." },
+      { "title": "Scanning of files and links", "text": "Attachments and links are checked for known malware and dangerous addresses." },
+      { "title": "Sandboxing", "text": "An unknown file is opened in a separate, safe environment first, to see what it does before it is delivered." }
+    ],
+    "note": "Email security stops much of what is harmful, but not everything. Your team should still be careful with unexpected messages."
+  },
+  "packages": {
+    "web-build": {
+      "text": "We create the website and hand it over to you.",
+      "included": ["Pages and design agreed with you", "Works on phones and computers", "Domain and hosting set up", "Handover of all access details", "No support after handover"]
+    },
+    "web-l1": {
+      "text": "For help with everyday use.",
+      "included": ["Everything in creation and delivery", "Help with using your website", "First checks when something is wrong", "Support tickets for your website"]
+    },
+    "web-l2": {
+      "text": "For a website that must stay online.",
+      "included": ["Everything in L1 support", "Hosting, domain and DNS faults fixed", "Certificate problems fixed", "Updates of the website software"]
+    },
+    "web-l3": {
+      "text": "For a website that keeps changing.",
+      "included": ["Everything in L2 support", "Changes to pages and functions", "Issues and bugs investigated and fixed", "Changes tested before they go live"]
+    }
+  },
+  "steps": {
+    "heading": "From request to a live service",
+    "items": [
+      { "title": "You send a request", "text": "Choose the packages and tell us about your company and your domain." },
+      { "title": "We agree the scope", "text": "We ask what we need to know and send a written scope and price." },
+      { "title": "We build and test", "text": "You review the website or test the mailboxes before anything goes live." },
+      { "title": "Live and supported", "text": "We put it online. With a support package, you open tickets on this site." }
+    ]
+  },
+  "form": {
+    "heading": "Send a request",
+    "text": "This is a request, not an order. You pay nothing now, and work starts only after you approve the scope and price.",
+    "need": "What do you need?",
+    "web": "Website",
+    "noWeb": "No website",
+    "email": "Email",
+    "noEmail": "No email",
+    "domain": "Domain name",
+    "domains": { "unsure": "I am not sure yet", "new": "I need a new domain", "have": "I already have a domain" },
+    "domainName": "The domain you have or want (optional)",
+    "domainHint": "For example yourcompany.com",
+    "you": "Your details",
+    "name": "Your name",
+    "company": "Company (optional)",
+    "emailAddress": "Email address",
+    "phone": "Phone or WhatsApp",
+    "phoneHint": "With the country code.",
+    "notes": "Tell us more (optional)",
+    "notesHint": "For example the pages you need, or how many people need email. Do not send passwords.",
+    "trap": "Leave this field empty",
+    "button": "Send request",
+    "check": "Your request was not sent. Please check the marked fields.",
+    "slow": "Too many requests in a short time. Please wait 15 minutes and try again.",
+    "problems": {
+      "name": "Enter your name.",
+      "email": "Enter an email address like name@company.com.",
+      "phone": "Enter a phone number with the country code.",
+      "wanted": "Choose at least one service.",
+      "domain-name": "Enter a domain like yourcompany.com, or leave it empty."
+    }
+  },
+  "sent": {
+    "heading": "We received your request",
+    "text": "Your request number is {code}. Please keep it. We will contact you by email or phone.",
+    "back": "Back to websites and email"
+  },
+  "closed": {
+    "heading": "Websites and business email",
+    "text": "We are not taking new website or email requests at the moment.",
+    "client": "Existing clients can still open support tickets.",
+    "support": "Client support"
+  }
+}

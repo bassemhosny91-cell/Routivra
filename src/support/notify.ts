@@ -1,6 +1,7 @@
 /** The emails about client accounts and tickets. Each function says whether the email was sent. */
 import type { Send } from './mail.ts';
-import { ticketCode, type Client, type Ticket, type TicketState, type Upload } from './tickets.ts';
+import { requestCode, type ServiceRequest } from '../hosting/services.ts';
+import { ticketCode, ticketService, type Client, type Ticket, type TicketState, type Upload } from './tickets.ts';
 
 export interface Sender {
   send: Send;
@@ -33,7 +34,8 @@ export const tellTeamNewTicket = ({ send, team, origin }: Sender, ticket: Ticket
     replyTo: person.email,
     subject: `[${ticketCode(ticket.id)}] ${ticket.priority} ${client.company}: ${ticket.subject}`,
     text: lines(
-      `Ticket: ${ticketCode(ticket.id)}`, `Priority: ${ticket.priority}`, `Client: ${client.company}`, `Package: ${ticket.package}`,
+      `Ticket: ${ticketCode(ticket.id)}`, `Priority: ${ticket.priority}`, `Client: ${client.company}`,
+      `Service: ${{ network: 'Network', web: 'Website', email: 'Email' }[ticketService(ticket.package)]}`, `Package: ${ticket.package}`,
       `Contact: ${person.name}, ${person.email}, ${person.phone}`, `Subject: ${ticket.subject}`, '', body, '',
       `Answer the client here: ${origin}/admin/tickets/${ticketCode(ticket.id)}`,
     ),
@@ -78,3 +80,16 @@ export const tellClientUpdate = ({ send, team, company, origin }: Sender, ticket
     ),
   });
 };
+
+export const tellTeamNewRequest = ({ send, team, origin }: Sender, request: ServiceRequest) =>
+  send({
+    to: team,
+    replyTo: request.email,
+    subject: `[${requestCode(request.id)}] Website or email request from ${request.company || request.name}`,
+    text: lines(
+      `Request: ${requestCode(request.id)}`, `Wanted: ${request.wanted}`,
+      `Domain: ${{ new: 'needs a new one', have: 'already has one', unsure: 'not sure' }[request.domain_choice]}${request.domain_name && ` (${request.domain_name})`}`,
+      `Name: ${request.name}`, `Company: ${request.company || 'not given'}`, `Contact: ${request.email}, ${request.phone}`,
+      request.notes !== '' && `\n${request.notes}`, '', `See all requests: ${origin}/admin/requests`,
+    ),
+  });

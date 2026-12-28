@@ -61,6 +61,20 @@ These lines come from the approved design. Bassem has not yet said that they are
 | Managed services | "supply the technical evidence and follow it until it is closed" (vendor support cases) | Will you do this for every plan? | |
 | NOC monitoring | "We record who to contact, in which order", and alert tuning in the first weeks | Is this how you will work? | |
 
+## Website and email services
+
+Prices, mailboxes and storage are set in the admin console under **Web and email**. Until then the page says "Ask for a price".
+
+| Item | Now on the page | Status | Confirmed value |
+| --- | --- | --- | --- |
+| L1 support | Help with use and first checks | Draft wording | |
+| L2 support | L1, plus hosting, domain, DNS, certificate and software update problems | Draft wording | |
+| L3 support | L2, plus changes, issues and bugs | Asked for by Bassem. Limits, such as hours a month, are open | |
+| Email package names | Starter, Business, Advanced, Enterprise | Draft, editable in the console | |
+| Storage | For the whole package, not each mailbox | Assumed | |
+| Support for email clients | Every email package can open P1, P2 and P3 tickets | Assumed | |
+| Products used for the cloud WAF, email security, sandboxing and hosting | Not named | Not chosen. Check that they do what the page says, and that they may be resold | |
+
 ## Leave off the site
 
 - FortiWeb: hands-on experience not confirmed.

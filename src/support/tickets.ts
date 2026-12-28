@@ -1,6 +1,7 @@
 /** Client accounts and support tickets. The rules for each package are checked here, not only on the page. */
 import { createStudent } from '../academy/auth.ts';
 import type { Db, Queries, User } from '../academy/types.ts';
+import { allPackages, serviceOf, services, supported } from '../hosting/services.ts';
 
 export const packages = ['noc', 'essential', 'professional', 'enterprise'] as const;
 export type Package = (typeof packages)[number];
@@ -9,13 +10,17 @@ export const ticketStates = ['open', 'working', 'waiting', 'resolved', 'closed']
 export type TicketState = (typeof ticketStates)[number];
 
 /** Monitoring-only clients ask for devices to be added. Every other package may use all three levels. */
-export const prioritiesFor = (name: Package | null): readonly Priority[] =>
+export const prioritiesFor = (name: string | null): readonly Priority[] =>
   name === null ? [] : name === 'noc' ? ['P3'] : ['P1', 'P2', 'P3'];
 
 export interface Client {
   user_id: number;
   company: string;
+  /** The network package. */
   package: Package | null;
+  /** Website and email support packages. */
+  web: string | null;
+  email_package: string | null;
   status: 'pending' | 'active' | 'paused';
   created_at: number;
 }
@@ -24,7 +29,8 @@ export interface Ticket {
   user_id: number;
   subject: string;
   priority: Priority;
-  package: Package;
+  /** A network, website or email package. It also says which service the ticket is about. */
+  package: string;
   status: TicketState;
   team_emailed: 0 | 1;
   created_at: number;
@@ -45,11 +51,29 @@ export interface Upload {
 
 export const ticketCode = (id: number) => `RT-${id}`;
 export const ticketId = (code: string | undefined) => Number(/^RT-(\d{4,9})$/.exec(code ?? '')?.[1] ?? 0);
-export const mayOpen = (client: Client | null): client is Client & { package: Package } =>
-  client?.status === 'active' && client.package !== null;
+export type TicketService = 'network' | 'web' | 'email';
+export const ticketService = (name: string): TicketService => serviceOf(name) ?? 'network';
+/** The services this client has, each with its package. */
+export const clientPackages = (client: Pick<Client, 'package' | 'web' | 'email_package'>): { service: TicketService; package: string }[] => {
+  const all: { service: TicketService; package: string | null }[] = [
+    { service: 'network', package: client.package },
+    { service: 'web', package: client.web },
+    { service: 'email', package: client.email_package },
+  ];
+  return all.flatMap(({ service, package: name }) => (name === null ? [] : [{ service, package: name }]));
+};
+export const mayOpen = (client: Client | null): client is Client =>
+  client?.status === 'active' && clientPackages(client).length > 0;
 
-export const clientOf = (db: Queries, userId: number) =>
-  db.prepare('SELECT * FROM clients WHERE user_id = ?').bind(userId).first<Client>();
+const clientColumns = `clients.*,
+  (SELECT package FROM client_services WHERE user_id = clients.user_id AND service = 'web') AS web,
+  (SELECT package FROM client_services WHERE user_id = clients.user_id AND service = 'email') AS email_package`;
+export const clientOf = (db: Queries, userId: number, lock = false) =>
+  db.prepare(`SELECT ${clientColumns} FROM clients WHERE user_id = ?${lock ? ' FOR UPDATE' : ''}`).bind(userId).first<Client>();
+
+/** The name of every website and email package, by its id. */
+export const packageNames = async (db: Queries): Promise<Record<string, string>> =>
+  Object.fromEntries((await allPackages(db)).map(({ id, name }) => [id, name]));
 
 const addClient = (db: Queries, userId: number, company: string, now: number) =>
   db
@@ -77,7 +101,7 @@ export const allClients = async (db: Db) =>
   (
     await db
       .prepare(
-        `SELECT clients.*, users.name, users.email, users.phone,
+        `SELECT ${clientColumns}, users.name, users.email, users.phone,
            (SELECT count(*) FROM tickets WHERE user_id = clients.user_id) AS tickets
          FROM clients JOIN users ON users.id = clients.user_id
          ORDER BY clients.status = 'pending' DESC, clients.company LIMIT 500`,
@@ -86,13 +110,23 @@ export const allClients = async (db: Db) =>
   ).results;
 
 /** Returns the client as it was before the change, or null when nothing was changed. */
-export async function setClient(db: Db, userId: number, name: string, status: string) {
-  const chosen = packages.find((item) => item === name) ?? null;
-  if (!['pending', 'active', 'paused'].includes(status) || (status === 'active' && !chosen)) return null;
+export async function setClient(db: Db, userId: number, chosen: { network?: string; web?: string; email?: string; status: string }) {
+  const network = packages.find((item) => item === chosen.network) ?? null;
+  const extra = {
+    web: supported.web.find((item) => item === chosen.web) ?? null,
+    email: supported.email.find((item) => item === chosen.email) ?? null,
+  };
+  const { status } = chosen;
+  if (!['pending', 'active', 'paused'].includes(status)) return null;
+  if (status === 'active' && !network && !extra.web && !extra.email) return null;
   return db.transaction(async (db) => {
-    const before = await db.prepare('SELECT * FROM clients WHERE user_id = ? FOR UPDATE').bind(userId).first<Client>();
-    if (before)
-      await db.prepare('UPDATE clients SET package = ?, status = ? WHERE user_id = ?').bind(chosen, status, userId).run();
+    const before = await clientOf(db, userId, true);
+    if (!before) return null;
+    await db.prepare('UPDATE clients SET package = ?, status = ? WHERE user_id = ?').bind(network, status, userId).run();
+    await db.prepare('DELETE FROM client_services WHERE user_id = ?').bind(userId).run();
+    for (const service of services)
+      if (extra[service])
+        await db.prepare('INSERT INTO client_services (user_id, service, package) VALUES (?, ?, ?)').bind(userId, service, extra[service]).run();
     return before;
   });
 }
@@ -142,23 +176,25 @@ const roomFor = async (db: Queries, userId: number, files: Upload[]) => {
   return Number(row?.used ?? 0) + files.reduce((sum, { content }) => sum + content.length, 0) <= limits.client;
 };
 
-/** Saves a ticket if the client's package allows it. */
+/** Saves a ticket if the client has the service and its package allows the priority. */
 export const openTicket = (
   db: Db,
   userId: number,
-  values: { subject: string; body: string; priority: string; files: Upload[] },
+  values: { service: string; subject: string; body: string; priority: string; files: Upload[] },
   now = Date.now(),
 ): Promise<Ticket | 'refused' | 'full'> =>
   db.transaction(async (db) => {
     // Locked, so the admin cannot pause the client halfway.
-    const client = await db.prepare('SELECT * FROM clients WHERE user_id = ? FOR UPDATE').bind(userId).first<Client>();
+    const client = await clientOf(db, userId, true);
     if (!mayOpen(client)) return 'refused';
-    const priority = prioritiesFor(client.package).find((level) => level === values.priority);
+    const name = clientPackages(client).find(({ service }) => service === values.service)?.package;
+    if (!name) return 'refused';
+    const priority = prioritiesFor(name).find((level) => level === values.priority);
     if (!priority) return 'refused';
     if (!(await roomFor(db, userId, values.files))) return 'full';
     const { id } = await db
       .prepare('INSERT INTO tickets (user_id, subject, priority, package, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)')
-      .bind(userId, values.subject, priority, client.package, now, now)
+      .bind(userId, values.subject, priority, name, now, now)
       .run();
     await addMessage(db, id, userId, values.body, values.files, now);
     return (await db.prepare('SELECT * FROM tickets WHERE id = ?').bind(id).first<Ticket>())!;

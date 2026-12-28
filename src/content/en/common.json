@@ -18,6 +18,10 @@
         "href": "/noc-monitoring"
       },
       {
+        "label": "Web and email",
+        "href": "/web-email"
+      },
+      {
         "label": "For IT partners",
         "href": "/it-partners"
       },

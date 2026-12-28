@@ -8,7 +8,7 @@ import { fill, locales, withCompany } from '../../../i18n';
 import SupportPage from '../../../layouts/SupportPage.astro';
 import { tellTeamReply } from '../../../support/notify';
 import { sender } from '../../../support/sender';
-import { clientOf, fileTypes, limits, mayOpen, messagesOf, readFiles, reply, ticketCode, ticketFor, ticketId } from '../../../support/tickets';
+import { clientOf, fileTypes, limits, mayOpen, messagesOf, readFiles, reply, ticketCode, ticketFor, ticketId, ticketService } from '../../../support/tickets';
 
 export const prerender = false;
 const locale = 'en';
@@ -52,7 +52,7 @@ const done = searchParams.get('new')
 <SupportPage locale={locale} heading={`${code}: ${ticket.subject}`} text={fill(text.opened, { when: showMoment(ticket.created_at, locale) })}>
   {done && !problem && <p class="message good" role="status">{done}</p>}
   {problem && <p class="message" role="alert">{problem}</p>}
-  <p><span class="tag">{ticket.priority}</span> <strong>{support.status[ticket.status]}</strong></p>
+  <p><span class="tag">{ticket.priority}</span> {support.services[ticketService(ticket.package)]}. <strong>{support.status[ticket.status]}</strong></p>
   <Messages messages={history} names={(author) => (author === user.id ? text.you : withCompany(text.team))} />
   {ticket.status === 'resolved' && canReply && <p>{text.reopen}</p>}
   {ticket.status === 'closed' && <p>{text.closed}</p>}

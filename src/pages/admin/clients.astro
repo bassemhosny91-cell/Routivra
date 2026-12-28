@@ -2,14 +2,20 @@
 import { env } from '../../academy/env';
 import type { Result } from '../../academy/admin';
 import { createReset } from '../../academy/auth';
+import { supported } from '../../hosting/services';
 import { locales } from '../../i18n';
 import AdminPage from '../../layouts/AdminPage.astro';
 import { tellClientAccess } from '../../support/notify';
 import { sender } from '../../support/sender';
-import { allClients, packages, phoneNumber, saveNumbers, setClient, urgentNumbers, type Package } from '../../support/tickets';
+import { allClients, packages, phoneNumber, saveNumbers, packageNames, setClient, urgentNumbers } from '../../support/tickets';
 
 export const prerender = false;
-const names = locales.en.support.packages;
+const names: Record<string, string> = { ...locales.en.support.packages, ...(await packageNames(env.DB)) };
+const groups = [
+  { field: 'network', label: 'Network', column: 'package', options: packages },
+  { field: 'web', label: 'Website support', column: 'web', options: supported.web },
+  { field: 'email', label: 'Email', column: 'email_package', options: supported.email },
+] as const;
 let result: Result | null = null;
 let link = '';
 if (Astro.request.method === 'POST') {
@@ -31,11 +37,11 @@ if (Astro.request.method === 'POST') {
       link = new URL(`/academy/reset?token=${await createReset(env.DB, id)}`, Astro.url).href;
       result = { done: `Send this link to ${person.email}, and only to that address. It works once, for 24 hours.` };
     } else {
-      const before = await setClient(env.DB, id, read('package'), read('status'));
-      if (!before) result = { problem: 'Choose a package before you open ticket access.' };
+      const before = await setClient(env.DB, id, { network: read('network'), web: read('web'), email: read('email'), status: read('status') });
+      if (!before) result = { problem: 'Choose at least one service before you open ticket access.' };
       else {
         const opened = read('status') === 'active' && before.status !== 'active';
-        const emailed = opened && (await tellClientAccess(sender(Astro.url), person, names[read('package') as Package]));
+        const emailed = opened && (await tellClientAccess(sender(Astro.url), person, groups.map(({ field }) => names[read(field)]).filter(Boolean).join(', ')));
         result = { done: `${person.company} saved.${opened ? (emailed ? ' The client was told by email.' : ' No email was sent, so tell the client yourself.') : ''}` };
       }
     }
@@ -50,7 +56,7 @@ const states = { pending: 'Waiting for approval', active: 'Can open tickets', pa
   {link && <p class="link">{link}</p>}
   <section>
     <h2>Client accounts</h2>
-    <p>Before you open ticket access, check that the email really belongs to your client. NOC only clients can open P3 tickets to add devices. The other packages can open P1, P2 and P3.</p>
+    <p>Before you open ticket access, check that the email really belongs to your client. NOC only clients can open P3 tickets to add devices. The other packages can open P1, P2 and P3. Clients open tickets only for the services you choose here. Website packages without support have no tickets, so they are not in the list.</p>
     {list.length === 0 && <p>No clients yet. They register at /support/register.</p>}
     <ul class="items" role="list">
       {
@@ -64,13 +70,15 @@ const states = { pending: 'Waiting for approval', active: 'Can open tickets', pa
             <div class="stack">
               <form method="post" class="row">
                 <input type="hidden" name="id" value={client.user_id} />
-                <div class="field">
-                  <label for={`package-${client.user_id}`}>Package</label>
-                  <select id={`package-${client.user_id}`} name="package">
-                    <option value="">Choose</option>
-                    {packages.map((name) => <option value={name} selected={client.package === name}>{names[name]}</option>)}
-                  </select>
-                </div>
+                {groups.map(({ field, label, column, options }) => (
+                  <div class="field">
+                    <label for={`${field}-${client.user_id}`}>{label}</label>
+                    <select id={`${field}-${client.user_id}`} name={field}>
+                      <option value="">None</option>
+                      {options.map((name) => <option value={name} selected={client[column] === name}>{names[name]}</option>)}
+                    </select>
+                  </div>
+                ))}
                 <div class="field">
                   <label for={`status-${client.user_id}`}>Access</label>
                   <select id={`status-${client.user_id}`} name="status">

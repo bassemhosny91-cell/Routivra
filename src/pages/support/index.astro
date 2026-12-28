@@ -8,7 +8,7 @@ import { fill, locales } from '../../i18n';
 import SupportPage from '../../layouts/SupportPage.astro';
 import { tellTeamNewClient } from '../../support/notify';
 import { sender } from '../../support/sender';
-import { askForAccess, clientOf, clientTickets, mayOpen, ticketCode } from '../../support/tickets';
+import { askForAccess, clientOf, clientPackages, clientTickets, mayOpen, packageNames, ticketCode, ticketService } from '../../support/tickets';
 
 export const prerender = false;
 const locale = 'en';
@@ -30,6 +30,8 @@ if (Astro.request.method === 'POST' && !client) {
     return Astro.redirect('/support', 303);
   }
 }
+const names: Record<string, string> = { ...support.packages, ...(client && (await packageNames(env.DB))) };
+const mine = client ? clientPackages(client) : [];
 const tickets = client ? await clientTickets(env.DB, user.id) : [];
 ---
 
@@ -55,7 +57,7 @@ const tickets = client ? await clientTickets(env.DB, user.id) : [];
   {
     mayOpen(client) && (
       <div class="stack">
-        <p>{fill(text.package, { package: support.packages[client.package] })}</p>
+        <p>{fill(text.package, { package: mine.map((item) => names[item.package]).join(', ') })}</p>
         <a class="push open" href="/support/new">{text.open}</a>
       </div>
     )
@@ -64,13 +66,13 @@ const tickets = client ? await clientTickets(env.DB, user.id) : [];
   {
     tickets.length > 0 && (
       <ul class="items" role="list">
-        {tickets.map(({ id, subject, priority, status, updated_at }) => (
+        {tickets.map(({ id, subject, priority, status, updated_at, package: name }) => (
           <li class="item">
             <div>
               <h2>
                 <a href={`/support/ticket/${ticketCode(id)}`}>{ticketCode(id)}: {subject}</a>
               </h2>
-              <p class="hint">{fill(text.updated, { when: showMoment(updated_at, locale) })}</p>
+              <p class="hint">{support.services[ticketService(name)]}. {fill(text.updated, { when: showMoment(updated_at, locale) })}</p>
             </div>
             <p>
               <span class="tag">{priority}</span> <strong>{support.status[status]}</strong>
@@ -80,7 +82,7 @@ const tickets = client ? await clientTickets(env.DB, user.id) : [];
       </ul>
     )
   }
-  {mayOpen(client) && client.package !== 'noc' && <Urgent locale={locale} />}
+  {mayOpen(client) && mine.some((item) => item.package !== 'noc') && <Urgent locale={locale} />}
   <form method="post" action="/academy/logout"><button class="push quiet">{text.logout}</button></form>
 </SupportPage>
 
