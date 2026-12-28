@@ -1,0 +1,61 @@
+---
+import type { Result } from '../../academy/admin';
+import { setStep } from '../../academy/cookie';
+import { env } from '../../academy/env';
+import { showMoment } from '../../academy/format';
+import { checkCode, newBackups, otpState, startStep } from '../../academy/otp';
+import BackupCodes from '../../components/BackupCodes.astro';
+import AdminPage from '../../layouts/AdminPage.astro';
+
+export const prerender = false;
+const { id } = Astro.locals.user!;
+const key = env.OTP_KEY;
+let result: Result | null = null;
+let codes: string[] | null = null;
+if (Astro.request.method === 'POST' && (await otpState(env.DB, id))) {
+  const form = await Astro.request.formData();
+  const phone = form.get('action') === 'phone';
+  if (phone && !key) result = { problem: 'A new phone needs OTP_KEY. Add it in Hostinger first.' };
+  else {
+    const answer = await checkCode(env.DB, key, id, String(form.get('code') ?? '').slice(0, 40));
+    if (answer === 'slow') result = { problem: 'Too many tries. Wait 15 minutes, then try again.' };
+    else if (!answer) result = { problem: 'This code is not right, or it was used before. Each code works once, so wait for the next one.' };
+    else if (phone) {
+      setStep(Astro.cookies, await startStep(env.DB, id, key));
+      return Astro.redirect('/admin/code?next=/admin/security', 303);
+    } else {
+      codes = await newBackups(env.DB, id);
+      result = { done: 'New backup codes made. The old ones no longer work.' };
+    }
+  }
+}
+const state = await otpState(env.DB, id);
+---
+
+<AdminPage heading="Login security" result={result}>
+  {codes && <BackupCodes codes={codes} />}
+  {
+    state ? (
+      <Fragment>
+        <div>
+          <p><strong>Login codes are on.</strong> Your phone was connected on {showMoment(state.connectedAt, 'en')}.</p>
+          <p>Backup codes left: {state.backups} of 10.{state.backups < 3 && <strong> Make new ones soon.</strong>}</p>
+        </div>
+        <form class="form" method="post">
+          <div class="field">
+            <label for="code">Code from your app, or a backup code</label>
+            <input id="code" name="code" required maxlength="40" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" aria-describedby="code-help" />
+            <p id="code-help" class="hint">Needed for both changes. Use a new code, not the one you logged in with.</p>
+          </div>
+          <button class="push" name="action" value="backups">Make new backup codes</button>
+          <button class="push quiet" name="action" value="phone">Connect another phone</button>
+        </form>
+        <p class="hint">Your old phone keeps working until the new one is connected. Then you are logged out everywhere else.</p>
+      </Fragment>
+    ) : key ? (
+      <p class="message">Login codes are ready, but no phone is connected yet. Log out and log in again to connect it.</p>
+    ) : (
+      <p class="message">Login codes are off. Add OTP_KEY in Hostinger, with 32 characters or more, then log out and log in again.</p>
+    )
+  }
+</AdminPage>

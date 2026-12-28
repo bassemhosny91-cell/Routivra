@@ -1,5 +1,6 @@
 /** The database, the video service and the secrets. They come from environment variables, never from the code. */
 import { openDatabase } from './database';
+import { otpKey } from './otp';
 import { openStream } from './stream';
 import type { Db } from './types';
 import { site } from '../config/site';
@@ -30,6 +31,10 @@ export const env = {
       port: process.env.SMTP_PORT,
       password: process.env.SMTP_PASSWORD,
     }));
+  },
+  /** Encrypts the secrets of the admin login codes. Null when it is missing or too short. */
+  get OTP_KEY() {
+    return otpKey(process.env.OTP_KEY);
   },
   get ADMIN_SETUP_CODE() {
     return process.env.ADMIN_SETUP_CODE;

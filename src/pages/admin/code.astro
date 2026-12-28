@@ -1,0 +1,116 @@
+---
+/** The second half of the admin login: connect a phone the first time, then a code every time. */
+import { renderSVG } from 'uqr';
+import type { Result } from '../../academy/admin';
+import { startSession } from '../../academy/auth';
+import { clearStep, setSession, stepCookie } from '../../academy/cookie';
+import { env } from '../../academy/env';
+import { safeNext } from '../../academy/links';
+import { checkCode, connectPhone, endStep, findStep, phoneSetup } from '../../academy/otp';
+import BackupCodes from '../../components/BackupCodes.astro';
+import { site } from '../../config/site';
+import AdminPage from '../../layouts/AdminPage.astro';
+
+export const prerender = false;
+const { searchParams } = Astro.url;
+const wanted = safeNext(searchParams.get('next'));
+const next = wanted === '/academy/my' ? '/admin' : wanted;
+const token = Astro.cookies.get(stepCookie)?.value;
+const step = token ? await findStep(env.DB, token) : null;
+if (!token || !step) return Astro.redirect(Astro.locals.user ? '/admin' : '/academy/login?next=/admin', 303);
+
+const key = env.OTP_KEY;
+const setup = key && phoneSetup(key, step, site.companyName);
+// The step holds a secret that cannot be read, because OTP_KEY changed in the meantime.
+if (step.secret && !setup) {
+  clearStep(Astro.cookies);
+  return Astro.redirect('/academy/login?next=/admin', 303);
+}
+const backup = searchParams.has('backup');
+const other = `/admin/code?next=${encodeURIComponent(next)}`;
+
+let result: Result | null = null;
+let codes: string[] | null = null;
+if (Astro.request.method === 'POST') {
+  const typed = String((await Astro.request.formData()).get('code') ?? '').slice(0, 40);
+  const answer = setup ? await connectPhone(env.DB, key, token, typed) : await checkCode(env.DB, key, step.user.id, typed);
+  if (answer === 'slow') result = { problem: 'Too many tries. Wait 15 minutes, then try again.' };
+  else if (!answer)
+    result = {
+      problem: backup
+        ? 'This backup code is not right, or it was used before.'
+        : 'This code is not right, or it was used before. Wait for the next code. If it keeps failing, check that the time on your phone is set automatically.',
+    };
+  else {
+    await endStep(env.DB, token);
+    clearStep(Astro.cookies);
+    setSession(Astro.cookies, await startSession(env.DB, step.user));
+    if (answer === true) return Astro.redirect(next, 303);
+    codes = answer;
+  }
+}
+---
+
+<AdminPage heading={codes ? 'Your phone is connected' : setup ? 'Connect your phone' : 'Enter your code'} result={result}>
+  {
+    codes ? (
+      <Fragment>
+        <BackupCodes codes={codes} />
+        <a class="tap" href={next}>I saved the codes. Continue to the admin console</a>
+      </Fragment>
+    ) : (
+      <div class="stack">
+        {setup && (
+          <ol>
+            <li>Install an authenticator app on your phone, such as Google Authenticator or Microsoft Authenticator.</li>
+            <li>
+              In the app, add an account and scan this code.
+              <div class="qr" role="img" aria-label="QR code for your authenticator app" set:html={renderSVG(setup.link, { border: 3 })} />
+              <p class="hint">Cannot scan it? Type this key into the app: <strong class="key">{setup.typed.replace(/.{4}(?=.)/g, '$& ')}</strong></p>
+            </li>
+            <li>Type the 6-digit code that the app shows.</li>
+          </ol>
+        )}
+        {!setup && !key && !backup && (
+          <p class="message">Codes from the app cannot be checked, because OTP_KEY is missing in Hostinger. A backup code still works.</p>
+        )}
+        <form class="form" method="post">
+          <div class="field">
+            <label for="code">{backup && !setup ? 'Backup code' : '6-digit code from your app'}</label>
+            {backup && !setup ? (
+              <input id="code" name="code" required maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" autofocus />
+            ) : (
+              <input id="code" name="code" required maxlength="10" inputmode="numeric" autocomplete="one-time-code" autofocus={!setup || result !== null} />
+            )}
+          </div>
+          <button class="push">{setup ? 'Connect phone' : 'Log in'}</button>
+        </form>
+        {!setup && (backup ? <a class="tap" href={other}>Use the app instead</a> : <a class="tap" href={`${other}&backup=1`}>Phone lost? Use a backup code</a>)}
+      </div>
+    )
+  }
+</AdminPage>
+
+<style>
+  ol {
+    display: grid;
+    gap: 16px;
+    max-width: 40em;
+    margin: 0;
+    padding-inline-start: 1.4em;
+  }
+  .qr {
+    width: 240px;
+    max-width: 100%;
+    margin-block: 14px 8px;
+  }
+  .qr :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .key {
+    overflow-wrap: anywhere;
+    font-family: ui-monospace, Consolas, monospace;
+  }
+</style>

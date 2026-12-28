@@ -1,7 +1,7 @@
 ---
 import { env } from '../../academy/env';
-import { passwordLimits, signIn, startSession } from '../../academy/auth';
-import { setSession } from '../../academy/cookie';
+import { passwordLimits, signIn } from '../../academy/auth';
+import { enter } from '../../academy/enter';
 import { safeNext } from '../../academy/links';
 import Urgent from '../../components/support/Urgent.astro';
 import { locales, withCompany } from '../../i18n';
@@ -22,8 +22,7 @@ if (Astro.request.method === 'POST') {
   email = String(form.get('email') ?? '').slice(0, 254);
   const user = await signIn(env.DB, Astro.clientAddress, email, String(form.get('password') ?? '').slice(0, passwordLimits.max));
   if (user && user !== 'slow') {
-    setSession(Astro.cookies, await startSession(env.DB, user));
-    return Astro.redirect(user.role === 'admin' ? '/admin/tickets' : next, 303);
+    return Astro.redirect(await enter(Astro.cookies, user, user.role === 'admin' ? '/admin/tickets' : next), 303);
   }
   problem = user ? student.login.slow : student.login.wrong;
 }

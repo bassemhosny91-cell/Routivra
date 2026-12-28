@@ -3,8 +3,8 @@
 import { env } from '../../academy/env';
 import { notFound } from '../../academy/links';
 import type { Result } from '../../academy/admin';
-import { adminExists, createFirstAdmin, passwordLimits, sameText, startSession, tooManyTries } from '../../academy/auth';
-import { setSession } from '../../academy/cookie';
+import { adminExists, createFirstAdmin, passwordLimits, sameText, tooManyTries } from '../../academy/auth';
+import { enter } from '../../academy/enter';
 import AdminPage from '../../layouts/AdminPage.astro';
 
 export const prerender = false;
@@ -23,10 +23,7 @@ if (Astro.request.method === 'POST') {
     result = { problem: 'Choose a password of at least 14 characters.' };
   else {
     const admin = await createFirstAdmin(env.DB, { name: read('name').slice(0, 100), email: read('email').slice(0, 254), password });
-    if (admin) {
-      setSession(Astro.cookies, await startSession(env.DB, admin));
-      return Astro.redirect('/admin', 303);
-    }
+    if (admin) return Astro.redirect(await enter(Astro.cookies, admin, '/admin'), 303);
     result = { problem: 'This email already has a student account. Use another email.' };
   }
 }

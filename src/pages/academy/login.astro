@@ -1,7 +1,7 @@
 ---
 import { env } from '../../academy/env';
-import { passwordLimits, signIn, startSession } from '../../academy/auth';
-import { setSession } from '../../academy/cookie';
+import { passwordLimits, signIn } from '../../academy/auth';
+import { enter } from '../../academy/enter';
 import { safeNext } from '../../academy/links';
 import { locales } from '../../i18n';
 import { clientOf } from '../../support/tickets';
@@ -21,10 +21,10 @@ if (Astro.request.method === 'POST') {
   const password = String(form.get('password') ?? '').slice(0, passwordLimits.max);
   const user = await signIn(env.DB, Astro.clientAddress, email, password);
   if (user && user !== 'slow') {
-    setSession(Astro.cookies, await startSession(env.DB, user));
     // Someone who came without a page in mind goes to their own area.
     const home = user.role === 'admin' ? '/admin' : (await clientOf(env.DB, user.id)) ? '/support' : next;
-    return Astro.redirect(next === '/academy/my' && !Astro.url.searchParams.has('next') ? home : next, 303);
+    const target = next === '/academy/my' && !Astro.url.searchParams.has('next') ? home : next;
+    return Astro.redirect(await enter(Astro.cookies, user, target), 303);
   }
   problem = user ? text.slow : text.wrong;
 }

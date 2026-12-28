@@ -33,7 +33,7 @@ export async function passwordMatches(password: string, stored: string) {
 
 /** Only this fingerprint is stored, so a copy of the database opens no account. */
 export const fingerprint = (text: string) => createHash('sha256').update(text).digest('hex');
-const newToken = () => randomBytes(32).toString('base64url');
+export const newToken = () => randomBytes(32).toString('base64url');
 
 export const sameText = (a: string, b: string) =>
   timingSafeEqual(Buffer.from(fingerprint(a)), Buffer.from(fingerprint(b)));
