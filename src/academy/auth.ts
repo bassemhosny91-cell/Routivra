@@ -50,6 +50,9 @@ export async function tooManyTries(db: Db, key: string, limit: number, now = Dat
   return (row?.tries ?? 0) > limit;
 }
 
+export const forgetTries = (db: Db, key: string) =>
+  db.prepare('DELETE FROM attempts WHERE name = ?').bind(fingerprint(key)).run();
+
 const publicFields = 'users.id, users.email, users.name, users.phone, users.role';
 
 export const cleanEmail = (email: string) => email.trim().toLowerCase();

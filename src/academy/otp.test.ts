@@ -97,6 +97,9 @@ test('a code works once, for a short time', needsDb, async () => {
   const both = await Promise.all([1, 2].map(() => otp.checkCode(db, key, user.id, code, minutes(20))));
   assert.deepEqual(both.sort(), [false, true]);
   assert.equal(await otp.checkCode(db, null, user.id, await shown(admin, minutes(23)), minutes(23)), false, 'no key');
+  assert.equal(await otp.canCheckApp(db, key, user.id), true);
+  assert.equal(await otp.canCheckApp(db, null, user.id), false);
+  assert.equal(await otp.canCheckApp(db, otp.otpKey('x'.repeat(32)), user.id), false);
 });
 
 test('five wrong codes stop even the right one for 15 minutes', needsDb, async () => {
@@ -106,6 +109,13 @@ test('five wrong codes stop even the right one for 15 minutes', needsDb, async (
   assert.equal(await otp.checkCode(db, key, user.id, await shown(admin, minutes(30)), minutes(30)), 'slow');
   assert.equal(await otp.checkCode(db, key, user.id, admin.codes[0]!, minutes(30)), 'slow');
   assert.equal(await otp.checkCode(db, key, user.id, await shown(admin, minutes(46)), minutes(46)), true);
+});
+
+test('right codes do not count as tries', needsDb, async () => {
+  const { db, user, codes } = await connected();
+  for (const code of codes.slice(0, 8)) assert.equal(await otp.checkCode(db, key, user.id, code, minutes(20)), true);
+  for (let i = 0; i < 5; i++) assert.equal(await otp.checkCode(db, key, user.id, 'wrong', minutes(20)), false);
+  assert.equal(await otp.checkCode(db, key, user.id, codes[8]!, minutes(20)), 'slow');
 });
 
 test('a backup code works once, without the key, and new ones replace the old', needsDb, async () => {

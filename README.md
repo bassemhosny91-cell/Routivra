@@ -151,17 +151,15 @@ Files on tickets are kept in the database: up to 3 files per message, 5 MB each,
 
 The admin logs in with a password and then a 6-digit code from an authenticator app. Students and clients use only a password.
 
-**Switch it on**
+**Switch it on:** log in as admin. Scan the QR code with the app, type the code, and save the 10 backup codes. They are shown only once. Do this straight away on a new site, because the first person who logs in with the password connects their phone.
 
-1. In Hostinger, add the environment variable `OTP_KEY` with a new random text of 32 characters or more, for example from a password manager. Keep the others as they are, and redeploy. Never send this text to anyone.
-2. Log out of the admin console and log in again straight away. Scan the QR code with the app and type the code.
-3. Save the 10 backup codes. They are shown only once.
+**Login security** in the admin console makes new backup codes or connects another phone.
 
-Until `OTP_KEY` is there, the password alone opens the admin console. Once a phone is connected, the code is always needed. **Login security** in the admin console makes new backup codes or connects another phone.
+**The key.** The site makes a random key by itself and keeps it in the file `.routivra/otp-key` in the home folder of the hosting account, outside the website. Never share or delete this file, and copy it when the site moves to another server. You can use the environment variable `OTP_KEY` instead, with 32 characters or more, but only from the start: once the file exists, the file is used. `OTP_KEY_FILE` changes where the file is.
 
 **Phone lost?** Choose "Phone lost? Use a backup code" when you log in. Then connect the new phone under **Login security**.
 
-**Phone and backup codes lost, or `OTP_KEY` changed?** In Hostinger, open the site's database in phpMyAdmin, choose SQL, and run `DELETE FROM admin_otp;`. Then log in straight away and connect a phone. Anyone who can open your Hostinger account can do this, so keep two-step login on there.
+**Phone and backup codes lost?** In Hostinger, open the site's database in phpMyAdmin, choose SQL, and run `DELETE FROM admin_otp;`. Then log in straight away and connect a phone. Anyone who can open your Hostinger account can do this, so keep two-step login on there.
 
 ## Check it
 
@@ -194,7 +192,7 @@ The site is made for your Hostinger plan, at `routivra.org`. Claude Code can do 
 3. Create a MySQL database for the site. Hostinger fills in `DATABASE_URL`.
 4. Add the environment variable `ADMIN_SETUP_CODE` with a new random text of 20 characters or more. Do not reuse the practice one.
 5. Open `/admin/setup` on the live site straight away and create your admin account. The setup page closes for good after that.
-6. Switch on the [login codes for the admin](#login-codes-for-the-admin).
+6. Connect your phone when the site asks for it, as [Login codes for the admin](#login-codes-for-the-admin) explains.
 7. Test one real booking with a small payment.
 
 **For paid videos**, buy Stream storage in Cloudflare and create an API token with one permission: Account, Stream, Edit. In Hostinger, add the environment variables `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_STREAM_TOKEN`, keep the others as they are, and redeploy. Then test one paid video: it must play for a confirmed student, and its direct address in Stream must not play.

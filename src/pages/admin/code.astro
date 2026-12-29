@@ -6,12 +6,13 @@ import { startSession } from '../../academy/auth';
 import { clearStep, setSession, stepCookie } from '../../academy/cookie';
 import { env } from '../../academy/env';
 import { safeNext } from '../../academy/links';
-import { checkCode, connectPhone, endStep, findStep, phoneSetup } from '../../academy/otp';
+import { canCheckApp, checkCode, connectPhone, endStep, findStep, phoneSetup } from '../../academy/otp';
 import BackupCodes from '../../components/BackupCodes.astro';
 import { site } from '../../config/site';
 import AdminPage from '../../layouts/AdminPage.astro';
 
 export const prerender = false;
+const key = env.OTP_KEY;
 const { searchParams } = Astro.url;
 const wanted = safeNext(searchParams.get('next'));
 const next = wanted === '/academy/my' ? '/admin' : wanted;
@@ -19,14 +20,14 @@ const token = Astro.cookies.get(stepCookie)?.value;
 const step = token ? await findStep(env.DB, token) : null;
 if (!token || !step) return Astro.redirect(Astro.locals.user ? '/admin' : '/academy/login?next=/admin', 303);
 
-const key = env.OTP_KEY;
 const setup = key && phoneSetup(key, step, site.companyName);
-// The step holds a secret that cannot be read, because OTP_KEY changed in the meantime.
+// The step holds a secret that cannot be read, because the key changed in the meantime.
 if (step.secret && !setup) {
   clearStep(Astro.cookies);
   return Astro.redirect('/academy/login?next=/admin', 303);
 }
 const backup = searchParams.has('backup');
+const appWorks = setup !== null || (await canCheckApp(env.DB, key, step.user.id));
 const other = `/admin/code?next=${encodeURIComponent(next)}`;
 
 let result: Result | null = null;
@@ -71,8 +72,8 @@ if (Astro.request.method === 'POST') {
             <li>Type the 6-digit code that the app shows.</li>
           </ol>
         )}
-        {!setup && !key && !backup && (
-          <p class="message">Codes from the app cannot be checked, because OTP_KEY is missing in Hostinger. A backup code still works.</p>
+        {!appWorks && !backup && (
+          <p class="message">Codes from the app cannot be checked, because the site's key is missing or changed. Use a backup code, then connect your phone again under Login security.</p>
         )}
         <form class="form" method="post">
           <div class="field">

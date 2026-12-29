@@ -1,6 +1,6 @@
 /** The database, the video service and the secrets. They come from environment variables, never from the code. */
 import { openDatabase } from './database';
-import { otpKey } from './otp';
+import { findKey, keyFile } from './otp-key';
 import { openStream } from './stream';
 import type { Db } from './types';
 import { site } from '../config/site';
@@ -13,6 +13,7 @@ const files = Object.fromEntries(
 );
 let db: Db | undefined;
 let mail: Send | undefined;
+let key: Buffer | null = null;
 
 export const env = {
   get DB() {
@@ -32,9 +33,9 @@ export const env = {
       password: process.env.SMTP_PASSWORD,
     }));
   },
-  /** Encrypts the secrets of the admin login codes. Null when it is missing or too short. */
+  /** Encrypts the secrets of the admin login codes. Null when it cannot be kept or read. */
   get OTP_KEY() {
-    return otpKey(process.env.OTP_KEY);
+    return (key ??= findKey(keyFile(), process.env.OTP_KEY));
   },
   get ADMIN_SETUP_CODE() {
     return process.env.ADMIN_SETUP_CODE;

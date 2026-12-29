@@ -1,6 +1,6 @@
 /** One-time codes for the admin login, made by an authenticator app (RFC 6238). */
 import { createCipheriv, createDecipheriv, createHmac, hkdfSync, randomBytes } from 'node:crypto';
-import { fingerprint, newToken, sameText, tooManyTries } from './auth.ts';
+import { fingerprint, forgetTries, newToken, sameText, tooManyTries } from './auth.ts';
 import type { Db, Queries, User } from './types.ts';
 
 const MINUTE = 60_000;
@@ -27,7 +27,7 @@ function stepOf(secret: Buffer, code: string, now: number) {
   return [current, current - 1, current + 1].find((step) => sameText(codeAt(secret, step), code)) ?? null;
 }
 
-/** The key from OTP_KEY, or null when it is missing or too short to be safe. */
+/** Turns the kept text into a key, or null when it is missing or too short to be safe. */
 export const otpKey = (text: string | undefined) =>
   text && text.length >= 32 ? Buffer.from(hkdfSync('sha256', text, '', 'routivra admin otp', 32)) : null;
 
@@ -45,7 +45,7 @@ export function unseal(key: Buffer, userId: number, sealed: string) {
   try {
     return Buffer.concat([cipher.update(data.subarray(12, -16)), cipher.final()]);
   } catch {
-    return null; // OTP_KEY was changed.
+    return null; // The key was changed.
   }
 }
 
@@ -56,6 +56,12 @@ export const otpState = async (db: Db, userId: number) => {
     .first<{ created_at: number; backups: number }>();
   return row && { connectedAt: row.created_at, backups: Number(row.backups) };
 };
+
+/** False when the connected phone belongs to a key that is gone. Then only a backup code works. */
+export async function canCheckApp(db: Db, key: Buffer | null, userId: number) {
+  const row = await db.prepare('SELECT secret FROM admin_otp WHERE user_id = ?').bind(userId).first<{ secret: string }>();
+  return key !== null && row !== null && unseal(key, userId, row.secret) !== null;
+}
 
 /** Remembers for a few minutes that the password was right. With `connect`, a new phone gets a new secret. */
 export async function startStep(db: Db, userId: number, connect: Buffer | null, now = Date.now()) {
@@ -93,7 +99,13 @@ export const endStep = (db: Db, token: string) =>
   db.prepare('DELETE FROM login_steps WHERE token_hash = ?').bind(fingerprint(token)).run();
 
 const tidy = (code: string) => code.toUpperCase().replace(/[^A-Z0-9]/g, '');
-const slow = (db: Db, userId: number, now: number) => tooManyTries(db, `admin code ${userId}`, 5, now);
+const tries = (userId: number) => `admin code ${userId}`;
+const slow = (db: Db, userId: number, now: number) => tooManyTries(db, tries(userId), 5, now);
+/** Only wrong codes count, so a right one starts the count again. */
+const right = async (db: Db, userId: number) => {
+  await forgetTries(db, tries(userId));
+  return true;
+};
 
 /** Checks a code from the app, or a backup code. Each works once. */
 export async function checkCode(db: Db, key: Buffer | null, userId: number, typed: string, now = Date.now()): Promise<boolean | 'slow'> {
@@ -104,7 +116,7 @@ export async function checkCode(db: Db, key: Buffer | null, userId: number, type
       .prepare('DELETE FROM backup_codes WHERE code_hash = ? AND user_id = ?')
       .bind(fingerprint(code), userId)
       .run();
-    return used.changes === 1;
+    return used.changes === 1 && right(db, userId);
   }
   const row = await db.prepare('SELECT secret FROM admin_otp WHERE user_id = ?').bind(userId).first<{ secret: string }>();
   const secret = key && row && unseal(key, userId, row.secret);
@@ -115,7 +127,7 @@ export async function checkCode(db: Db, key: Buffer | null, userId: number, type
     .prepare('UPDATE admin_otp SET last_step = ? WHERE user_id = ? AND last_step < ?')
     .bind(step, userId, step)
     .run();
-  return changes === 1;
+  return changes === 1 && right(db, userId);
 }
 
 async function addBackups(db: Queries, userId: number) {
@@ -137,7 +149,7 @@ export async function connectPhone(db: Db, key: Buffer, token: string, typed: st
   const secret = unseal(key, id, found.secret);
   const step = secret && stepOf(secret, tidy(typed), now);
   if (!step) return false;
-  return db.transaction(async (db) => {
+  const codes = await db.transaction(async (db) => {
     const still = await db.prepare('SELECT 1 AS found FROM login_steps WHERE token_hash = ? FOR UPDATE').bind(fingerprint(token)).first();
     if (!still) return false;
     // Another half-finished login must not be able to replace this phone.
@@ -150,6 +162,8 @@ export async function connectPhone(db: Db, key: Buffer, token: string, typed: st
       .run();
     return addBackups(db, id);
   });
+  if (codes) await right(db, id);
+  return codes;
 }
 
 /** What the QR code says, and the same key for typing by hand. */

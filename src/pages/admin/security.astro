@@ -15,7 +15,7 @@ let codes: string[] | null = null;
 if (Astro.request.method === 'POST' && (await otpState(env.DB, id))) {
   const form = await Astro.request.formData();
   const phone = form.get('action') === 'phone';
-  if (phone && !key) result = { problem: 'A new phone needs OTP_KEY. Add it in Hostinger first.' };
+  if (phone && !key) result = { problem: 'A new phone cannot be connected, because the site cannot keep its key. See README.md.' };
   else {
     const answer = await checkCode(env.DB, key, id, String(form.get('code') ?? '').slice(0, 40));
     if (answer === 'slow') result = { problem: 'Too many tries. Wait 15 minutes, then try again.' };
@@ -55,7 +55,7 @@ const state = await otpState(env.DB, id);
     ) : key ? (
       <p class="message">Login codes are ready, but no phone is connected yet. Log out and log in again to connect it.</p>
     ) : (
-      <p class="message">Login codes are off. Add OTP_KEY in Hostinger, with 32 characters or more, then log out and log in again.</p>
+      <p class="message">Login codes are off, because the site cannot keep its key. See “Login codes for the admin” in README.md.</p>
     )
   }
 </AdminPage>
