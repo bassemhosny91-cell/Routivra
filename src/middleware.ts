@@ -17,12 +17,14 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   // Every /admin page is closed here, so a new page cannot be left open by mistake.
   const { routePattern } = context;
+  let closed: Response | undefined;
   if (routePattern.startsWith('/admin') && !openPages.includes(routePattern)) {
-    if (!context.locals.user) return context.redirect('/academy/login?next=/admin', 303);
-    if (context.locals.user.role !== 'admin') return notFound();
+    if (!context.locals.user) closed = context.redirect('/academy/login?next=/admin', 303);
+    else if (context.locals.user.role !== 'admin') closed = notFound();
   }
 
-  const response = await next();
+  // Refusals need these headers too. Without no-store, Hostinger's CDN keeps one visitor's refusal and shows it to the admin.
+  const response = closed ?? (await next());
   response.headers.set('Cache-Control', 'private, no-store');
   response.headers.set('X-Content-Type-Options', 'nosniff');
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
