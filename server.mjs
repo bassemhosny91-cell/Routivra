@@ -12,6 +12,8 @@ const headers = {
 
 createServer((request, response) => {
   for (const [name, value] of Object.entries(headers)) response.setHeader(name, value);
+  // Tells AI tools where the short guide to the site is.
+  if (request.url === '/') response.setHeader('Link', '</llms.txt>; rel="describedby"; type="text/plain"');
   const host = request.headers.host ?? '';
   if (host === 'www.routivra.org') {
     // One address for the site, so a login works everywhere on it.

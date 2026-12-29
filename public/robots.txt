@@ -1,0 +1,6 @@
+# Search engines and AI assistants may read the public pages.
+User-agent: *
+Allow: /
+Disallow: /admin
+
+Sitemap: https://routivra.org/sitemap-index.xml

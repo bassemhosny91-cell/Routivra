@@ -15,6 +15,8 @@ interface Props {
 }
 const { title, description, tone = 'aqua', section = 'company', locale = 'en' } = Astro.props;
 const { dir, common } = locales[locale];
+/** The one address of this page, without .html or anything after a question mark. */
+const path = Astro.url.pathname.replace(/(\/index)?\.html$/, '').replace(/(.)\/$/, '$1') || '/';
 ---
 
 <!doctype html>
@@ -26,16 +28,19 @@ const { dir, common } = locales[locale];
     <meta name="description" content={description} />
     {/* Stays on every page until Bassem says the site is ready. */}
     <meta name="robots" content="noindex" />
+    {Astro.site && <link rel="canonical" href={new URL(path, Astro.site).href} />}
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {Astro.site && <meta property="og:image" content={new URL('/share.png', Astro.site).href} />}
     {Astro.site && <meta name="twitter:card" content="summary_large_image" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    {section === 'company' && <link rel="stylesheet" href="/menu.css" />}
+    {/* It only ever hides one menu link, so the page does not wait for it. */}
+    {section === 'company' && <link rel="stylesheet" href="/menu.css" media="print" onload="this.media='all'" />}
     <script is:inline>
       document.documentElement.classList.add('js');
     </script>
+    <slot name="head" />
   </head>
   <body>
     <a class="skip" href="#content">{common.skipLink}</a>

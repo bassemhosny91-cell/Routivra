@@ -29,9 +29,43 @@ const watched =
     : site.serverMonitoring
       ? text.report.watchedWithServers
       : text.report.watchedNetworkOnly;
+/** Describes the company to search engines and AI tools. Facts still open in src/config/site.ts are left out. */
+const organization = `${site.domain}/#organization`;
+const sameAs = [site.instagram, site.facebook].filter((address) => address !== null);
+const structuredData = site.domain && {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': organization,
+      name: site.companyName,
+      url: `${site.domain}/`,
+      description: withCompany(text.description),
+      image: `${site.domain}/share.png`,
+      email: site.email ?? undefined,
+      telephone: site.phone ?? undefined,
+      sameAs: sameAs.length ? sameAs : undefined,
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${site.domain}/#website`,
+      name: site.companyName,
+      url: `${site.domain}/`,
+      inLanguage: locale,
+      publisher: { '@id': organization },
+    },
+    ...text.start.items.map(({ title, text }) => ({
+      '@type': 'Service',
+      name: title,
+      description: text,
+      provider: { '@id': organization },
+    })),
+  ],
+};
 ---
 
 <Base locale={locale} title={withCompany(text.title)} description={text.description} tone="aqua">
+  {structuredData && <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(structuredData).replaceAll('<', '\\u003c')} />}
   <Hero slot="hero" heading={text.hero.heading} text={text.hero.text} drawingToEdge side="1 1 440px">
     <Fragment slot="actions">
       <Button href={contactLink('health-check')}>{text.hero.button}</Button>
