@@ -4,7 +4,8 @@ import { findKey, keyFile } from './otp-key';
 import { openStream } from './stream';
 import type { Db } from './types';
 import { site } from '../config/site';
-import { openMail, type Send } from '../support/mail';
+import { openMail, type MailSettings, type Send } from '../support/mail';
+import { findMailPassword } from '../support/mail-password';
 
 const files = Object.fromEntries(
   Object.entries(
@@ -12,7 +13,6 @@ const files = Object.fromEntries(
   ).map(([path, sql]) => [path.split('/').pop()!, sql]),
 );
 let db: Db | undefined;
-let mail: Send | undefined;
 let key: Buffer | null = null;
 
 export const env = {
@@ -23,15 +23,24 @@ export const env = {
   get STREAM() {
     return openStream(process.env.CLOUDFLARE_ACCOUNT_ID, process.env.CLOUDFLARE_STREAM_TOKEN);
   },
-  /** Email from the support mailbox. Without SMTP_PASSWORD nothing is sent, and it says so. */
-  get MAIL() {
-    return (mail ??= openMail({
-      from: site.supportEmail,
-      company: site.companyName,
-      host: process.env.SMTP_HOST,
-      port: process.env.SMTP_PORT,
-      password: process.env.SMTP_PASSWORD,
-    }));
+  /** The support mailbox, without its password. */
+  get MAIL_SERVER(): MailSettings {
+    return { from: site.supportEmail, company: site.companyName, host: process.env.SMTP_HOST, port: process.env.SMTP_PORT };
+  },
+  get SMTP_PASSWORD() {
+    return process.env.SMTP_PASSWORD;
+  },
+  /** Email from the support mailbox. Without a password nothing is sent, and it says so. The password is read each time, so a new one works at once. */
+  get MAIL(): Send {
+    return async (mail) => {
+      try {
+        const { password } = await findMailPassword(env.DB, env.OTP_KEY, env.SMTP_PASSWORD);
+        return await openMail({ ...env.MAIL_SERVER, password })(mail);
+      } catch (error) {
+        console.error('The mailbox password could not be read:', (error as { code?: string }).code ?? 'unknown reason');
+        return false;
+      }
+    };
   },
   /** Encrypts the secrets of the admin login codes. Null when it cannot be kept or read. */
   get OTP_KEY() {

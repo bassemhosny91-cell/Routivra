@@ -17,5 +17,5 @@ Example: 10 hours of paid video, watched in full by 30 students, costs $5 a mont
 
 1. In hPanel, open Emails and switch on the email that comes with the hosting plan for `routivra.org`.
 2. Create the mailbox `managedservices@routivra.org`. Add a forwarder for each team member. Each person confirms it once.
-3. In Websites, `routivra.org`, Environment variables, add `SMTP_PASSWORD` with the mailbox password, then redeploy. The server is `smtp.hostinger.com`, port 465, unless `SMTP_HOST` and `SMTP_PORT` say otherwise.
+3. In the site's admin console, open **Email**, save the mailbox password, and send a test email. The server is `smtp.hostinger.com`, port 465, unless `SMTP_HOST` and `SMTP_PORT` say otherwise.
 4. Open a test ticket and check that both emails arrive.

@@ -1,0 +1,100 @@
+---
+import type { Result } from '../../academy/admin';
+import { tooManyTries } from '../../academy/auth';
+import { env } from '../../academy/env';
+import { showMoment } from '../../academy/format';
+import { checkCode, otpState } from '../../academy/otp';
+import { site } from '../../config/site';
+import AdminPage from '../../layouts/AdminPage.astro';
+import { checkMail } from '../../support/mail';
+import { findMailPassword, saveMailPassword } from '../../support/mail-password';
+
+export const prerender = false;
+const { id } = Astro.locals.user!;
+const key = env.OTP_KEY;
+const box = site.supportEmail;
+
+async function save(form: FormData): Promise<Result> {
+  if (!key) return { problem: 'The password cannot be saved, because the site cannot keep its key. See README.md.' };
+  // Spaces around a pasted password are a common mistake.
+  const password = String(form.get('mailbox_password') ?? '').trim();
+  if (!password || password.length > 200) return { problem: 'Type the mailbox password. Nothing was changed.' };
+  const answer = await checkCode(env.DB, key, id, String(form.get('code') ?? '').slice(0, 40));
+  if (answer === 'slow') return { problem: 'Too many tries. Wait 15 minutes, then try again.' };
+  if (!answer) return { problem: 'The code is not right, or it was used before. Each code works once, so wait for the next one. Nothing was changed.' };
+  const check = await checkMail({ ...env.MAIL_SERVER, password });
+  if (check === 'refused') return { problem: `The mail server refused this password for ${box}. Nothing was changed. Check the password, wait for a new code, and try again.` };
+  if (check === 'unreachable') return { problem: 'The mail server did not answer, so the password could not be checked. Nothing was changed. Try again in a few minutes.' };
+  await saveMailPassword(env.DB, key, password);
+  return { done: 'Password saved. The mail server accepted it, so emails are on. Now send a test email.' };
+}
+
+async function sendTest(): Promise<Result> {
+  if (await tooManyTries(env.DB, `test email ${id}`, 5)) return { problem: 'Too many test emails. Wait 15 minutes, then try again.' };
+  const sent = await env.MAIL({
+    to: box,
+    subject: `Test email from ${site.companyName}`,
+    text: 'This is a test from the Email page in the admin console. If you can read it, the website can send emails.',
+  });
+  return sent
+    ? { done: `Test email sent to ${box}. Open that mailbox to see it.` }
+    : { problem: 'The test email was not sent. Save the mailbox password again, then try once more.' };
+}
+
+const connected = await otpState(env.DB, id);
+let result: Result | null = null;
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  if (form.get('action') === 'test') result = await sendTest();
+  else if (connected) result = await save(form);
+}
+const { password, savedAt, unreadable } = await findMailPassword(env.DB, key, env.SMTP_PASSWORD);
+---
+
+<AdminPage heading="Email settings" result={result}>
+  <div class="stack">
+    {
+      password ? (
+        <p>
+          <strong>Emails are on.</strong> They are sent from {box}. {savedAt ? `The password was saved on ${showMoment(savedAt, 'en')}.` : 'The password comes from Hostinger.'}
+        </p>
+      ) : (
+        <p class="message">
+          <strong>Emails are off.</strong> Tickets and requests are saved, but nobody is emailed.{' '}
+          {unreadable ? 'The saved password can no longer be read, because the site’s key was changed. Type it again.' : 'Save the mailbox password to switch them on.'}
+        </p>
+      )
+    }
+    {
+      password && (
+        <form method="post">
+          <button class="push quiet" name="action" value="test">Send a test email</button>
+        </form>
+      )
+    }
+  </div>
+  <section class="stack">
+    <h2>{password ? 'Change the mailbox password' : 'Save the mailbox password'}</h2>
+    {
+      !key ? (
+        <p class="message">The password cannot be saved, because the site cannot keep its key. See “Login codes for the admin” in README.md.</p>
+      ) : !connected ? (
+        <p class="message">Connect your phone first. Log out and log in again to do that.</p>
+      ) : (
+        <form class="form" method="post">
+          <div class="field">
+            <label for="mailbox_password">Password of {box}</label>
+            <input id="mailbox_password" name="mailbox_password" type="password" required maxlength="200" autocomplete="off" aria-describedby="password-help" />
+            <p id="password-help" class="hint">This is the password you set in Hostinger under Emails, not your admin password. It is kept encrypted and never shown again.</p>
+          </div>
+          <div class="field">
+            <label for="code">Code from your app, or a backup code</label>
+            <input id="code" name="code" required maxlength="40" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" aria-describedby="code-help" />
+            <p id="code-help" class="hint">Use a new code, not the one you logged in with.</p>
+          </div>
+          <button class="push" name="action" value="save">Check and save</button>
+        </form>
+      )
+    }
+  </section>
+</AdminPage>

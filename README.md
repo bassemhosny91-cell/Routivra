@@ -96,7 +96,7 @@ Log in at `/academy/login` with your admin account. The console opens by itself.
 
 **Open a course for booking**
 
-1. **InstaPay link**: paste the payment link from your InstaPay app. Then open `/pay` and check that InstaPay shows your name.
+1. **InstaPay**: paste the payment link from your InstaPay app. Then open `/pay` and check that InstaPay shows your name.
 2. **Courses**, then **Edit**: enter the price in EGP. Without a price, the course shows a waiting list.
 3. **Dates to book**: add each date as online or offline, with the number of seats. Times are Cairo time.
 
@@ -143,7 +143,11 @@ The text about each package is in `src/content/en/web-email.json`.
 
 ## Support emails
 
-Emails need the mailbox `managedservices@routivra.org` and its password in `SMTP_PASSWORD` (see `docs/hosting.md`). Without it, tickets still work and are saved, but nobody is emailed. The console marks tickets the team was not emailed about.
+Emails come from the mailbox `managedservices@routivra.org`. Open **Email** in the admin console, type the mailbox password and a login code, and save. The site first tries the password on the mail server, so a wrong one is never saved. Then use **Send a test email**.
+
+When you change the mailbox password in Hostinger, save the new one there too. The password is kept encrypted in the database, with the same key as the login codes. If that key is lost, type the password again. The environment variable `SMTP_PASSWORD` also works, but a password saved in the console comes first.
+
+Without a password, tickets and requests still work and are saved, but nobody is emailed. The console marks the ones the team was not emailed about.
 
 Files on tickets are kept in the database: up to 3 files per message, 5 MB each, and 200 MB per client.
 
@@ -153,11 +157,11 @@ The admin logs in with a password and then a 6-digit code from an authenticator 
 
 **Switch it on:** log in as admin. Scan the QR code with the app, type the code, and save the 10 backup codes. They are shown only once. Do this straight away on a new site, because the first person who logs in with the password connects their phone.
 
-**Login security** in the admin console makes new backup codes or connects another phone.
+**Security** in the admin console makes new backup codes or connects another phone.
 
 **The key.** The site makes a random key by itself and keeps it in the file `.routivra/otp-key` in the home folder of the hosting account, outside the website. Never share or delete this file, and copy it when the site moves to another server. You can use the environment variable `OTP_KEY` instead, with 32 characters or more, but only from the start: once the file exists, the file is used. `OTP_KEY_FILE` changes where the file is.
 
-**Phone lost?** Choose "Phone lost? Use a backup code" when you log in. Then connect the new phone under **Login security**.
+**Phone lost?** Choose "Phone lost? Use a backup code" when you log in. Then connect the new phone under **Security**.
 
 **Phone and backup codes lost?** In Hostinger, open the site's database in phpMyAdmin, choose SQL, and run `DELETE FROM admin_otp;`. Then log in straight away and connect a phone. Anyone who can open your Hostinger account can do this, so keep two-step login on there.
 

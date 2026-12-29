@@ -31,16 +31,16 @@ function stepOf(secret: Buffer, code: string, now: number) {
 export const otpKey = (text: string | undefined) =>
   text && text.length >= 32 ? Buffer.from(hkdfSync('sha256', text, '', 'routivra admin otp', 32)) : null;
 
-/** The account number is sealed in, so a secret copied to another account does not open. */
-export function seal(key: Buffer, userId: number, secret: Buffer) {
+/** The owner, such as an account number, is sealed in. A secret copied to another owner does not open. */
+export function seal(key: Buffer, owner: number | string, secret: Buffer) {
   const iv = randomBytes(12);
-  const cipher = createCipheriv('aes-256-gcm', key, iv).setAAD(Buffer.from(String(userId)));
+  const cipher = createCipheriv('aes-256-gcm', key, iv).setAAD(Buffer.from(String(owner)));
   return Buffer.concat([iv, cipher.update(secret), cipher.final(), cipher.getAuthTag()]).toString('base64');
 }
-export function unseal(key: Buffer, userId: number, sealed: string) {
+export function unseal(key: Buffer, owner: number | string, sealed: string) {
   const data = Buffer.from(sealed, 'base64');
   const cipher = createDecipheriv('aes-256-gcm', key, data.subarray(0, 12), { authTagLength: 16 })
-    .setAAD(Buffer.from(String(userId)))
+    .setAAD(Buffer.from(String(owner)))
     .setAuthTag(data.subarray(-16));
   try {
     return Buffer.concat([cipher.update(data.subarray(12, -16)), cipher.final()]);

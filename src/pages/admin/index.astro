@@ -4,15 +4,18 @@ import { adminOrders, decideOrder, type Result } from '../../academy/admin';
 import { getSetting } from '../../academy/courses';
 import { showDate, showMoment, showPrice } from '../../academy/format';
 import AdminPage from '../../layouts/AdminPage.astro';
+import { findMailPassword } from '../../support/mail-password';
 
 export const prerender = false;
 let result: Result | null = null;
 if (Astro.request.method === 'POST') result = await decideOrder(env.DB, await Astro.request.formData());
-const [open, closed, link] = await Promise.all([
+const [open, closed, link, mail] = await Promise.all([
   adminOrders(env.DB, true),
   adminOrders(env.DB, false),
   getSetting(env.DB, 'instapay_link'),
+  findMailPassword(env.DB, env.OTP_KEY, env.SMTP_PASSWORD),
 ]);
+const mailOn = Boolean(mail.password);
 const groups = [
   {
     heading: 'To check',
@@ -32,6 +35,7 @@ const names = { waiting: 'Not paid', reported: 'Says paid', confirmed: 'Confirme
 ---
 
 <AdminPage heading="Payments" result={result}>
+  {!mailOn && <p class="message">Emails are off, so nobody is told about new tickets and requests. <a href="/admin/email">Switch them on</a></p>}
   {!link && <p class="message">Paid booking is closed, because there is no InstaPay link. <a href="/admin/settings">Add the link</a></p>}
   {
     groups.map(({ heading, text, empty, orders }) => (
