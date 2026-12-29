@@ -2,21 +2,21 @@
 interface Props {
   text: { alt: string; headOffice: string; branch: string; servers: string; firewall: string };
 }
+/** The yellow cable that leaves the firewall is drawn by HomeCable, so it can run down the whole page. */
 const { text } = Astro.props;
 ---
 
-<svg role="img" aria-label={text.alt} viewBox="0 0 560 470">
+<svg role="img" aria-label={text.alt} viewBox="20 40 520 420">
   <g fill="none" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
   <path d="M96 96 H190 Q230 96 230 136 V170 Q230 210 270 210 H290" stroke="var(--white)"></path>
-  <path d="M96 350 H190 Q230 350 230 310 V290 Q230 250 270 250 H290" stroke="var(--violet)"></path>
+  <path d="M96 350 H190 Q230 350 230 310 V290 Q230 250 270 250 H290" stroke="var(--white)"></path>
   <path d="M350 210 H374 Q410 210 410 174 V132 Q410 96 446 96 H470" stroke="var(--navy)"></path>
-  <path d="M350 250 H374 Q410 250 410 286 V480" stroke="var(--yellow)"></path>
   </g>
   <g fill="var(--navy)">
     <rect x="24" y="52" width="96" height="88" rx="6"></rect>
     <rect x="24" y="306" width="96" height="88" rx="6"></rect>
     <rect x="450" y="52" width="86" height="88" rx="6"></rect>
-    <rect x="268" y="164" width="104" height="132" rx="6"></rect>
+    <rect data-firewall x="268" y="164" width="104" height="132" rx="6"></rect>
   </g>
   <g fill="var(--yellow)">
     <rect x="40" y="70" width="14" height="14"></rect><rect x="65" y="70" width="14" height="14"></rect><rect x="90" y="70" width="14" height="14"></rect>

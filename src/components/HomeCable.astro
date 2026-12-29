@@ -1,0 +1,92 @@
+---
+/**
+ * The yellow cable on the home page. It leaves the firewall in the drawing, passes behind the sample
+ * report, runs down the side of the page and ends in the booking button. Without JavaScript it is left out.
+ */
+---
+
+<svg class="cable" data-cable aria-hidden="true"><path></path></svg>
+
+<style>
+  .cable {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  path {
+    fill: none;
+    stroke: var(--yellow);
+    stroke-width: 16px;
+  }
+  @media (width < 47.5rem) {
+    path {
+      stroke-width: var(--cable);
+    }
+  }
+</style>
+
+<script>
+  type Point = [number, number];
+  const svg = document.querySelector<SVGSVGElement>('[data-cable]');
+  const path = svg?.querySelector('path');
+  const page = svg?.parentElement;
+  const find = (name: string) => page?.querySelector(`[data-${name}]`);
+  const [firewall, report, words, stop, end] = ['firewall', 'report', 'report-words', 'stop', 'cable-end'].map(find);
+
+  /** Joins the points with straight lines and rounded corners. */
+  function rounded(points: Point[]) {
+    return points
+      .map((point, index) => {
+        const before = points[index - 1];
+        const after = points[index + 1];
+        if (!before) return `M${point}`;
+        if (!after) return `L${point}`;
+        const towards = (other: Point, radius: number, length: number): Point => [
+          point[0] + ((other[0] - point[0]) * radius) / length,
+          point[1] + ((other[1] - point[1]) * radius) / length,
+        ];
+        const back = Math.hypot(before[0] - point[0], before[1] - point[1]);
+        const on = Math.hypot(after[0] - point[0], after[1] - point[1]);
+        const radius = Math.min(40, back / 2, on / 2);
+        if (!radius) return `L${point}`;
+        return `L${towards(before, radius, back)}Q${point} ${towards(after, radius, on)}`;
+      })
+      .join('');
+  }
+
+  if (path && page && firewall && report && words && stop && end) {
+    const draw = () => {
+      const origin = page.getBoundingClientRect();
+      const box = (element: Element) => {
+        const { left, right, top, bottom } = element.getBoundingClientRect();
+        return {
+          left: left - origin.left,
+          right: right - origin.left,
+          top: top - origin.top,
+          bottom: bottom - origin.top,
+          x: (left + right) / 2 - origin.left,
+          y: (top + bottom) / 2 - origin.top,
+        };
+      };
+      const from = box(firewall);
+      const sheet = box(report);
+      const text = box(words);
+      const lane = box(stop).x;
+      const button = box(end);
+      const band = box(report.closest('section') ?? report);
+      const x = Math.min(Math.max(from.x, sheet.left + 40), sheet.right - 40);
+      // On small screens the words sit below the report, so the cable turns before it reaches them.
+      const turn = (sheet.bottom + (text.top > sheet.bottom ? text.top : band.bottom)) / 2;
+      const points: Point[] = [[from.x, from.bottom - 10]];
+      if (Math.abs(x - from.x) > 1) points.push([from.x, band.top], [x, band.top]);
+      const side = button.x > lane ? button.left + 10 : button.right - 10;
+      points.push([x, turn], [lane, turn], [lane, button.y], [side, button.y]);
+      path.setAttribute('d', rounded(points));
+    };
+    new ResizeObserver(draw).observe(page);
+    document.fonts.ready.then(draw);
+  }
+</script>

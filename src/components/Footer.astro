@@ -8,11 +8,27 @@ interface Props {
   section: Section;
 }
 const { locale, section } = Astro.props;
-const { footerText, footerLinks, showEmail } = locales[locale].common[section];
+const { footerText, footerLinks, footerGroups, showEmail } = locales[locale].common[section];
 ---
 
 <footer class="band-navy">
-  <div class="wrap">
+  {
+    footerGroups.length > 0 && (
+      <div class="wrap groups">
+        {footerGroups.map(({ heading, links }) => (
+          <div>
+            <h2>{heading}</h2>
+            <ul role="list">
+              {links.map(({ label, href }) => (
+                <li><a href={href}>{label}</a></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    )
+  }
+  <div class="wrap base">
     <p class="about">{withCompany(footerText)}</p>
     {
       showEmail && (site.email || import.meta.env.DEV) && (
@@ -25,7 +41,7 @@ const { footerText, footerLinks, showEmail } = locales[locale].common[section];
         </p>
       )
     }
-    <ul role="list">
+    <ul class="legal" role="list">
       {
         footerLinks.map(({ label, href }) => (
           <li>
@@ -38,7 +54,24 @@ const { footerText, footerLinks, showEmail } = locales[locale].common[section];
 </footer>
 
 <style>
-  .wrap {
+  .groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 28px 40px;
+    padding-block: 56px 12px;
+  }
+  .groups h2 {
+    margin-block-end: 4px;
+    font-size: var(--size-body);
+    line-height: var(--line-body);
+  }
+  .groups a {
+    text-decoration: none;
+  }
+  .groups a:hover {
+    text-decoration: underline;
+  }
+  .base {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -50,19 +83,23 @@ const { footerText, footerLinks, showEmail } = locales[locale].common[section];
     flex: 1 1 380px;
   }
   ul {
-    display: flex;
-    gap: 12px;
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+  .legal {
+    display: flex;
+    gap: 12px;
   }
   /* 44 px touch target without making the footer taller */
   a {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
     min-width: 44px;
     min-height: 44px;
+  }
+  .base a {
+    justify-content: center;
     margin-block: -11px;
   }
 </style>

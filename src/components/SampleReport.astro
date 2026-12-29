@@ -3,11 +3,14 @@ import { locales, type Locale } from '../i18n';
 
 interface Props {
   locale: Locale;
+  /** The bigger version on the home page. */
+  large?: boolean;
 }
-const { report } = locales[Astro.props.locale].shared;
+const { locale, large = false } = Astro.props;
+const { report } = locales[locale].shared;
 ---
 
-<div class="report">
+<div class:list={['report', { large }]} data-report>
   <div class="top">
     <h3>{report.title}</h3>
     <span class="small">{report.label}</span>
@@ -30,7 +33,7 @@ const { report } = locales[Astro.props.locale].shared;
       ))
     }
   </dl>
-  <p><strong>{report.nextLabel}</strong> {report.next}</p>
+  <p class="next"><strong>{report.nextLabel}</strong> {report.next}</p>
 </div>
 
 <style>
@@ -84,5 +87,69 @@ const { report } = locales[Astro.props.locale].shared;
   dd {
     margin: 0;
     font-weight: 700;
+  }
+
+  .large {
+    padding: clamp(22px, 3vw, 40px);
+  }
+  .large h3 {
+    font-size: clamp(21px, 2vw, 26px);
+    line-height: 1.25;
+  }
+  .large .top {
+    align-items: baseline;
+  }
+  .large .top .small {
+    padding: 3px 10px;
+    border: 2px solid currentColor;
+    border-radius: var(--radius);
+    font-weight: 500;
+  }
+  .large .chart {
+    height: 150px;
+  }
+  .large .chart div {
+    border-radius: 0;
+  }
+  .large .busy {
+    background: var(--navy);
+  }
+  .large dl {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 16px 20px;
+    margin-block: 24px;
+  }
+  .large dl div {
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 0;
+    padding: 0;
+    border: 0;
+  }
+  .large dt {
+    font-size: var(--size-small);
+    line-height: 1.35;
+  }
+  .large dd {
+    font-size: clamp(26px, 2.6vw, 34px);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  .large .next {
+    padding: 16px 20px;
+    background: var(--aqua);
+    font-size: var(--size-lead);
+  }
+  @media (width < 47.5rem) {
+    .large dl {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .large .chart {
+      height: 120px;
+      gap: 6px;
+    }
   }
 </style>

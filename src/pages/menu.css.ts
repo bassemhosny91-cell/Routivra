@@ -1,4 +1,4 @@
-/** Hides the "Web and email" menu link while the admin has both services switched off. Ordinary pages are fixed files, so they ask here. */
+/** Hides the "Web and email" link while the admin has both services switched off. Ordinary pages are fixed files, so they ask here. */
 import type { APIRoute } from 'astro';
 import { env } from '../academy/env';
 import { servicesOn } from '../hosting/services';
@@ -15,5 +15,5 @@ export const GET: APIRoute = async () => {
   } catch {
     // The link stays. The page itself says what is open.
   }
-  return new Response(hide ? '#site-nav li:has(a[href="/web-email"]){display:none}' : '', { headers: { 'Content-Type': 'text/css; charset=utf-8' } });
+  return new Response(hide ? '#site-nav li:has(a[href="/web-email"]),footer li:has(a[href="/web-email"]){display:none}' : '', { headers: { 'Content-Type': 'text/css; charset=utf-8' } });
 };

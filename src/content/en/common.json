@@ -10,36 +10,16 @@
         "href": "/services"
       },
       {
-        "label": "Managed services",
+        "label": "Plans",
         "href": "/managed-services"
-      },
-      {
-        "label": "NOC monitoring",
-        "href": "/noc-monitoring"
-      },
-      {
-        "label": "Web and email",
-        "href": "/web-email"
       },
       {
         "label": "For IT partners",
         "href": "/it-partners"
       },
       {
-        "label": "Academy",
-        "href": "/academy"
-      },
-      {
         "label": "About",
         "href": "/about"
-      },
-      {
-        "label": "Client support",
-        "href": "/support"
-      },
-      {
-        "label": "Contact",
-        "href": "/contact"
       }
     ],
     "footerText": "{company}. Networks and security for small and mid-sized companies.",
@@ -52,6 +32,67 @@
       {
         "label": "Terms",
         "href": "/terms"
+      }
+    ],
+    "cta": {
+      "label": "Book a health check",
+      "href": "/contact?topic=health-check"
+    },
+    "footerGroups": [
+      {
+        "heading": "Services",
+        "links": [
+          {
+            "label": "Projects",
+            "href": "/services"
+          },
+          {
+            "label": "Managed services",
+            "href": "/managed-services"
+          },
+          {
+            "label": "NOC monitoring",
+            "href": "/noc-monitoring"
+          },
+          {
+            "label": "Web and email",
+            "href": "/web-email"
+          }
+        ]
+      },
+      {
+        "heading": "Company",
+        "links": [
+          {
+            "label": "About",
+            "href": "/about"
+          },
+          {
+            "label": "For IT partners",
+            "href": "/it-partners"
+          },
+          {
+            "label": "Academy",
+            "href": "/academy"
+          },
+          {
+            "label": "Contact",
+            "href": "/contact"
+          }
+        ]
+      },
+      {
+        "heading": "Clients",
+        "links": [
+          {
+            "label": "Client support",
+            "href": "/support"
+          },
+          {
+            "label": "Pay with InstaPay",
+            "href": "/pay"
+          }
+        ]
       }
     ]
   },
@@ -95,6 +136,10 @@
         "label": "Privacy",
         "href": "/privacy"
       }
+    ],
+    "cta": null,
+    "footerGroups": [
+
     ]
   }
 }

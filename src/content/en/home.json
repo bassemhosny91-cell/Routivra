@@ -2,12 +2,12 @@
   "title": "{company} | Managed network and security services",
   "description": "Managed firewall, network and monitoring services for small and mid-sized companies, led by a senior engineer.",
   "hero": {
-    "heading": "Managed network and security services",
-    "text": "We design, secure and manage networks for small and mid-sized companies, with a senior engineer responsible for your service.",
+    "heading": "A senior engineer responsible for your network",
+    "text": "We design, secure and manage networks for companies with a small IT team: growing businesses, clinics, hotels and shops.",
     "button": "Book a firewall health check",
     "link": "See monthly plans",
     "drawing": {
-      "alt": "Three sites connected by cables through one firewall",
+      "alt": "A head office, a branch and servers, all connected through one firewall",
       "headOffice": "Head office",
       "branch": "Branch",
       "servers": "Servers",
@@ -15,85 +15,171 @@
     }
   },
   "start": {
-    "heading": "Our services",
-    "intro": "Start with a single review, hand us one project, or give us the daily care of your network.",
+    "heading": "Three ways to start",
     "items": [
       {
         "title": "Firewall health check",
         "text": "A review of your rules, VPNs, backups and software versions, carried out with your written approval.",
-        "receive": "You receive a ranked list of risks and how to fix each one."
+        "receive": "You receive a ranked list of risks and how to fix each one.",
+        "service": "Firewall health check",
+        "button": "Book a firewall health check"
       },
       {
-        "title": "Network and security projects",
+        "title": "One project",
         "text": "Firewalls, Cisco ISE, data centre and campus networks, voice, email security and load balancing: designed, upgraded, migrated and documented.",
         "receive": "You receive a tested system, full documents and a handover.",
         "link": "See project services",
-        "href": "/services"
+        "href": "/services",
+        "service": "Network and security projects",
+        "proof": "From our team’s career: a university domain and its 22 subdomains, moved to a new email security platform."
       },
       {
-        "title": "Managed services",
+        "title": "Monthly managed service",
         "text": "Health checks, backups, controlled changes and vendor support every month, with monitoring if you need it.",
         "receive": "You receive a named engineer and one clear monthly report.",
         "link": "See managed services",
-        "href": "/managed-services"
+        "href": "/managed-services",
+        "service": "Managed services"
       }
     ]
   },
   "report": {
-    "heading": "Visibility of your network, all day and night",
-    "lead": "Our tools monitor your {watched} 24/7. An engineer responds to the alerts during support hours and explains what they mean for your business.",
+    "heading": "Know what happened on your network",
+    "text": "One page a month: what failed, what was changed and what to do next, in plain language you can hand to your managers.",
+    "monitoring": "With monitoring added, our tools watch your {watched} 24/7 and an engineer responds to alerts during support hours.",
     "watchedWithServers": "network and servers",
     "watchedNetworkOnly": "network",
-    "text": "Each month you receive one page: what failed, what was changed and what to do next.",
-    "button": "See NOC monitoring"
+    "link": "See how monitoring works"
   },
   "steps": {
-    "heading": "How we take over your network"
-  },
-  "audience": {
-    "heading": "Built for companies with a small IT team",
-    "text": "You depend on your offices, branches and firewall, but do not need a full-time network engineer. We provide that experience as a service.",
-    "engineer": "You speak directly to our engineering team.",
-    "prices": "Starting prices are on the website.",
-    "items": [
-      {
-        "who": "Growing companies",
-        "text": "that need to connect and protect several sites"
-      },
-      {
-        "who": "Clinics, hotels and shops",
-        "text": "where a branch cannot be offline"
-      },
-      {
-        "who": "IT managers",
-        "text": "who need specialist support for firewalls and networks"
-      },
-      {
-        "who": "Integrators",
-        "text": "that need a senior engineer for a customer project.",
-        "link": "See IT partners",
-        "href": "/it-partners"
-      }
+    "heading": "How we take over your network",
+    "promises": [
+      "You know the devices, hours and support times you are paying for before we start.",
+      "Your licences, passwords and documents belong to you, during the contract and after it.",
+      "Every change is approved in writing, backed up, tested and recorded, with a way back.",
+      "Recommended actions come in order of importance, so you can plan work and budget early."
     ]
   },
   "plans": {
-    "heading": "Managed service plans",
-    "button": "Compare what is included"
-  },
-  "proof": {
-    "number": "23",
-    "heading": "A university domain and its 22 subdomains, moved to a new email security platform",
-    "text": "From our team’s career experience: 12+ years in enterprise networks.",
-    "link": "Read more about {company}"
-  },
-  "academy": {
-    "heading": "Training from working engineers",
-    "text": "{company} Academy runs small live courses in networking and security, with practical work in every one.",
-    "button": "See the courses"
+    "heading": "Monthly plans",
+    "caption": "What each monthly plan includes",
+    "included": "Included",
+    "notIncluded": "Not included",
+    "button": "Ask for a price",
+    "rows": [
+      {
+        "name": "24/7 automated monitoring",
+        "cells": [
+          true,
+          "Can be added",
+          "Can be added",
+          "Can be added"
+        ]
+      },
+      {
+        "name": "Configuration backup",
+        "cells": [
+          false,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "name": "Monthly health check",
+        "cells": [
+          false,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "name": "VPN and interface review",
+        "cells": [
+          false,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "name": "Limited policy changes",
+        "cells": [
+          false,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "name": "VPN troubleshooting and policy review",
+        "cells": [
+          false,
+          false,
+          true,
+          true
+        ]
+      },
+      {
+        "name": "Upgrade planning",
+        "cells": [
+          false,
+          false,
+          true,
+          true
+        ]
+      },
+      {
+        "name": "Priority remote support",
+        "cells": [
+          false,
+          false,
+          true,
+          true
+        ]
+      },
+      {
+        "name": "Routing, switching, access control and wireless",
+        "cells": [
+          false,
+          false,
+          false,
+          true
+        ]
+      },
+      {
+        "name": "Email security and load balancing",
+        "cells": [
+          false,
+          false,
+          false,
+          true
+        ]
+      },
+      {
+        "name": "Reporting",
+        "cells": [
+          "Monthly availability",
+          "Monthly",
+          "Monthly",
+          "Agreed with you"
+        ]
+      },
+      {
+        "name": "Support tickets",
+        "cells": [
+          "P3",
+          "P1, P2 and P3",
+          "P1, P2 and P3",
+          "P1, P2 and P3"
+        ]
+      }
+    ]
   },
   "closing": {
-    "heading": "Talk to us about your network",
-    "text": "Tell us what you have and what you need. We will reply with questions or a time to talk.",
+    "heading": "Start with a clear picture of your firewall",
+    "text": "You keep the results of the health check, whatever you decide next.",
     "button": "Book a firewall health check"
   },
   "reach": {
@@ -103,34 +189,5 @@
     "instagram": "Instagram",
     "facebook": "Facebook",
     "pay": "Pay with InstaPay"
-  },
-  "why": {
-    "heading": "Why {company}",
-    "items": [
-      {
-        "title": "Senior expertise",
-        "text": "Senior engineering with 12+ years of enterprise network experience, from the first call to the handover."
-      },
-      {
-        "title": "Controlled change",
-        "text": "Every change is approved in writing, backed up, tested and recorded, with a way back."
-      },
-      {
-        "title": "Clear reporting",
-        "text": "Management receives one page a month in plain language, with the next actions in order of importance."
-      },
-      {
-        "title": "Ownership stays with you",
-        "text": "Your licences, passwords and documents belong to you, during the contract and after it."
-      },
-      {
-        "title": "Defined scope and price",
-        "text": "You know the devices, hours and support times you are paying for before we start."
-      },
-      {
-        "title": "One contact for the network",
-        "text": "Firewalls, access control, data centre, campus, voice and email security are handled together."
-      }
-    ]
   }
 }

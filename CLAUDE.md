@@ -4,7 +4,7 @@ Build the public website for ROUTIVRA, a network and security company for small 
 
 Do not name a country or region as the market on any page. Practical notes, such as Cairo time and the InstaPay bank rule, may stay.
 
-The design is approved. Rebuild it as a real site; do not redesign it.
+The design is approved. Rebuild it as a real site; do not redesign it. On 30 December 2026 Bassem approved a new home page, a shorter menu and a grouped footer: `src/views/Home.astro` replaces `design/pages/home.html`.
 
 ## Read first
 
