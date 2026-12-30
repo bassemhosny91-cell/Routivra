@@ -1,0 +1,174 @@
+---
+import type { Result } from '../../academy/admin';
+import { env } from '../../academy/env';
+import { showMoment } from '../../academy/format';
+import XpayPayment from '../../components/XpayPayment.astro';
+import { addBill, allBills, billById, billCode, billPath, cancelBill, confirmBill, readBill, reopenBill, showAmount } from '../../hosting/bills';
+import { tellPaidBills } from '../../hosting/order';
+import { allRequests, requestCode } from '../../hosting/services';
+import AdminPage from '../../layouts/AdminPage.astro';
+import { adminPayments, askXpay, clearAttention, closePages, worthShowing } from '../../payments/card';
+import { savedXpay } from '../../payments/settings';
+import { tellClientBill } from '../../support/notify';
+import { sender } from '../../support/sender';
+
+export const prerender = false;
+const xpay = await savedXpay(env.DB, env.OTP_KEY);
+const mail = sender(Astro.url);
+let result: Result | null = null;
+let typed = null as FormData | null;
+
+async function change(form: FormData): Promise<Result> {
+  const payment = Number(form.get('payment')) || 0;
+  if (form.get('decision') === 'ask') {
+    const answer = await askXpay(env.DB, xpay, payment);
+    await tellPaidBills(env.DB, mail);
+    return answer;
+  }
+  if (form.get('decision') === 'solved') {
+    await clearAttention(env.DB, payment);
+    return { done: 'The note was removed.' };
+  }
+  const action = form.get('action');
+  if (action === 'new') {
+    const read = readBill(form);
+    if (typeof read === 'string') {
+      typed = form;
+      return { problem: `No bill was made. ${read}` };
+    }
+    const from = Number(form.get('request')) || 0;
+    const request_id = (await allRequests(env.DB)).find(({ id }) => id === from)?.id ?? null;
+    const bill = await addBill(env.DB, { ...read, request_id });
+    if (!form.get('send')) return { done: `${billCode(bill.id)} made. Send its link to the client.` };
+    return (await tellClientBill(mail, bill))
+      ? { done: `${billCode(bill.id)} made and emailed to ${bill.email}.` }
+      : { problem: `${billCode(bill.id)} was made, but the email was not sent. Send its link to the client yourself.` };
+  }
+  const bill = await billById(env.DB, Number(form.get('id')) || 0);
+  if (!bill) return { problem: 'This bill was not found.' };
+  const code = billCode(bill.id);
+  const no = { problem: `${code} was not changed, because its state changed in the meantime.` };
+  if (action === 'email') {
+    if (bill.status !== 'waiting') return no;
+    return (await tellClientBill(mail, bill)) ? { done: `${code} emailed to ${bill.email}.` } : { problem: 'The email was not sent. Send the link yourself.' };
+  }
+  if (action === 'confirm') {
+    await closePages(env.DB, xpay, bill.id, 'bill_id');
+    const done = await confirmBill(env.DB, bill.id);
+    await tellPaidBills(env.DB, mail);
+    return done ? { done: `${code} is paid.` } : no;
+  }
+  if (action === 'reopen') return (await reopenBill(env.DB, bill.id)) ? { done: `${code} is waiting for payment again. Tell the client that the money did not arrive.` } : no;
+  if (action === 'cancel') {
+    await closePages(env.DB, xpay, bill.id, 'bill_id');
+    return (await cancelBill(env.DB, bill.id)) ? { done: `${code} is cancelled.` } : no;
+  }
+  return { problem: 'Nothing was changed.' };
+}
+if (Astro.request.method === 'POST') result = await change(await Astro.request.formData());
+
+const [bills, payments] = [await allBills(env.DB), await adminPayments(env.DB, 'bill_id')];
+// The form starts filled in from a request, or from an earlier bill for the next month.
+const { searchParams } = Astro.url;
+const again = bills.find(({ id }) => id === Number(searchParams.get('again')));
+const request = (await allRequests(env.DB)).find(({ id }) => id === Number(typed?.get('request') ?? searchParams.get('request')));
+const start: Record<string, string | number | null> = again ? { ...again } : request ? { name: request.name, company: request.company, email: request.email, details: request.wanted } : {};
+const value = (name: string) => String(typed?.get(name) ?? start[name] ?? '');
+const states = { waiting: 'Not paid', reported: 'Says paid with InstaPay', paid: 'Paid', cancelled: 'Cancelled' };
+---
+
+<AdminPage heading="Bills" result={result}>
+  <section id="new">
+    <h2>{again ? `New bill like ${billCode(again.id)}` : request ? `New bill for ${requestCode(request.id)}` : 'New bill'}</h2>
+    <p>Make a bill for agreed work or for the next month. The client opens its private link and pays there, without an account.</p>
+    <form class="form" method="post" action="/admin/bills">
+      {request && <input type="hidden" name="request" value={request.id} />}
+      <div class="field">
+        <label for="name">Client’s name</label>
+        <input id="name" name="name" required maxlength="100" value={value('name')} />
+      </div>
+      <div class="field">
+        <label for="company">Company (optional)</label>
+        <input id="company" name="company" maxlength="160" value={value('company')} />
+      </div>
+      <div class="field">
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" required maxlength="254" value={value('email')} />
+      </div>
+      <div class="field">
+        <label for="details">What the bill is for</label>
+        <textarea id="details" name="details" rows="4" required maxlength="1000" aria-describedby="details-help">{value('details')}</textarea>
+        <p id="details-help" class="hint">The client sees this. For a monthly service, write which month.</p>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="currency">Currency</label>
+          <select id="currency" name="currency">
+            {['EGP', 'USD'].map((code) => <option selected={value('currency') === code}>{code}</option>)}
+          </select>
+        </div>
+        <div class="field">
+          <label for="amount">Total amount</label>
+          <input id="amount" name="amount" inputmode="numeric" required maxlength="8" value={value('amount')} />
+        </div>
+      </div>
+      <p class="hint">InstaPay takes EGP only. A bill in USD is paid with XPay, which charges the card in EGP.</p>
+      <label class="tick"><input type="checkbox" name="send" value="1" checked={typed ? typed.has('send') : true} /> Email the link to the client now</label>
+      <button class="push" name="action" value="new">Make the bill</button>
+    </form>
+  </section>
+  <section>
+    <h2>All bills ({bills.length})</h2>
+    {bills.length === 0 && <p>No bills yet. Orders from the site appear here too.</p>}
+    <ul class="items" role="list">
+      {
+        bills.map((bill) => {
+          const code = billCode(bill.id);
+          const open = bill.status === 'waiting' || bill.status === 'reported';
+          return (
+            <li class="item" id={code}>
+              <div>
+                <h3>{code}: {bill.company || bill.name}</h3>
+                <p><strong>{showAmount(bill)}</strong>. {states[bill.status]}{bill.payment_ref && <Fragment>, reference <strong>{bill.payment_ref}</strong></Fragment>}</p>
+                <p class="lines">{bill.details}</p>
+                <p class="hint">{bill.name}, {bill.email}. Made {showMoment(bill.created_at, 'en')}.{bill.request_id && ` From ${requestCode(bill.request_id)}.`}{bill.paid_at && ` Paid ${showMoment(bill.paid_at, 'en')}.`}</p>
+                {open && <p class="hint link">{mail.origin}{billPath(bill)}</p>}
+                {worthShowing(payments.get(bill.id)).map((payment) => <XpayPayment payment={payment} code={code} />)}
+              </div>
+              <form class="row" method="post" action="/admin/bills">
+                <input type="hidden" name="id" value={bill.id} />
+                {bill.status === 'waiting' && <button class="push quiet" name="action" value="email" aria-label={`Email ${code} to the client`}>Email the link</button>}
+                {open && <button class:list={['push', { quiet: bill.status === 'waiting' }]} name="action" value="confirm" aria-label={`Mark ${code} as paid`}>Mark as paid</button>}
+                {bill.status === 'reported' && <button class="push quiet" name="action" value="reopen" aria-label={`The money for ${code} did not arrive`}>Did not arrive</button>}
+                {open && <button class="push quiet" name="action" value="cancel" aria-label={`Cancel ${code}`}>Cancel</button>}
+                {!open && <a class="tap" href={`/admin/bills?again=${bill.id}#new`} aria-label={`Make a new bill like ${code}`}>Bill again</a>}
+              </form>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </section>
+</AdminPage>
+
+<style>
+  section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  h2 {
+    margin: 0;
+    font-size: var(--size-h3);
+  }
+  h3 {
+    margin-block-end: 4px;
+    font-size: 19px;
+  }
+  .lines {
+    white-space: pre-line;
+  }
+  .link {
+    overflow-wrap: anywhere;
+  }
+</style>

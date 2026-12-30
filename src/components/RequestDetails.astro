@@ -1,0 +1,45 @@
+---
+/** The visitor's own details, for every form that asks for a service. The hidden field is for bots. */
+import type { RequestProblem, RequestValues } from '../hosting/services';
+import { requestLimits } from '../hosting/services';
+import { locales, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  values: RequestValues;
+  problems: RequestProblem[];
+  notesHint: string;
+}
+const { locale, values, problems, notesHint } = Astro.props;
+const words = locales[locale].webEmail.form;
+const first = problems[0];
+const details = [
+  { name: 'name', label: words.name, type: 'text', autocomplete: 'name', max: requestLimits.name, hint: '', required: true },
+  { name: 'company', label: words.company, type: 'text', autocomplete: 'organization', max: requestLimits.company, hint: '', required: false },
+  { name: 'email', label: words.emailAddress, type: 'email', autocomplete: 'email', max: requestLimits.email, hint: '', required: true },
+  { name: 'phone', label: words.phone, type: 'tel', autocomplete: 'tel', max: requestLimits.phone, hint: words.phoneHint, required: true },
+] as const;
+---
+
+<fieldset>
+  <legend>{words.you}</legend>
+  {details.map(({ name, label, type, autocomplete, max, hint, required }) => {
+    const mistake = name !== 'company' && problems.includes(name) ? words.problems[name] : '';
+    return (
+      <div class="field">
+        <label for={name}>{label}</label>
+        <input id={name} name={name} type={type} autocomplete={autocomplete} maxlength={max} required={required} value={values[name]} aria-invalid={mistake ? 'true' : undefined} aria-describedby={`${name}-help`} autofocus={first === name} />
+        <p id={`${name}-help`} class="hint">{mistake ? <strong class="wrong">{mistake}</strong> : hint}</p>
+      </div>
+    );
+  })}
+  <div class="field">
+    <label for="notes">{words.notes}</label>
+    <textarea id="notes" name="notes" rows="5" maxlength={requestLimits.notes} aria-describedby="notes-help">{values.notes}</textarea>
+    <p id="notes-help" class="hint">{notesHint}</p>
+  </div>
+</fieldset>
+<div hidden>
+  <label for="website">{words.trap}</label>
+  <input id="website" name="website" tabindex="-1" autocomplete="off" />
+</div>

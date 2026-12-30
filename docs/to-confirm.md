@@ -21,7 +21,7 @@ Bassem fills in the last column. Claude Code keeps each value `null` in `src/con
 | Reply time, normal | Next working day | Draft | |
 | Change requests | Planned within 2 working days | Draft | |
 | Results review | Every quarter | Draft | |
-| Essential, Professional, Enterprise prices | From USD 250, 500 and 1,000 a month | From the business plan, marked there as test prices | |
+| Essential, Professional, Enterprise prices | From USD 250, 500 and 1,000 a month | From the business plan, marked there as test prices. Once confirmed, enter them in the admin console under **Services** | |
 | Standard NOC price | From USD 150 a month, up to 25 devices | A guess | |
 | Server monitoring for Windows and Linux | Offered | Bassem's server experience not confirmed | |
 | Legal checks | None | Bassem confirms they are finished before anything is public | |
@@ -64,7 +64,7 @@ These lines come from the approved design. Bassem has not yet said that they are
 
 ## Website and email services
 
-Prices, mailboxes and storage are set in the admin console under **Web and email**. Until then the page says "Ask for a price".
+Prices, mailboxes and storage are set in the admin console under **Services**. Until then the page says "Ask for a price".
 
 | Item | Now on the page | Status | Confirmed value |
 | --- | --- | --- | --- |

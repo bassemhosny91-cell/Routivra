@@ -1,5 +1,17 @@
 ---
+import { env } from '../academy/env';
+import { offers, type Package } from '../hosting/services';
 import ManagedServices from '../views/ManagedServices.astro';
+
+// Made on demand, because the admin sets the prices of the plans.
+export const prerender = false;
+let offered: Package[] | null = null;
+try {
+  // A slow or missing database must not close this page. It then asks visitors to ask for a price.
+  offered = await Promise.race([offers(env.DB).then(({ packages }) => packages), new Promise<null>((resolve) => setTimeout(resolve, 1500, null))]);
+} catch (error) {
+  console.error('The plan prices could not be read:', (error as { code?: string }).code ?? 'unknown reason');
+}
 ---
 
-<ManagedServices locale="en" />
+<ManagedServices locale="en" offered={offered} />

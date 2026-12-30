@@ -84,6 +84,7 @@
   "form": {
     "heading": "Send a request",
     "text": "This is a request, not an order. You pay nothing now, and work starts only after you approve the scope and price.",
+    "textOrder": "Order a package with a price and pay now, or send a request and pay nothing yet. For a request, we reply with a written scope and price first.",
     "need": "What do you need?",
     "web": "Website",
     "noWeb": "No website",
@@ -103,6 +104,8 @@
     "notesHint": "For example the pages you need, or how many people need email. Do not send passwords.",
     "trap": "Leave this field empty",
     "button": "Send request",
+    "order": "Order and pay",
+    "noPrice": "Your order was not sent, because these packages cannot be paid for together here. Choose packages with a price in the same currency, or press “Send request”.",
     "check": "Your request was not sent. Please check the marked fields.",
     "slow": "Too many requests in a short time. Please wait 15 minutes and try again.",
     "problems": {

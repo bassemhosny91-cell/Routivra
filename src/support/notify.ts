@@ -1,5 +1,6 @@
 /** The emails about client accounts and tickets. Each function says whether the email was sent. */
 import type { Send } from './mail.ts';
+import { billCode, billPath, showAmount, type Bill } from '../hosting/bills.ts';
 import { requestCode, type ServiceRequest } from '../hosting/services.ts';
 import { ticketCode, ticketService, type Client, type Ticket, type TicketState, type Upload } from './tickets.ts';
 
@@ -11,7 +12,7 @@ export interface Sender {
   origin: string;
 }
 type Person = { name: string; email: string; phone: string };
-const lines = (...parts: (string | false)[]) => parts.filter((part) => part !== false).join('\n');
+const lines = (...parts: (string | false | null)[]) => parts.filter((part) => part !== false && part !== null).join('\n');
 
 export const tellTeamNewClient = ({ send, team, origin }: Sender, person: Person, company: string) =>
   send({
@@ -81,15 +82,50 @@ export const tellClientUpdate = ({ send, team, company, origin }: Sender, ticket
   });
 };
 
-export const tellTeamNewRequest = ({ send, team, origin }: Sender, request: ServiceRequest) =>
+export const tellTeamNewRequest = ({ send, team, origin }: Sender, request: ServiceRequest, bill: Bill | null = null) =>
   send({
     to: team,
     replyTo: request.email,
-    subject: `[${requestCode(request.id)}] Website or email request from ${request.company || request.name}`,
+    subject: `[${requestCode(request.id)}] ${request.kind === 'network' ? 'Managed services' : 'Website or email'} ${bill ? 'order' : 'request'} from ${request.company || request.name}`,
     text: lines(
       `Request: ${requestCode(request.id)}`, `Wanted: ${request.wanted}`,
-      `Domain: ${{ new: 'needs a new one', have: 'already has one', unsure: 'not sure' }[request.domain_choice]}${request.domain_name && ` (${request.domain_name})`}`,
+      bill && `Bill: ${billCode(bill.id)}, ${showAmount(bill)}, not paid yet`,
+      request.kind === 'hosting' && `Domain: ${{ new: 'needs a new one', have: 'already has one', unsure: 'not sure' }[request.domain_choice]}${request.domain_name && ` (${request.domain_name})`}`,
       `Name: ${request.name}`, `Company: ${request.company || 'not given'}`, `Contact: ${request.email}, ${request.phone}`,
       request.notes !== '' && `\n${request.notes}`, '', `See all requests: ${origin}/admin/requests`,
     ),
   });
+
+export const tellClientBill = ({ send, team, company, origin }: Sender, bill: Bill) =>
+  send({
+    to: bill.email,
+    replyTo: team,
+    subject: `[${billCode(bill.id)}] Your bill from ${company}: ${showAmount(bill)}`,
+    text: lines(`Hello ${bill.name},`, '', bill.details, '', `Total: ${showAmount(bill)}`, '', `See and pay the bill here: ${origin}${billPath(bill)}`, '', 'Anyone who has this link can see the bill, so share it only with the person who pays.', '', company),
+  });
+
+export const tellTeamReported = ({ send, team, origin }: Sender, bill: Bill) =>
+  send({
+    to: team,
+    replyTo: bill.email,
+    subject: `[${billCode(bill.id)}] InstaPay payment to check: ${showAmount(bill)}`,
+    text: lines(`${bill.company || bill.name} says the bill was paid with InstaPay.`, `Reference: ${bill.payment_ref}`, '', `Check it in your InstaPay app, then confirm it here: ${origin}/admin/bills`),
+  });
+
+/** To the team, then to the client. Says whether the team was told. A test payment is not announced to the client. */
+export async function tellPaid({ send, team, company, origin }: Sender, bill: Bill, how: 'xpay' | 'instapay' | 'test') {
+  const told = await send({
+    to: team,
+    replyTo: bill.email,
+    subject: `[${billCode(bill.id)}] ${how === 'test' ? 'TEST, no real money: ' : ''}Paid by ${bill.company || bill.name}: ${showAmount(bill)}`,
+    text: lines(`Paid with ${how === 'instapay' ? 'InstaPay' : 'XPay'}.`, '', bill.details, '', `Client: ${bill.name}, ${bill.email}`, `All bills: ${origin}/admin/bills`),
+  });
+  if (told && how !== 'test')
+    await send({
+      to: bill.email,
+      replyTo: team,
+      subject: `[${billCode(bill.id)}] We received your payment of ${showAmount(bill)}`,
+      text: lines(`Hello ${bill.name},`, '', 'Thank you. We received your payment for:', '', bill.details, '', `Total: ${showAmount(bill)}`, '', 'We will contact you about the next steps.', `Your bill: ${origin}${billPath(bill)}`, '', company),
+    });
+  return told;
+}

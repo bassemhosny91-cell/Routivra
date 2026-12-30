@@ -1,5 +1,6 @@
 ---
 import { site } from '../config/site';
+import { priceLines, priceSet, type Package } from '../hosting/services';
 import { locales, type Locale } from '../i18n';
 import CableColumn from './CableColumn.astro';
 import ToConfirm from './ToConfirm.astro';
@@ -8,28 +9,36 @@ interface Props {
   locale: Locale;
   /** Also list what each plan includes. */
   detailed?: boolean;
+  /** The plans as the admin set them. Pages that are built once leave this out. */
+  offered?: Package[] | null;
 }
-const { locale, detailed = false } = Astro.props;
+const { locale, detailed = false, offered = null } = Astro.props;
 const { plans } = locales[locale].shared;
 const items = plans.items.map((plan) => ({
   ...plan,
+  set: offered?.find((item) => item.id === `network-${plan.id}` && priceSet(item)),
   price: site.prices[plan.id === 'noc' ? 'standardNoc' : (plan.id as 'essential' | 'professional' | 'enterprise')],
 }));
 ---
 
 <div class="columns plans">
   {
-    items.map(({ name, scope, included, price }, index) => (
+    items.map(({ name, scope, included, price, set }, index) => (
       <CableColumn index={index}>
         <h3>{name}</h3>
-        {price ? (
+        {set ? (
+          <Fragment>
+            {priceLines(set, locales[locale].webEmail.levels, locale).map((line) => <p class="price"><b>{line}</b></p>)}
+            {set.covers && <p class="scope">{locales[locale].managedServices.order.covers.replace('{covers}', set.covers)}</p>}
+          </Fragment>
+        ) : price ? (
           <p class="price">
             {plans.priceLead.replace('{currency}', price.currency)}{' '}
             <strong>{price.amount.toLocaleString(locale)}</strong> {plans.priceTail}
           </p>
         ) : (
           <p class="price">
-            {import.meta.env.DEV ? <ToConfirm name={`${name} price`} /> : <b>{plans.askPrice}</b>}
+            {import.meta.env.DEV ? <ToConfirm name={`${name} price`} /> : <b class={offered ? undefined : 'ask-price'}>{plans.askPrice}</b>}
           </p>
         )}
         <p class="scope">{scope}</p>

@@ -2,6 +2,7 @@
 import type { Result } from '../../academy/admin';
 import { env } from '../../academy/env';
 import { showMoment } from '../../academy/format';
+import { billCode } from '../../hosting/bills';
 import { allRequests, deleteRequest, requestCode, setRequest } from '../../hosting/services';
 import AdminPage from '../../layouts/AdminPage.astro';
 
@@ -16,10 +17,11 @@ if (Astro.request.method === 'POST') {
 }
 const requests = await allRequests(env.DB);
 const states = { new: 'New', contacted: 'Contacted', won: 'Became a client', closed: 'Closed' };
+const bills: Record<string, string> = { waiting: 'not paid', reported: 'says paid with InstaPay', paid: 'paid', cancelled: 'cancelled' };
 const domains = { new: 'Needs a new domain', have: 'Already has a domain', unsure: 'Not sure about the domain' };
 ---
 
-<AdminPage heading="Website and email requests" result={result}>
+<AdminPage heading="Service requests" result={result}>
   <p>When someone becomes a client, ask them to register at /support/register. Then choose their services under <a href="/admin/clients">Clients</a>.</p>
   {requests.length === 0 && <p>No requests yet.</p>}
   <ul class="items" role="list">
@@ -29,7 +31,8 @@ const domains = { new: 'Needs a new domain', have: 'Already has a domain', unsur
           <div>
             <h2>{requestCode(item.id)}: {item.company || item.name}</h2>
             <p><strong>{item.wanted}</strong></p>
-            <p>{domains[item.domain_choice]}{item.domain_name && `: ${item.domain_name}`}</p>
+            {item.bill_id && <p>Bill <a href={`/admin/bills#${billCode(item.bill_id)}`}>{billCode(item.bill_id)}</a>: {bills[item.bill_status!]}</p>}
+            {item.kind === 'hosting' && <p>{domains[item.domain_choice]}{item.domain_name && `: ${item.domain_name}`}</p>}
             <p>{item.name}, <a href={`mailto:${item.email}`}>{item.email}</a>, {item.phone}</p>
             {item.notes && <p class="notes">{item.notes}</p>}
             <p class="hint">{showMoment(item.created_at, 'en')}. {states[item.status]}.{!item.team_emailed && <strong> The team was not emailed about this request.</strong>}</p>
@@ -45,6 +48,7 @@ const domains = { new: 'Needs a new domain', have: 'Already has a domain', unsur
               </div>
               <button class="push" aria-label={`Save ${requestCode(item.id)}`}>Save</button>
             </form>
+            {item.status !== 'closed' && <a class="tap" href={`/admin/bills?request=${item.id}#new`} aria-label={`Make a bill for ${requestCode(item.id)}`}>Make a bill</a>}
             {item.status === 'closed' && (
               <form method="post">
                 <input type="hidden" name="id" value={item.id} />

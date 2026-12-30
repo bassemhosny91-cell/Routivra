@@ -17,7 +17,8 @@
   "plans": {
     "heading": "Service plans",
     "note": "Each contract lists the devices, included hours and support times. Hardware, licences, travel and larger projects are quoted separately.",
-    "intro": "Choose the level that matches your network, from monitoring only to full care of several sites. Clients open and follow support tickets online."
+    "intro": "Choose the level that matches your network, from monitoring only to full care of several sites. Clients open and follow support tickets online.",
+    "order": "Order a plan or ask for a price"
   },
   "takeover": {
     "heading": "Onboarding: how we take over your network",
@@ -139,5 +140,22 @@
         "text": "Your contract lists the devices, the included hours and the support times. Anything outside it is quoted before work starts."
       }
     ]
+  },
+  "order": {
+    "title": "Order a managed services plan | {company}",
+    "description": "Choose a managed firewall and network plan, then order it or ask for a price.",
+    "heading": "Order a managed services plan",
+    "text": "Choose the plan that fits your network. Tell us what you have, and we take it from there.",
+    "closed": "We are not taking new requests for managed services on this page at the moment.",
+    "contact": "Contact us",
+    "formHeading": "Your plan",
+    "need": "Which plan do you need?",
+    "covers": "Covers {covers}.",
+    "wanted": "Choose a plan.",
+    "notesHint": "For example how many firewalls, switches and sites you have. Do not send passwords.",
+    "request": "This is a request, not an order. You pay nothing now. We reply with a written scope and price.",
+    "both": "Order a plan with a price and pay now, or send a request and pay nothing yet. For a request, we reply with a written scope and price first.",
+    "noPrice": "Your order was not sent, because this plan has no price to pay here. Press “Send request” and we will send you a price.",
+    "back": "Back to managed services"
   }
 }

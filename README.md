@@ -64,6 +64,7 @@ The words are in `src/content/en/`, one file for each page. For example, the hom
 | `common.json` | Menus and the bottom of every page |
 | `shared.json` | Text used on more than one page, such as plans and the sample report |
 | `web-email.json` | Websites and business email |
+| `bill.json` | The page where a client pays a bill |
 | `support.json` | Client support: login, tickets and messages |
 | `student.json` | Login, booking, payment and video pages |
 | `legal.json` | Privacy, terms and refunds (placeholders for now) |
@@ -165,13 +166,26 @@ Clients register at `/support/register`. They cannot open tickets until you allo
 
 A client's message opens a resolved ticket again. A closed ticket stays closed.
 
-## Run website and email services
+## Sell website, email and managed services
 
-The public page is `/web-email`. Everything on it that can change is in the admin console.
+The public pages are `/web-email`, `/managed-services` and `/managed-services/order`. Everything on them that can change is in the admin console.
 
-- **Web and email**: switch the website or email service on or off, show or hide each package, and set names, prices, mailboxes and storage. An empty price shows "Ask for a price". With both services off, the menu link disappears.
-- **Requests**: every request from the page, with a number such as `RQ-1001`. Set its status as you work on it. Delete closed requests you no longer need, because they hold personal details.
+- **Services**: switch each service on or off, show or hide each package, and set names, prices, what a price covers, mailboxes and storage. An empty price shows "Ask for a price". With the website and email services off, the menu link disappears.
+- **Requests**: every request and order from these pages, with a number such as `RQ-1001`. Set its status as you work on it. Delete closed requests you no longer need, because they hold personal details.
 - **Clients**: after someone becomes a client, they register at `/support/register`, and you choose their services. They can open tickets only for those. "Creation and delivery" has no support, so it has no tickets.
+
+**How a visitor pays**
+
+1. Set a price under **Services**. **Order and pay** then appears on the order form, as long as XPay or InstaPay is on under **Pay setup**. A price in USD needs XPay, which charges the card in EGP. With an XPay test key, only you see the button.
+2. The visitor pays the one-time price and the first month on a private bill page. Packages in two currencies cannot be paid for together.
+3. An XPay payment marks the bill as paid by itself, and emails you and the client. An InstaPay payment waits under **Bills** until you press **Mark as paid**.
+
+**Bills**
+
+- Make a bill for agreed work, a request (**Make a bill** under **Requests**) or the next month (**Bill again**). The client pays from the link, without an account.
+- The site never charges a client by itself. Bill each month yourself.
+- **Cancel** closes the bill and its XPay page. If money still arrives, a note tells you to refund it. Refunds are made in XPay or InstaPay.
+- To stop orders for one service but keep its prices, clear **Let visitors order and pay** under **Services**.
 
 Switching a service off stops new requests only. Clients who already have it can still open tickets.
 

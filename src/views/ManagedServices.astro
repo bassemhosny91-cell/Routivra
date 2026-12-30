@@ -10,13 +10,16 @@ import ReplyTimes from '../components/ReplyTimes.astro';
 import SampleReport from '../components/SampleReport.astro';
 import { contactLink } from '../config/topics';
 import { takeoverSteps } from '../facts';
+import type { Package } from '../hosting/services';
 import { locales, withCompany, type Locale } from '../i18n';
 import Base from '../layouts/Base.astro';
 
 interface Props {
   locale: Locale;
+  /** The plans as the admin set them, or null when they could not be read. */
+  offered: Package[] | null;
 }
-const { locale } = Astro.props;
+const { locale, offered } = Astro.props;
 const text = locales[locale].managedServices;
 ---
 
@@ -45,7 +48,8 @@ const text = locales[locale].managedServices;
   <section class="wrap section" id="plans">
     <h2>{text.plans.heading}</h2>
     <p class="lead">{text.plans.intro}</p>
-    <PlanPrices locale={locale} detailed />
+    <PlanPrices locale={locale} offered={offered} detailed />
+    <p class="order"><Button href="/managed-services/order">{text.plans.order}</Button></p>
     <p class="note">{text.plans.note}</p>
   </section>
 
@@ -77,6 +81,9 @@ const text = locales[locale].managedServices;
 </Base>
 
 <style>
+  .order {
+    margin-block-start: 32px;
+  }
   .note {
     max-width: 46em;
     margin-block-start: 32px;

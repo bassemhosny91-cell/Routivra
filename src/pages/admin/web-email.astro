@@ -1,11 +1,11 @@
 ---
 import type { Result } from '../../academy/admin';
 import { env } from '../../academy/env';
-import { allPackages, isSecurity, saveService, serviceOf, services, servicesOn } from '../../hosting/services';
+import { allPackages, isSecurity, saveService, serviceOf, services, serviceSwitches } from '../../hosting/services';
 import AdminPage from '../../layouts/AdminPage.astro';
 
 export const prerender = false;
-const labels = { web: 'Website service', email: 'Email service' };
+const labels = { web: 'Website service', email: 'Email service', network: 'Managed network services' };
 let result: Result | null = null;
 let typed: FormData | null = null;
 if (Astro.request.method === 'POST') {
@@ -19,12 +19,13 @@ if (Astro.request.method === 'POST') {
       : { done: `${labels[service]} saved. Visitors see the change now.` };
   }
 }
-const [packages, on] = [await allPackages(env.DB), await servicesOn(env.DB)];
+const [packages, { on, pay }] = [await allPackages(env.DB), await serviceSwitches(env.DB)];
 const now = (service: string) => (typed?.get('service') === service ? typed : null);
 ---
 
-<AdminPage heading="Web and email" result={result}>
+<AdminPage heading="Services and prices" result={result}>
   <p>Leave a price empty to show "Ask for a price". Leave mailboxes and storage empty to show that they are agreed with the client. Storage is for the whole package.</p>
+  <p>A visitor can order and pay at once for a package with a price: the one-time price and the first month. For later months, make a bill under <a href="/admin/bills">Bills</a>. InstaPay takes EGP only. XPay also takes prices in USD, and charges the card in EGP.</p>
   {
     services.map((service) => {
       const kept = now(service);
@@ -37,10 +38,13 @@ const now = (service: string) => (typed?.get('service') === service ? typed : nu
               <input type="checkbox" name="on" value="1" checked={kept ? kept.has('on') : on[service]} /> Show this service and take new requests
             </label>
             <p class="hint">Clients who already have it can still open tickets when this is off.</p>
+            <label class="tick">
+              <input type="checkbox" name="pay" value="1" checked={kept ? kept.has('pay') : pay[service]} /> Let visitors order and pay for packages with a price
+            </label>
             {packages
               .filter(({ id }) => serviceOf(id) === service)
               .map((item) => {
-                const value = (name: 'name' | 'once_price' | 'month_price' | 'mailboxes' | 'storage_gb' | 'currency') => String((kept ? kept.get(`${item.id}.${name}`) : item[name]) ?? '');
+                const value = (name: 'name' | 'once_price' | 'month_price' | 'mailboxes' | 'storage_gb' | 'currency' | 'covers') => String((kept ? kept.get(`${item.id}.${name}`) : item[name]) ?? '');
                 const numbers = [
                   { name: 'once_price', label: 'One-time price' },
                   { name: 'month_price', label: 'Monthly price' },
@@ -66,6 +70,10 @@ const now = (service: string) => (typed?.get('service') === service ? typed : nu
                           <input id={`${item.id}.${name}`} name={`${item.id}.${name}`} inputmode="numeric" value={value(name)} />
                         </div>
                       ))}
+                      <div class="field name">
+                        <label for={`${item.id}.covers`}>What the price covers (optional)</label>
+                        <input id={`${item.id}.covers`} name={`${item.id}.covers`} maxlength="160" placeholder={service === 'network' ? 'For example: up to 25 devices' : undefined} value={value('covers')} />
+                      </div>
                       <label class="tick">
                         <input type="checkbox" name={`${item.id}.published`} value="1" checked={kept ? kept.has(`${item.id}.published`) : item.published === 1} /> Show
                       </label>
@@ -79,7 +87,8 @@ const now = (service: string) => (typed?.get('service') === service ? typed : nu
       );
     })
   }
-  <a class="tap" href="/web-email">See the page as visitors see it</a>
+  <p><a class="tap" href="/web-email">Websites and email as visitors see them</a></p>
+  <p><a class="tap" href="/managed-services/order">Managed services as visitors see them</a></p>
 </AdminPage>
 
 <style>

@@ -43,6 +43,8 @@ Why not WordPress: this site is mostly fixed pages, so a static site is faster, 
 | `/` | `home.html` | Book a firewall health check |
 | `/services` | `services.html` | Ask for a quote |
 | `/managed-services` | `managed-services.html` | Ask about a plan |
+| `/managed-services/order` | none, asked for by Bassem on 30 December 2026 | Order and pay, or send a request |
+| `/bill/…` | none, asked for by Bassem on 30 December 2026 | Pay online |
 | `/noc-monitoring` | `noc-monitoring.html` | Ask about monitoring |
 | `/web-email` | none, asked for by Bassem on 28 December 2026 | Send a request |
 | `/it-partners` | `it-partners.html` | Request engineering hours |

@@ -7,18 +7,23 @@ import CableSteps from '../components/CableSteps.astro';
 import Features from '../components/Features.astro';
 import Hero from '../components/Hero.astro';
 import OfferedPackages from '../components/OfferedPackages.astro';
+import RequestDetails from '../components/RequestDetails.astro';
 import WebEmailDrawing from '../components/WebEmailDrawing.astro';
-import { addRequest, checkRequest, domainChoices, isSecurity, markRequestEmailed, offers, priceLines, readRequest, requestCode, requestLimits, serviceOf, type RequestProblem } from '../hosting/services';
+import { checkRequest, domainChoices, isSecurity, offers, priceLines, readRequest, requestLimits, serviceOf, type Package, type RequestProblem } from '../hosting/services';
+import { canOrder, orderPrice, send, waysToPay } from '../hosting/order';
 import { fill, locales, withCompany } from '../i18n';
 import Base from '../layouts/Base.astro';
-import { tellTeamNewRequest } from '../support/notify';
 import { sender } from '../support/sender';
 
 export const prerender = false;
 const locale = 'en';
 const text = locales[locale].webEmail;
 const { form: words } = text;
-const { packages } = await offers(env.DB);
+const { packages: all, pay } = await offers(env.DB);
+const packages = all.filter(({ id }) => serviceOf(id) !== 'network');
+const ways = await waysToPay(env.DB, env.OTP_KEY, Astro.locals.user);
+const order = (item: Package) => canOrder(item, pay, ways);
+const orderable = packages.some(order);
 const of = (service: 'web' | 'email') => packages.filter(({ id }) => serviceOf(id) === service && !isSecurity(id));
 const [web, email] = [of('web'), of('email')];
 const security = {
@@ -42,23 +47,19 @@ if (Astro.request.method === 'POST' && open) {
   values = readRequest(form);
   const check = checkRequest(values, packages);
   problems = check.problems;
+  const ordering = form.get('action') === 'order';
+  const price = ordering ? orderPrice(check.packages, order) : null;
   // Hidden from people. Bots that fill in every field give themselves away.
   if (problems.length || form.get('website')) problem = words.check;
+  else if (ordering && !price) problem = words.noPrice;
   else if (await tooManyTries(env.DB, `request ${Astro.clientAddress}`, 5)) problem = words.slow;
   else {
-    const saved = await addRequest(env.DB, values, check.wanted);
-    if (await tellTeamNewRequest(sender(Astro.url), saved)) await markRequestEmailed(env.DB, saved.id);
-    return Astro.redirect(`/web-email?sent=${requestCode(saved.id)}`, 303);
+    const next = await send(env.DB, sender(Astro.url), { values, wanted: check.wanted, kind: 'hosting', price });
+    return Astro.redirect('bill' in next ? next.bill : `/web-email?sent=${next.sent}`, 303);
   }
 }
 const wrong = (name: RequestProblem) => (problems.includes(name) ? words.problems[name] : '');
 const first = problems[0];
-const details = [
-  { name: 'name', label: words.name, type: 'text', autocomplete: 'name', max: requestLimits.name, hint: '', required: true },
-  { name: 'company', label: words.company, type: 'text', autocomplete: 'organization', max: requestLimits.company, hint: '', required: false },
-  { name: 'email', label: words.emailAddress, type: 'email', autocomplete: 'email', max: requestLimits.email, hint: '', required: true },
-  { name: 'phone', label: words.phone, type: 'tel', autocomplete: 'tel', max: requestLimits.phone, hint: words.phoneHint, required: true },
-] as const;
 ---
 
 <Base locale={locale} title={withCompany(text.title)} description={text.description} tone="aqua">
@@ -120,9 +121,9 @@ const details = [
         </section>
         <section class="wrap section" id="request">
           <h2>{words.heading}</h2>
-          <p class="lead intro">{words.text}</p>
+          <p class="lead intro">{orderable ? words.textOrder : words.text}</p>
           {problem && <p class="message" role="alert">{problem}</p>}
-          <form class="form" method="post" action="/web-email#request">
+          <form class="form parts" method="post" action="/web-email#request">
             <fieldset aria-describedby="wanted-problem">
               <legend>{words.need}</legend>
               <p id="wanted-problem" class="wrong">{wrong('wanted')}</p>
@@ -162,29 +163,11 @@ const details = [
                 <p id="domain-help" class="hint">{wrong('domain-name') ? <strong class="wrong">{wrong('domain-name')}</strong> : words.domainHint}</p>
               </div>
             </fieldset>
-            <fieldset>
-              <legend>{words.you}</legend>
-              {details.map(({ name, label, type, autocomplete, max, hint, required }) => {
-                const mistake = name === 'company' ? '' : wrong(name);
-                return (
-                  <div class="field">
-                    <label for={name}>{label}</label>
-                    <input id={name} name={name} type={type} autocomplete={autocomplete} maxlength={max} required={required} value={values[name]} aria-invalid={mistake ? 'true' : undefined} aria-describedby={`${name}-help`} autofocus={first === name} />
-                    <p id={`${name}-help`} class="hint">{mistake ? <strong class="wrong">{mistake}</strong> : hint}</p>
-                  </div>
-                );
-              })}
-              <div class="field">
-                <label for="notes">{words.notes}</label>
-                <textarea id="notes" name="notes" rows="5" maxlength={requestLimits.notes} aria-describedby="notes-help">{values.notes}</textarea>
-                <p id="notes-help" class="hint">{words.notesHint}</p>
-              </div>
-            </fieldset>
-            <div hidden>
-              <label for="website">{words.trap}</label>
-              <input id="website" name="website" tabindex="-1" autocomplete="off" />
+            <RequestDetails locale={locale} values={values} problems={problems} notesHint={words.notesHint} />
+            <div class="row">
+              {orderable && <button class="push" name="action" value="order">{words.order}</button>}
+              <button class:list={['push', { quiet: orderable }]} name="action" value="request">{words.button}</button>
             </div>
-            <button class="push">{words.button}</button>
           </form>
         </section>
       </Fragment>
@@ -212,24 +195,5 @@ const details = [
   .message {
     max-width: 620px;
     margin-block-end: 24px;
-  }
-  .form {
-    max-width: 620px;
-    gap: 32px;
-  }
-  fieldset {
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-  legend {
-    margin-block-end: 14px;
-    padding: 0;
-    font-size: var(--size-h3);
-    font-weight: 700;
   }
 </style>

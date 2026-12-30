@@ -112,18 +112,20 @@ export const sessionMinutes = 60;
 /** Opens a payment page. The same request key always gives the same page. No name, email or phone number is sent. */
 export const createSession = (
   gateway: Gateway,
-  { code, title, amount, returnTo }: { code: string; title: string; amount: number; returnTo: string },
+  { code, title, description, amount, currency, returnTo }: { code: string; title: string; description: string; amount: number; currency: 'EGP' | 'USD'; returnTo: string },
   requestKey: string,
 ) =>
   call<Session>(
     gateway,
     '/checkout/sessions',
     {
+      // A price in USD is shown in USD, and the card is charged in EGP at the rate XPay shows.
+      currency,
       afterCompletion: { type: 'redirect', redirect: { url: returnTo } },
       lineItems: [
-        { priceData: { currency: 'EGP', unitAmount: amount * 100, productData: { name: title, description: `Booking ${code}` } }, quantity: 1 },
+        { priceData: { currency, unitAmount: amount * 100, productData: { name: title, description } }, quantity: 1 },
       ],
-      // The student pays the price on the course page, whatever the defaults of the XPay account are.
+      // The visitor pays the price shown on this site, whatever the defaults of the XPay account are.
       feeConfig: { feesPassThrough: false, vatCollectionEnabled: false },
       metadata: { order: code },
       locale: 'en',

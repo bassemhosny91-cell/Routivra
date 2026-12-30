@@ -11,6 +11,8 @@ import { otpKey } from '../academy/otp.ts';
 import type { Db, User } from '../academy/types.ts';
 import * as card from './card.ts';
 import { findXpay, payOnline, savedXpay, saveXpay, switchXpay, type XpaySettings } from './settings.ts';
+import { addBill, billById, billByToken, billCode, cancelBill, confirmBill, reportBill } from '../hosting/bills.ts';
+import { tellPaidBills } from '../hosting/order.ts';
 import { apiUrl, checkAccount, isFromXpay, isPayPage, keyMode, payPages, type Session } from './xpay.ts';
 
 const server = process.env.TEST_DATABASE_URL ?? 'mysql://routivra:practice@127.0.0.1:3306';
@@ -58,7 +60,7 @@ globalThis.fetch = async (input, init) => {
     const same = byKey.get(headers['Idempotency-Key']!);
     if (same) return Response.json(same);
     const made: Session = {
-      id: `cs_live_${sessions.size + 1}`, status: 'open', paymentStatus: 'unpaid', currency: 'EGP', livemode: true, metadata: body.metadata,
+      id: `cs_live_${sessions.size + 1}`, status: 'open', paymentStatus: 'unpaid', currency: body.currency, livemode: true, metadata: body.metadata,
       amountTotal: body.lineItems[0].priceData.unitAmount, url: `https://checkout.xpay.app/c/cs_live_${sessions.size + 1}`, paymentIntent: null,
     };
     sessions.set(made.id, made);
@@ -196,7 +198,7 @@ test('a payment confirms the booking once, and only after XPay says so', needsDb
   assert.equal(await courses.ownsCourse(db, mona, course.id), true);
 
   // The admin takes the access away. A repeated message must not open it again.
-  await admin.decideOrder(db, form({ id: payment!.order_id, decision: 'undo' }));
+  await admin.decideOrder(db, form({ id: payment!.order_id!, decision: 'undo' }));
   assert.equal(await card.settle(db, sessions.get(id)!), 'paid');
   assert.equal(await stateOf(db, code), 'reported');
   assert.deepEqual((await rows(db)).map(({ status, attention, payment_intent }) => [status, attention, payment_intent]), [['paid', '', 'pi_live_1']]);
@@ -247,12 +249,12 @@ test('cancelling closes the payment page, unless it was paid a moment ago', need
   const [mona, omar] = [await student('mona'), await student('omar')];
   const first = await book(mona);
   const id = idOf(await start(db, settings, mona, first));
-  await card.closePages(db, settings, (await rows(db))[0]!.order_id);
+  await card.closePages(db, settings, (await rows(db))[0]!.order_id!);
   assert.equal(sessions.get(id)!.status, 'expired');
   assert.equal((await rows(db))[0]!.status, 'ended');
   const second = await book(omar);
   pay(sessions.get(idOf(await start(db, settings, omar, second)))!);
-  await card.closePages(db, settings, (await rows(db))[1]!.order_id);
+  await card.closePages(db, settings, (await rows(db))[1]!.order_id!);
   assert.equal(await courses.cancelOrder(db, omar, second), false);
   assert.equal(await stateOf(db, second), 'confirmed');
 });
@@ -354,4 +356,62 @@ test('an old page is closed before a new one opens', needsDb, async () => {
   assert.equal(sessions.get(first)!.status, 'expired');
   // Other keys were saved since, so the open page is not used again.
   assert.notEqual(idOf(await start(db, { ...settings, savedAt: Date.now() + 1 }, mona, code)), second);
+});
+
+test('a bill is paid once, in its own currency, and announced once', needsDb, async () => {
+  const { db, settings } = await shop();
+  const make = (currency: 'USD' | 'EGP') => addBill(db, { name: 'N', company: 'C', email: 'n@example.com', details: 'Website', currency, amount: 250, request_id: null });
+  const open = (bill: Awaited<ReturnType<typeof make>>, now?: number) => card.startBillPayment(db, settings, bill, 'ROUTIVRA', 'https://routivra.org/back', now);
+  const bill = await make('USD');
+  assert.equal((await billByToken(db, bill.token))?.id, bill.id);
+  assert.equal(await billByToken(db, "' OR 1=1"), null);
+  const pages = await Promise.all([open(bill), open(bill), open(bill)]);
+  assert.equal(new Set(pages.map(idOf)).size, 1, 'one page');
+  const sent = calls.find(({ path }) => path === '/checkout/sessions')!.body;
+  assert.deepEqual([sent.currency, sent.lineItems[0].priceData.unitAmount, sent.metadata.order], ['USD', 25000, billCode(bill.id)]);
+  assert.ok(!JSON.stringify(sent).includes('example.com'), 'no personal details');
+  const session = sessions.get(idOf(pages[0]!))!;
+  await card.settle(db, pay({ ...session, currency: 'EGP' }));
+  assert.equal((await billById(db, bill.id))?.status, 'waiting', 'EGP 250 does not pay USD 250');
+  assert.equal((await rows(db))[0]!.attention, 'amount');
+
+  const second = await make('EGP');
+  const right = sessions.get(idOf(await open(second)))!;
+  await card.settle(db, pay(right));
+  await card.settle(db, right);
+  assert.equal((await billById(db, second.id))?.status, 'paid');
+  assert.deepEqual(await open((await billById(db, second.id))!), { problem: 'closed' });
+  const mails: string[] = [];
+  let works = false;
+  const sender = { send: async ({ to }: { to: string }) => (mails.push(to), works), team: 'team@example.com', company: 'ROUTIVRA', origin: 'https://routivra.org' };
+  await tellPaidBills(db, sender);
+  works = true;
+  await Promise.all([tellPaidBills(db, sender), tellPaidBills(db, sender)]);
+  await tellPaidBills(db, sender);
+  assert.deepEqual(mails, ['team@example.com', 'team@example.com', 'n@example.com'], 'tried again after a failed email, then once');
+
+  const third = await make('EGP');
+  const late = sessions.get(idOf(await open(third)))!;
+  assert.equal(await reportBill(db, third.id, 'REF'), true);
+  assert.equal(await reportBill(db, third.id, 'REF2'), false);
+  assert.equal(await cancelBill(db, third.id), true);
+  assert.equal(await confirmBill(db, third.id), false, 'cancelled bills cannot be confirmed');
+  await card.settle(db, pay(late));
+  assert.equal((await billById(db, third.id))?.status, 'cancelled');
+  assert.deepEqual((await card.adminPayments(db, 'bill_id')).get(third.id)?.map(({ attention }) => attention), ['closed']);
+  assert.equal((await card.adminPayments(db)).size, 0, 'bills are not mixed with bookings');
+});
+
+test('the tables for bills keep earlier payments', needsDb, async () => {
+  const name = `routivra_pay_${process.pid}_old`;
+  await root!.query(`CREATE DATABASE ${name}`);
+  const before = openDatabase(`${server}/${name}`, Object.fromEntries(Object.entries(files).filter(([file]) => file < '0007')));
+  const user = (await auth.createStudent(before, { email: 'a@example.com', name: 'a', phone: '1', password: 'a long password' }))!;
+  const { id } = await before.prepare("INSERT INTO orders (code, user_id, course_id, amount_egp, status, created_at, hold_until) VALUES ('RA-OLD', ?, 1, 500, 'confirmed', 1, 1)").bind(user.id).run();
+  await before.prepare("INSERT INTO card_payments (order_id, live, request_key, amount_egp, status, created_at) VALUES (?, 1, 'k', 500, 'paid', 1)").bind(id).run();
+  await before.close();
+  const db = openDatabase(`${server}/${name}`, files);
+  opened.push({ name, close: db.close });
+  const [old] = await rows(db);
+  assert.deepEqual([old!.order_id, old!.bill_id, old!.amount_egp, old!.currency, old!.status], [id, null, 500, 'EGP', 'paid']);
 });

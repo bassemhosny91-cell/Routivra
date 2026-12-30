@@ -1,6 +1,7 @@
 import { site } from './config/site';
 import about from './content/en/about.json';
 import academy from './content/en/academy.json';
+import bill from './content/en/bill.json';
 import common from './content/en/common.json';
 import contact from './content/en/contact.json';
 import home from './content/en/home.json';
@@ -30,6 +31,7 @@ export const locales = {
     nocMonitoring,
     itPartners,
     webEmail,
+    bill,
     academy,
     student,
     support,

@@ -1,7 +1,7 @@
 /** Client accounts and support tickets. The rules for each package are checked here, not only on the page. */
 import { createStudent } from '../academy/auth.ts';
 import type { Db, Queries, User } from '../academy/types.ts';
-import { allPackages, serviceOf, services, supported } from '../hosting/services.ts';
+import { allPackages, serviceOf, supported } from '../hosting/services.ts';
 
 export const packages = ['noc', 'essential', 'professional', 'enterprise'] as const;
 export type Package = (typeof packages)[number];
@@ -124,7 +124,7 @@ export async function setClient(db: Db, userId: number, chosen: { network?: stri
     if (!before) return null;
     await db.prepare('UPDATE clients SET package = ?, status = ? WHERE user_id = ?').bind(network, status, userId).run();
     await db.prepare('DELETE FROM client_services WHERE user_id = ?').bind(userId).run();
-    for (const service of services)
+    for (const service of ['web', 'email'] as const)
       if (extra[service])
         await db.prepare('INSERT INTO client_services (user_id, service, package) VALUES (?, ?, ?)').bind(userId, service, extra[service]).run();
     return before;

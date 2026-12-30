@@ -1,0 +1,166 @@
+---
+/** A bill, open to whoever has its secret link. */
+import '../../styles/forms.css';
+import { tooManyTries } from '../../academy/auth';
+import { env } from '../../academy/env';
+import { notFound } from '../../academy/links';
+import { billByToken, billCode, billPath, reportBill, showAmount } from '../../hosting/bills';
+import { tellPaidBills, waysToPay } from '../../hosting/order';
+import { fill, locales, withCompany } from '../../i18n';
+import Base from '../../layouts/Base.astro';
+import { closePages, currentPayment, refresh, startBillPayment } from '../../payments/card';
+import { savedXpay } from '../../payments/settings';
+import { payPages } from '../../payments/xpay';
+import { tellTeamReported } from '../../support/notify';
+import { sender } from '../../support/sender';
+
+export const prerender = false;
+const locale = 'en';
+const { bill: text, student } = locales[locale];
+const { order: words } = student;
+const token = Astro.params.token!;
+let bill = await billByToken(env.DB, token);
+if (!bill) return notFound();
+const here = billPath(bill);
+const mail = sender(Astro.url);
+const ways = await waysToPay(env.DB, env.OTP_KEY, Astro.locals.user);
+const xpay = await savedXpay(env.DB, env.OTP_KEY);
+if (ways.xpay) Astro.locals.payPages = payPages(ways.xpay);
+
+let problem = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  if (await tooManyTries(env.DB, `bill ${bill.id}`, 20)) problem = text.problems.slow;
+  else if (form.get('action') === 'pay') {
+    const started = ways.xpay
+      ? await startBillPayment(env.DB, ways.xpay, bill, mail.company, `${mail.origin}${here}?paid=check`)
+      : { problem: 'closed' as const };
+    if ('url' in started) return Astro.redirect(started.url, 303);
+    problem = text.problems[started.problem];
+  } else {
+    const reference = String(form.get('reference') ?? '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    if (reference) {
+      await closePages(env.DB, xpay, bill.id, 'bill_id');
+      if (await reportBill(env.DB, bill.id, reference)) await tellTeamReported(mail, { ...bill, payment_ref: reference });
+      return Astro.redirect(here, 303);
+    }
+    problem = text.problems.reference;
+  }
+}
+
+let payment = await currentPayment(env.DB, bill.id, 'bill_id');
+const back = Astro.url.searchParams.get('paid') === 'check';
+if (back && xpay && (payment?.status === 'open' || payment?.status === 'pending')) {
+  if ((await refresh(env.DB, xpay, payment)) === 'paid') await tellPaidBills(env.DB, mail);
+  [bill, payment] = [(await billByToken(env.DB, token))!, await currentPayment(env.DB, bill.id, 'bill_id')];
+}
+const code = billCode(bill.id);
+const amount = showAmount(bill, locale);
+const { status } = bill;
+const pending = status === 'waiting' && payment?.status === 'pending';
+const received = status === 'waiting' && payment?.status === 'paid';
+const payable = status === 'waiting' && !pending && !received;
+const instapay = bill.currency === 'EGP' ? ways.instapay : null;
+---
+
+<Base locale={locale} title={withCompany(fill(text.title, { code }))} description={withCompany(text.description)} tone="aqua">
+  <div slot="hero" class="wrap hero">
+    <h1>{fill(text.heading, { code })}</h1>
+    <p class="lead">{fill(text.for, { client: bill.company || bill.name })}</p>
+  </div>
+  <div class="wrap band-section stack">
+    {status === 'paid' && <p class="message good">{text.paid}</p>}
+    {status === 'reported' && <p class="message good">{text.reported} {words.yourReference} {bill.payment_ref}</p>}
+    {status === 'cancelled' && <p class="message">{text.cancelled}</p>}
+    {received && <p class="message">{text.received}</p>}
+    <div class="details">
+      <p class="lines">{bill.details}</p>
+      <p class="total">{text.total}: <strong>{amount}</strong></p>
+    </div>
+    {problem && <p class="message" role="alert" id="problem">{problem}</p>}
+    {
+      pending && (
+        <Fragment>
+          <p class="message">{text.pending}</p>
+          <a class="push button" href={payment!.url} rel="noreferrer">{words.online.number}</a>
+          <a class="tap" href={`${here}?paid=check`}>{words.online.check}</a>
+        </Fragment>
+      )
+    }
+    {
+      payable && (
+        <Fragment>
+          <p>{text.after} <a href="/refunds">{text.refunds}</a></p>
+          {ways.xpay && (
+            <Fragment>
+              <h2>{words.online.heading}</h2>
+              {!ways.xpay.live && <p class="message">{words.online.test}</p>}
+              {back && payment && <p class="message">{words.online.checking} <a href={`${here}?paid=check`}>{words.online.check}</a></p>}
+              <p>{text.text} {bill.currency === 'USD' && text.dollars}</p>
+              <form method="post" action={here}>
+                <button class="push" name="action" value="pay">{payment ? words.online.again : fill(text.button, { amount })}</button>
+              </form>
+            </Fragment>
+          )}
+          {instapay && (
+            <Fragment>
+              <h2>{words.steps}</h2>
+              <ol>{text.instapay.map((step) => <li>{fill(step, { amount, code })}</li>)}</ol>
+              <a class="push button" href={instapay} rel="noreferrer" target="_blank">{words.pay}</a>
+              <p class="hint">{words.egyptOnly}</p>
+              <form class="form" method="post" action={here}>
+                <div class="field">
+                  <label for="reference">{words.reference}</label>
+                  <input id="reference" name="reference" type="text" required maxlength="80" autocomplete="off" />
+                </div>
+                <button class="push quiet">{words.report}</button>
+              </form>
+            </Fragment>
+          )}
+          {!ways.xpay && !instapay && <p class="message">{text.closed}</p>}
+        </Fragment>
+      )
+    }
+    {status !== 'cancelled' && <p class="hint">{text.keep}</p>}
+    <a class="tap" href="/contact">{text.contact}</a>
+  </div>
+</Base>
+
+<style>
+  .hero {
+    padding-block: 48px 56px;
+  }
+  .lead {
+    margin-block-start: 12px;
+    overflow-wrap: anywhere;
+  }
+  h2 {
+    margin-block-start: 12px;
+  }
+  .details {
+    width: 100%;
+    max-width: 720px;
+    padding-block-start: 18px;
+    border-block-start: var(--cable) solid var(--navy);
+  }
+  .lines {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  .total {
+    margin-block-start: 14px;
+    font-size: var(--size-lead);
+  }
+  ol {
+    margin: 0;
+    padding-inline-start: 24px;
+  }
+  li {
+    margin-block-end: 8px;
+  }
+  .button {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+  }
+</style>

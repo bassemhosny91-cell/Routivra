@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { after, test } from 'node:test';
 import mysql from 'mysql2/promise';
 import { openDatabase } from '../academy/database.ts';
+import { startPrice } from './bills.ts';
 import * as hosting from './services.ts';
 
 const server = process.env.TEST_DATABASE_URL ?? 'mysql://routivra:practice@127.0.0.1:3306';
@@ -36,8 +37,9 @@ const adminForm = (packages: hosting.Package[], changes: Record<string, string>)
 test('the admin sets numbers, prices and what visitors see', needsDb, async () => {
   const db = await newDb();
   const start = await hosting.offers(db);
-  assert.deepEqual(start.on, { web: true, email: true });
-  assert.equal(start.packages.length, 10);
+  assert.deepEqual(start.on, { web: true, email: true, network: true });
+  assert.deepEqual(start.pay, { web: true, email: true, network: true });
+  assert.equal(start.packages.length, 14);
   assert.ok(start.packages.every((item) => item.once_price === null && item.month_price === null && item.mailboxes === null));
   const all = await hosting.allPackages(db);
   assert.equal(await hosting.saveService(db, 'email', adminForm(all, { 'email-1.mailboxes': '5', 'email-1.storage_gb': '50', 'email-1.month_price': '12' })), null);
@@ -51,8 +53,9 @@ test('the admin sets numbers, prices and what visitors see', needsDb, async () =
   off.delete('on');
   await hosting.saveService(db, 'web', off);
   const now = await hosting.offers(db);
-  assert.deepEqual(now.on, { web: false, email: true });
-  assert.ok(now.packages.length === 5 && now.packages.every(({ id }) => id.startsWith('email-')));
+  assert.deepEqual(now.on, { web: false, email: true, network: true });
+  assert.equal(now.pay.web, false);
+  assert.ok(now.packages.length === 9 && now.packages.every(({ id }) => !id.startsWith('web-')));
 });
 
 const good = { name: 'N', email: 'n@example.com', phone: '+100 000 0000', web: 'web-l2', 'web-security': 'yes', domain: 'have', 'domain-name': 'Example.com' };
@@ -60,7 +63,7 @@ const offered = ['web-l2', 'web-security', 'email-1'].map((id) => ({ id, name: i
 
 test('a request is checked against what is offered now', () => {
   const check = (change: Record<string, string>) => hosting.checkRequest(hosting.readRequest(form({ ...good, ...change })), offered);
-  assert.deepEqual(check({}), { problems: [], wanted: 'web-l2, web-security' });
+  assert.deepEqual(check({}), { problems: [], wanted: 'web-l2, web-security', packages: [offered[0], offered[1]] });
   assert.deepEqual(check({ name: ' ', email: 'x', phone: '1' }).problems, ['name', 'email', 'phone']);
   assert.deepEqual(check({ web: 'web-l3' }).problems, ['wanted']);
   assert.deepEqual(check({ web: '', 'web-security': '' }).problems, ['wanted']);
@@ -78,4 +81,14 @@ test('requests are saved, followed and only deleted when closed', needsDb, async
   assert.equal(await hosting.setRequest(db, saved.id, 'closed'), true);
   assert.equal(await hosting.deleteRequest(db, saved.id), true);
   assert.equal((await hosting.allRequests(db)).length, 0);
+});
+
+test('an order costs the one-time price and the first month', () => {
+  const item = (change: Partial<hosting.Package>) => ({ id: 'web-l1', name: 'L1', currency: 'EGP', once_price: null, month_price: null, covers: '', ...change }) as hosting.Package;
+  assert.deepEqual(startPrice([item({ once_price: 5000, month_price: 700, covers: '5 pages' }), item({ name: 'WAF', month_price: 300 })]), {
+    currency: 'EGP', amount: 6000, details: 'L1 (5 pages), one time: EGP 5,000\nL1 (5 pages), first month: EGP 700\nWAF, first month: EGP 300',
+  });
+  assert.equal(startPrice([]), null);
+  assert.equal(startPrice([item({ once_price: 1 }), item({})]), null, 'one without a price');
+  assert.equal(startPrice([item({ once_price: 1 }), item({ once_price: 1, currency: 'USD' })]), null, 'two currencies');
 });

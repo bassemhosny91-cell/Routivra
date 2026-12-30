@@ -1,0 +1,120 @@
+---
+import '../../styles/forms.css';
+import { tooManyTries } from '../../academy/auth';
+import { env } from '../../academy/env';
+import Button from '../../components/Button.astro';
+import Hero from '../../components/Hero.astro';
+import RequestDetails from '../../components/RequestDetails.astro';
+import { contactLink } from '../../config/topics';
+import { canOrder, orderPrice, send, waysToPay } from '../../hosting/order';
+import { checkRequest, offers, priceLines, readRequest, serviceOf, type Package, type RequestProblem } from '../../hosting/services';
+import { fill, locales, withCompany } from '../../i18n';
+import Base from '../../layouts/Base.astro';
+import { sender } from '../../support/sender';
+
+export const prerender = false;
+const locale = 'en';
+const { managedServices, webEmail, shared } = locales[locale];
+const text = managedServices.order;
+const { form: words, levels, sent: sentText } = webEmail;
+const { packages: all, pay } = await offers(env.DB);
+const plans = all.filter(({ id }) => serviceOf(id) === 'network');
+const ways = await waysToPay(env.DB, env.OTP_KEY, Astro.locals.user);
+const order = (item: Package) => canOrder(item, pay, ways);
+const orderable = plans.some(order);
+const scope = (id: string) => shared.plans.items.find((plan) => `network-${plan.id}` === id)?.scope;
+
+const sent = /^RQ-\d{4,9}$/.exec(Astro.url.searchParams.get('sent') ?? '')?.[0];
+let values = readRequest(new FormData());
+let problem = '';
+let problems: RequestProblem[] = [];
+if (Astro.request.method === 'POST' && plans.length) {
+  const form = await Astro.request.formData();
+  values = readRequest(form);
+  const check = checkRequest(values, plans);
+  problems = check.problems;
+  const ordering = form.get('action') === 'order';
+  const price = ordering ? orderPrice(check.packages, order) : null;
+  // Hidden from people. Bots that fill in every field give themselves away.
+  if (problems.length || form.get('website')) problem = words.check;
+  else if (ordering && !price) problem = text.noPrice;
+  else if (await tooManyTries(env.DB, `request ${Astro.clientAddress}`, 5)) problem = words.slow;
+  else {
+    const next = await send(env.DB, sender(Astro.url), { values, wanted: check.wanted, kind: 'network', price });
+    return Astro.redirect('bill' in next ? next.bill : `/managed-services/order?sent=${next.sent}`, 303);
+  }
+}
+---
+
+<Base locale={locale} title={withCompany(text.title)} description={text.description} tone="yellow">
+  <Hero slot="hero" heading={sent ? sentText.heading : text.heading} text={sent ? fill(sentText.text, { code: sent }) : plans.length ? text.text : text.closed}>
+    {sent ? (
+      <Button slot="actions" href="/managed-services" look="navy">{text.back}</Button>
+    ) : (
+      !plans.length && <Button slot="actions" href={contactLink('monthly-plan')} look="navy">{text.contact}</Button>
+    )}
+  </Hero>
+  {
+    !sent && plans.length > 0 && (
+      <section class="wrap section" id="request">
+        <h2>{text.formHeading}</h2>
+        <p class="lead intro">{orderable ? text.both : text.request}</p>
+        {problem && <p class="message" role="alert">{problem}</p>}
+        <form class="form parts" method="post" action="/managed-services/order#request">
+          <fieldset aria-describedby="wanted-problem">
+            <legend>{text.need}</legend>
+            <p id="wanted-problem" class="wrong">{problems.includes('wanted') && text.wanted}</p>
+            {plans.map((item) => (
+              <label class="plan">
+                <input type="radio" name="network" value={item.id} required checked={values.network === item.id} />
+                <span>
+                  <strong>{item.name}</strong>
+                  <span>{scope(item.id)}</span>
+                  <b>{priceLines(item, levels, locale).join(', ')}</b>
+                  {item.covers && <span class="hint">{fill(text.covers, { covers: item.covers })}</span>}
+                </span>
+              </label>
+            ))}
+          </fieldset>
+          <RequestDetails locale={locale} values={values} problems={problems} notesHint={text.notesHint} />
+          <div class="row">
+            {orderable && <button class="push" name="action" value="order">{words.order}</button>}
+            <button class:list={['push', { quiet: orderable }]} name="action" value="request">{words.button}</button>
+          </div>
+        </form>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .intro {
+    max-width: 40em;
+    margin-block-end: 28px;
+  }
+  .message {
+    max-width: 620px;
+    margin-block-end: 24px;
+  }
+  .plan {
+    display: flex;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 2px solid var(--navy);
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+  .plan:has(:checked) {
+    background: #e8f7f8;
+  }
+  .plan input {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    margin: 3px 0 0;
+    accent-color: var(--navy);
+  }
+  .plan span > * {
+    display: block;
+  }
+</style>

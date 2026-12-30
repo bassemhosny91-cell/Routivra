@@ -92,7 +92,7 @@ const standardPrice =
                 (import.meta.env.DEV ? (
                   <ToConfirm name="Standard NOC price and device limit" />
                 ) : (
-                  shared.plans.askPrice
+                  <span class="ask-price">{shared.plans.askPrice}</span>
                 ))
             }
           </p>

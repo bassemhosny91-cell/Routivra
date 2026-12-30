@@ -1,0 +1,34 @@
+{
+  "title": "Bill {code} | {company}",
+  "description": "A bill from {company}.",
+  "heading": "Bill {code}",
+  "for": "For {client}",
+  "total": "Total",
+  "dollars": "The price is in USD. Your card is charged in EGP, and XPay shows the exact amount before you pay.",
+  "after": "After your payment, we contact you to agree the details and the start date. A monthly service is paid one month at a time. Nothing is charged automatically.",
+  "refunds": "Refund policy",
+  "text": "You pay on XPay’s secure page. We never see your card details.",
+  "button": "Pay {amount} online",
+  "pending": "We are waiting for your payment. Pay with the number that XPay gave you. Please don’t pay another way.",
+  "received": "We received a payment for this bill and are checking it. Please don’t pay again. We will contact you.",
+  "instapay": [
+    "Open the InstaPay link and send exactly {amount}.",
+    "Write the bill number {code} in the InstaPay note.",
+    "Come back here and enter the InstaPay reference number."
+  ],
+  "closed": "This bill cannot be paid online at the moment. Please contact us.",
+  "reported": "Thank you. We are checking your payment, and we will email you when it is confirmed.",
+  "paid": "This bill is paid. Thank you. We will contact you about the next steps.",
+  "cancelled": "This bill was cancelled. Please don’t pay it.",
+  "keep": "Keep the address of this page to come back to your bill. Anyone who has it can see the bill.",
+  "contact": "Contact us",
+  "problems": {
+    "closed": "This bill can no longer be paid.",
+    "lost": "This bill can no longer be paid.",
+    "pending": "There is already a payment waiting for this bill.",
+    "busy": "The payment page is still opening. Try again in a few seconds.",
+    "unreachable": "The payment page did not open, and nothing was charged. Try again in a few minutes, or contact us.",
+    "reference": "Enter the reference number from InstaPay.",
+    "slow": "Too many tries. Please wait 15 minutes."
+  }
+}

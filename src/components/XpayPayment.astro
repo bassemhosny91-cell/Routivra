@@ -1,0 +1,42 @@
+---
+/** For the admin: what happened with one XPay payment of a booking or a bill. */
+import type { CardPayment } from '../payments/card';
+
+interface Props {
+  payment: CardPayment;
+  /** The booking or bill, for screen readers. */
+  code: string;
+}
+const { payment, code } = Astro.props;
+const thing = payment.bill_id ? 'bill' : 'booking';
+const states = { new: '', ended: '', open: 'The XPay page was opened, but not paid.', pending: 'Will pay later with a number from XPay.', paid: 'Paid with XPay.' };
+const attention = {
+  amount: `Paid with XPay, but the amount or ${thing} does not match. Compare it in the XPay dashboard before you confirm.`,
+  twice: `Paid again with XPay after the ${thing} was already ${payment.bill_id ? 'paid' : 'confirmed'}. Refund one payment in the XPay dashboard.`,
+  closed: `Paid with XPay after the ${thing} was cancelled${payment.bill_id ? '. Refund it in the XPay dashboard, or contact the client.' : ' or rejected. Refund it in the XPay dashboard, or contact the student.'}`,
+  test: 'Paid with a test card, so no money arrived. Access was not opened.',
+};
+---
+
+<form method="post" id={`payment-${payment.id}`}>
+  <p class={payment.attention ? 'message' : undefined}>
+    {!payment.live && <strong>Test, no real money. </strong>}
+    {payment.attention ? attention[payment.attention] : states[payment.status]}
+    {payment.payment_intent && <span class="code"> {payment.payment_intent}</span>}
+  </p>
+  <input type="hidden" name="payment" value={payment.id} />
+  {(payment.status === 'open' || payment.status === 'pending') && <button class="push quiet" name="decision" value="ask" aria-label={`Check ${code} with XPay`}>Check with XPay</button>}
+  {payment.attention && <button class="push quiet" name="decision" value="solved" aria-label={`Remove the note on ${code}`}>Solved, remove this note</button>}
+</form>
+
+<style>
+  form {
+    display: grid;
+    justify-items: start;
+    gap: 8px;
+    margin-block-start: 8px;
+  }
+  .code {
+    overflow-wrap: anywhere;
+  }
+</style>
