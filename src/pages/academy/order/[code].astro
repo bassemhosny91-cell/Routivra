@@ -1,6 +1,6 @@
 ---
 import { env } from '../../../academy/env';
-import { cancelOrder, getSetting, reportPayment, seatIsLost, studentOrder } from '../../../academy/courses';
+import { cancelOrder, findInstapay, reportPayment, seatIsLost, studentOrder } from '../../../academy/courses';
 import { showDate, showMoment, showPrice } from '../../../academy/format';
 import { loginFirst, notFound } from '../../../academy/links';
 import { contactLink } from '../../../config/topics';
@@ -58,7 +58,10 @@ if (back && xpay && (payment?.status === 'open' || payment?.status === 'pending'
 }
 
 const { status } = order;
-const link = status === 'waiting' ? await getSetting(env.DB, 'instapay_link') : null;
+const instapay = await findInstapay(env.DB);
+const link = instapay.offSince ? null : instapay.link;
+// Someone who booked while InstaPay was on may have paid just before it was switched off.
+const mayHavePaid = instapay.link !== null && instapay.offSince !== null && order.created_at < instapay.offSince;
 const lost = seatIsLost(order);
 const amount = showPrice(order.amount_egp);
 const held = order.date_id !== null && order.hold_until > Date.now();
@@ -158,7 +161,8 @@ const received = status === 'waiting' && payment?.status === 'paid';
             !online && <p class="message">{text.closed}</p>
           )}
           {!lost && held && (link || online) && <p>{fill(text.held, { time: showMoment(order.hold_until, locale) })}</p>}
-          {(link || lost || !online) && (
+          {!lost && mayHavePaid && <p>{text.instapayOff}</p>}
+          {(link || lost || mayHavePaid || !online) && (
             <form class="form" method="post" action={here}>
               <div class="field">
                 <label for="reference">{text.reference}</label>

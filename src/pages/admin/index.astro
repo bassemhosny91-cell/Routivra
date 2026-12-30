@@ -1,7 +1,7 @@
 ---
 import { env } from '../../academy/env';
 import { adminOrders, decideOrder, type Result } from '../../academy/admin';
-import { getSetting } from '../../academy/courses';
+import { openInstapay } from '../../academy/courses';
 import { showDate, showMoment, showPrice } from '../../academy/format';
 import AdminPage from '../../layouts/AdminPage.astro';
 import { adminPayments, clearAttention, paymentById, refresh, type CardPayment } from '../../payments/card';
@@ -32,7 +32,7 @@ if (Astro.request.method === 'POST') {
 const [open, closed, link, mail, payments] = await Promise.all([
   adminOrders(env.DB, true),
   adminOrders(env.DB, false),
-  getSetting(env.DB, 'instapay_link'),
+  openInstapay(env.DB),
   findMailPassword(env.DB, env.OTP_KEY, env.SMTP_PASSWORD),
   adminPayments(env.DB),
 ]);

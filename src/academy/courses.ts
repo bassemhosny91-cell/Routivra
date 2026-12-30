@@ -44,9 +44,20 @@ export const courseLessons = async (db: Db, courseId: number) =>
       .all<Lesson>()
   ).results;
 
-export const getSetting = async (db: Db, key: 'instapay_link') =>
-  (await db.prepare('SELECT value FROM settings WHERE name = ?').bind(key).first<{ value: string }>())
-    ?.value || null;
+/** The saved InstaPay link, and since when InstaPay is switched off. The link stays saved while it is off. */
+export async function findInstapay(db: Db) {
+  const rows = (
+    await db.prepare("SELECT name, value FROM settings WHERE name IN ('instapay_link', 'instapay_off')").all<{ name: string; value: string }>()
+  ).results;
+  const value = (name: string) => rows.find((row) => row.name === name)?.value || null;
+  return { link: value('instapay_link'), offSince: Number(value('instapay_off')) || null };
+}
+
+/** The link students may pay to now, or null while InstaPay is off or not set up. */
+export async function openInstapay(db: Db) {
+  const { link, offSince } = await findInstapay(db);
+  return offSince ? null : link;
+}
 
 /** A confirmed booking or purchase opens every lesson of that course. */
 export async function ownsCourse(db: Db, user: User | null, courseId: number) {
@@ -90,7 +101,7 @@ export async function placeOrder(
     .bind(courseId)
     .first<Course>();
   if (!course || (!course.free && course.price_egp === null)) return { problem: 'unavailable' };
-  if (!course.free && !online && !(await getSetting(db, 'instapay_link'))) return { problem: 'paymentClosed' };
+  if (!course.free && !online && !(await openInstapay(db))) return { problem: 'paymentClosed' };
 
   const active = await db
     .prepare(

@@ -106,6 +106,10 @@ Log in at `/academy/login` with your admin account. The console opens by itself.
 - *Paid courses:* upload the video in the Cloudflare dashboard, under Stream, and paste its video ID. The site then locks the video, so it plays only on `routivra.org` and only for students you confirmed. Until you save the lesson, the video is not locked, so do not share its Cloudflare address.
 - To open one lesson of a paid course to everyone, tick **Free to watch**.
 
+**Switch a way to pay on or off**
+
+XPay and InstaPay each have their own button in **Pay setup**. Switching one off keeps its keys or link saved. A student who paid with InstaPay before you switched it off can still send the reference. When both are off, paid booking is closed.
+
 **Confirm an InstaPay payment**
 
 Payments through XPay need no action from you. They are confirmed by themselves.
@@ -148,7 +152,7 @@ Do this after XPay has approved your account and your refund text is on the site
 - Never send a key in a chat or an email. If a key was seen by someone, replace it in the XPay dashboard and save the new one.
 - A student may choose to pay later with a number from XPay. The seat is then held until that number ends, for 7 days at most.
 - **Payments** shows a pink note when a payment needs your decision, such as money that arrived for a cancelled booking.
-- **Switch online payment off** closes it for new payments. Payments that were already started still count.
+- **Switch XPay off** closes it for new payments. Payments that were already started still count.
 
 ## Run client support
 
@@ -258,7 +262,7 @@ Every page is hidden from search engines on purpose. When you decide the site is
 | A page stops working after a text change | Look for a missing quotation mark or comma. `npm run build` shows the file and line |
 | A paid video says it cannot be played | Check in Cloudflare Stream that the video is still there and has finished processing |
 | The admin login says the code is not right | Wait for the next code, and check that the time on the phone is set automatically. After 5 wrong tries, wait 15 minutes |
-| "Paid booking is closed" | Set up InstaPay or XPay under **Pay setup** in the admin console |
+| "Paid booking is closed" | Set up InstaPay or XPay under **Pay setup** in the admin console, and check that it is switched on |
 | A student paid online, but the booking is not open | Open **Payments** and press **Check with XPay** next to the booking |
 
 ## Where things are

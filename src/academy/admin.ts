@@ -294,5 +294,12 @@ export async function saveInstapay(db: Db, form: FormData): Promise<Result> {
     )
     .bind(link)
     .run();
-  return { done: link ? 'InstaPay link saved.' : 'InstaPay link removed. Students cannot pay with InstaPay now.' };
+  await switchInstapay(db, true);
+  return { done: link ? 'InstaPay link saved. InstaPay is on.' : 'InstaPay link removed. Students cannot pay with InstaPay now.' };
 }
+
+/** Switching off keeps the link, so it does not have to be typed again. */
+export const switchInstapay = (db: Db, on: boolean, now = Date.now()) =>
+  on
+    ? db.prepare("DELETE FROM settings WHERE name = 'instapay_off'").run()
+    : db.prepare("INSERT IGNORE INTO settings (name, value) VALUES ('instapay_off', ?)").bind(String(now)).run();

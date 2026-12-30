@@ -2,7 +2,7 @@
 /** Read from the database for each visit, so prices and dates are always current. */
 import { payOnline } from '../payments/settings';
 import { env } from '../academy/env';
-import { getSetting, listCourses, upcomingDates } from '../academy/courses';
+import { openInstapay, listCourses, upcomingDates } from '../academy/courses';
 import { showDate, showPrice } from '../academy/format';
 import Tabs from '../components/academy/Tabs.astro';
 import AcademyDrawing from '../components/AcademyDrawing.astro';
@@ -29,7 +29,7 @@ const colours = ['yellow', 'aqua', 'violet'];
 const [listed, dates, instapay, online] = await Promise.all([
   listCourses(env.DB, false),
   upcomingDates(env.DB),
-  getSetting(env.DB, 'instapay_link'),
+  openInstapay(env.DB),
   payOnline(env.DB, env.OTP_KEY, Astro.locals.user),
 ]);
 const items = listed.map((course) => ({

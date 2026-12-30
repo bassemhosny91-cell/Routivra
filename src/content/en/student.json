@@ -151,6 +151,7 @@
     "held": "Your seat is held until {time}, Cairo time.",
     "lost": "The hold on your seat ended and the date is now fully booked. Please don’t pay. If you already paid, enter the reference below and we will contact you.",
     "closed": "Online payment is closed at the moment. Please contact us.",
+    "instapayOff": "InstaPay is closed now, so please don’t send money there. If you already paid with InstaPay, enter the reference number.",
     "reference": "InstaPay reference number",
     "report": "I have paid",
     "referenceProblem": "Enter the reference number from InstaPay.",

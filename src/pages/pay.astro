@@ -1,14 +1,14 @@
 ---
 import '../styles/forms.css';
 import { env } from '../academy/env';
-import { getSetting } from '../academy/courses';
+import { openInstapay } from '../academy/courses';
 import { locales, withCompany } from '../i18n';
 import Base from '../layouts/Base.astro';
 
 export const prerender = false;
 const locale = 'en';
 const text = locales[locale].student.pay;
-const link = await getSetting(env.DB, 'instapay_link');
+const link = await openInstapay(env.DB);
 ---
 
 <Base locale={locale} title={withCompany(text.title)} description={withCompany(text.description)} tone="aqua">

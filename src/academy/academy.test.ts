@@ -176,6 +176,15 @@ test('what cannot be booked', needsDb, async () => {
   assert.deepEqual(await place(db, user, course.id, null), { problem: 'unavailable' }, 'no lessons to buy');
   assert.deepEqual(await place(db, user, course.id, 999), { problem: 'unavailable' }, 'unknown date');
   assert.deepEqual(await place(db, user, course.id, date.id, Date.parse('2099-02-01')), { problem: 'unavailable' }, 'past date');
+  await admin.switchInstapay(db, false, 5);
+  await admin.switchInstapay(db, false, 9);
+  assert.deepEqual(await courses.findInstapay(db), { link: instapay.instapay_link, offSince: 5 }, 'off keeps the link and the first time');
+  assert.deepEqual(await place(db, user, course.id, date.id), { problem: 'paymentClosed' }, 'switched off');
+  await admin.switchInstapay(db, true);
+  assert.equal(await courses.openInstapay(db), instapay.instapay_link);
+  await admin.switchInstapay(db, false);
+  await admin.saveInstapay(db, form(instapay));
+  assert.equal(await courses.openInstapay(db), instapay.instapay_link, 'saving a link switches it on');
   await admin.saveInstapay(db, form({ instapay_link: '' }));
   assert.deepEqual(await place(db, user, course.id, date.id), { problem: 'paymentClosed' });
 });

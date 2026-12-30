@@ -1,8 +1,8 @@
 ---
 import { env } from '../../academy/env';
-import { saveInstapay, type Result } from '../../academy/admin';
+import { saveInstapay, switchInstapay, type Result } from '../../academy/admin';
 import { checkLogin, tooManyTries } from '../../academy/auth';
-import { getSetting } from '../../academy/courses';
+import { findInstapay } from '../../academy/courses';
 import { showMoment } from '../../academy/format';
 import { checkCode, otpState } from '../../academy/otp';
 import { site } from '../../config/site';
@@ -67,7 +67,10 @@ if (Astro.request.method === 'POST') {
     if (connected) result = await saveKeys(form);
   } else if (action === 'on' || action === 'off') {
     await switchXpay(env.DB, action === 'on');
-    result = { done: action === 'on' ? 'Online payment is on.' : 'Online payment is off. Payments that were already started still count.' };
+    result = { done: action === 'on' ? 'XPay is on.' : 'XPay is off. Payments that were already started still count.' };
+  } else if (action === 'instapay-on' || action === 'instapay-off') {
+    await switchInstapay(env.DB, action === 'instapay-on');
+    result = { done: action === 'instapay-on' ? 'InstaPay is on.' : 'InstaPay is off. The link stays saved. Students who already paid can still send their reference.' };
   } else {
     typed = String(form.get('instapay_link') ?? '');
     // Students send money here, so an unlocked computer is not enough to change it.
@@ -77,12 +80,15 @@ if (Astro.request.method === 'POST') {
     else result = await saveInstapay(env.DB, form);
   }
 }
-const link = await getSetting(env.DB, 'instapay_link');
+const { link, offSince } = await findInstapay(env.DB);
 const saved = await findXpay(env.DB, key);
 const xpay = saved === 'unreadable' ? null : saved;
+const instapayOn = Boolean(link && !offSince);
+const nobodyCanPay = !instapayOn && !(xpay?.enabled && xpay.live);
 ---
 
 <AdminPage heading="Payment settings" result={result}>
+  {nobodyCanPay && <p class="message">Students have no way to pay now, so paid booking is closed. Switch on InstaPay, or XPay with a live key.</p>}
   <section class="stack">
     <h2>Online payment with XPay</h2>
     {
@@ -99,7 +105,7 @@ const xpay = saved === 'unreadable' ? null : saved;
             {!xpay.webhookSecret && ' There is no webhook signing secret yet, so a payment counts only when the student comes back to the site.'}
           </p>
           <form method="post">
-            <button class="push quiet" name="action" value={xpay.enabled ? 'off' : 'on'}>{xpay.enabled ? 'Switch online payment off' : 'Switch online payment on'}</button>
+            <button class="push quiet" name="action" value={xpay.enabled ? 'off' : 'on'}>{xpay.enabled ? 'Switch XPay off' : 'Switch XPay on'}</button>
           </form>
         </Fragment>
       )
@@ -143,12 +149,24 @@ const xpay = saved === 'unreadable' ? null : saved;
   </section>
   <section class="stack">
     <h2>InstaPay</h2>
-    <p>Now in use: <strong class="now">{link ?? 'none'}</strong></p>
+    {
+      link ? (
+        <Fragment>
+          <p><strong>{instapayOn ? 'On' : 'Off'}.</strong> Link: <span class="now">{link}</span></p>
+          <form method="post">
+            <button class="push quiet" name="action" value={instapayOn ? 'instapay-off' : 'instapay-on'}>{instapayOn ? 'Switch InstaPay off' : 'Switch InstaPay on'}</button>
+          </form>
+        </Fragment>
+      ) : (
+        <p><strong>Not set up.</strong> Save your InstaPay link, and students can pay you there. You confirm each payment yourself.</p>
+      )
+    }
+    <h3>{link ? 'Change the link' : 'Save the link'}</h3>
     <form class="form" method="post">
       <div class="field">
         <label for="instapay_link">Payment link from the InstaPay app</label>
         <input id="instapay_link" name="instapay_link" type="url" value={typed ?? link ?? ''} aria-describedby="help" />
-        <p id="help" class="hint">It starts with https://ipn.eg/. Leave it empty to stop taking InstaPay.</p>
+        <p id="help" class="hint">It starts with https://ipn.eg/. Saving a link also switches InstaPay on. Leave it empty to remove the link.</p>
       </div>
       <div class="field">
         <label for="password">Your admin password</label>

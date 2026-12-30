@@ -1,7 +1,7 @@
 ---
 import { env } from '../../../academy/env';
 import {
-  canWatch, courseBySlug, courseLessons, getSetting, ownsCourse, placeOrder, upcomingDates,
+  canWatch, courseBySlug, courseLessons, openInstapay, ownsCourse, placeOrder, upcomingDates,
   type BookingProblem,
 } from '../../../academy/courses';
 import { showDate, showPrice } from '../../../academy/format';
@@ -33,7 +33,7 @@ if (Astro.request.method === 'POST') {
 const dates = (await upcomingDates(env.DB)).filter(({ course_id }) => course_id === course.id);
 const lessons = await courseLessons(env.DB, course.id);
 const priced = Boolean(course.free || course.price_egp);
-const payable = Boolean(course.free || online || (await getSetting(env.DB, 'instapay_link')));
+const payable = Boolean(course.free || online || (await openInstapay(env.DB)));
 const bookable = priced && payable;
 const facts = [course.sessions, course.length].filter(Boolean).join(', ');
 ---
