@@ -39,9 +39,10 @@ While reply times are `null`, hide the reply-time table in a production build. W
 | Teaching language | Arabic, with English slides | Assumed | |
 | Recording access | 30 days | Draft. The site does not end access by itself yet | |
 | How students pay | InstaPay | Chosen by Bassem on 23 December 2026. The link itself is missing: add it in the admin console | InstaPay |
-| How students outside Egypt pay | None | Open. InstaPay needs an Egyptian bank account or wallet | |
+| Online payment | XPay | Chosen by Bassem on 29 December 2026. Built with test mode first. Before real payments: XPay's approval of the account, live keys, and the refund text | |
+| How students outside Egypt pay | None | Open. InstaPay needs an Egyptian bank account or wallet. Ask XPay whether foreign cards are accepted | |
 
-Course prices, dates and the InstaPay link are set in the admin console, not in `src/config/site.ts`.
+Course prices, dates, the InstaPay link and the XPay keys are set in the admin console, not in `src/config/site.ts`.
 
 If these are open at launch, build the Academy page with a waiting list and no prices.
 

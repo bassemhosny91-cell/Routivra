@@ -96,7 +96,7 @@ Log in at `/academy/login` with your admin account. The console opens by itself.
 
 **Open a course for booking**
 
-1. **InstaPay**: paste the payment link from your InstaPay app. Then open `/pay` and check that InstaPay shows your name.
+1. **Pay setup**: connect XPay, add your InstaPay link, or both. For InstaPay, paste the payment link from the app, then open `/pay` and check that InstaPay shows your name. For XPay, see [Take online payments with XPay](#take-online-payments-with-xpay).
 2. **Courses**, then **Edit**: enter the price in EGP. Without a price, the course shows a waiting list.
 3. **Dates to book**: add each date as online or offline, with the number of seats. Times are Cairo time.
 
@@ -106,17 +106,49 @@ Log in at `/academy/login` with your admin account. The console opens by itself.
 - *Paid courses:* upload the video in the Cloudflare dashboard, under Stream, and paste its video ID. The site then locks the video, so it plays only on `routivra.org` and only for students you confirmed. Until you save the lesson, the video is not locked, so do not share its Cloudflare address.
 - To open one lesson of a paid course to everyone, tick **Free to watch**.
 
-**Confirm a payment**
+**Confirm an InstaPay payment**
+
+Payments through XPay need no action from you. They are confirmed by themselves.
 
 1. Open **Payments**. A student who paid is under **To check**.
 2. Find the payment in your InstaPay app. Compare the amount, booking code and reference.
 3. Press **Confirm payment** only when the money has arrived. The student gets access at once.
 
-An unpaid seat is held for 48 hours, then offered to others. **Remove access** reverses a confirmation. Refunds are made by you in InstaPay, not by the site.
+An unpaid seat is held for 48 hours, then offered to others. **Remove access** reverses a confirmation. Refunds are made by you in InstaPay or the XPay dashboard, not by the site. After a refund, press **Remove access**.
 
 **A student forgot the password**
 
 Open **Students** and press **Make a password link**. Send the link only to the email or phone number on that account. It works once, for 24 hours.
+
+## Take online payments with XPay
+
+Students pay on XPay's own page. The site never sees card details, and sends XPay only the course title, the price and the booking code. A booking opens only after XPay confirms the payment and the amount, currency and booking code are right.
+
+**Try it with the test keys**
+
+1. In the XPay dashboard, open Developers and copy the **secret key** that starts with `sk_test_`. A restricted key works too, if it may write checkout sessions. The publishable key is not needed.
+2. In the admin console, open **Pay setup**. Paste the key, enter a new code from your phone, and press **Check and save**. The site asks XPay whether the key works before it saves it.
+3. Give a course a price and a date, and book it while you are logged in as the admin. In test mode only the admin sees the payment button.
+4. Pay with the test card `5123 4500 0000 0008`, expiry `01/39`, CVV `100`. The booking opens, and **Payments** marks it as a test. Then remove its access and reject it, so that it does not keep a seat.
+
+**Connect the messages from XPay**
+
+XPay also tells the site directly about each payment. Without this, a payment is missed when the student closes the page early.
+
+1. In the XPay dashboard, open Developers, then Webhooks, and add the endpoint `https://routivra.org/payments/xpay`.
+2. Choose the events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed` and `checkout.session.expired`.
+3. Copy the signing secret that starts with `whsec_`. XPay shows it once. Paste it in **Pay setup**.
+
+**Take real money**
+
+Do this after XPay has approved your account and your refund text is on the site. Switch the XPay dashboard to live, add the same endpoint again there, and save the `sk_live_` key and the new signing secret together. The API address stays the same. Make one small real payment and refund it.
+
+**Good to know**
+
+- Never send a key in a chat or an email. If a key was seen by someone, replace it in the XPay dashboard and save the new one.
+- A student may choose to pay later with a number from XPay. The seat is then held until that number ends, for 7 days at most.
+- **Payments** shows a pink note when a payment needs your decision, such as money that arrived for a cancelled booking.
+- **Switch online payment off** closes it for new payments. Payments that were already started still count.
 
 ## Run client support
 
@@ -226,7 +258,8 @@ Every page is hidden from search engines on purpose. When you decide the site is
 | A page stops working after a text change | Look for a missing quotation mark or comma. `npm run build` shows the file and line |
 | A paid video says it cannot be played | Check in Cloudflare Stream that the video is still there and has finished processing |
 | The admin login says the code is not right | Wait for the next code, and check that the time on the phone is set automatically. After 5 wrong tries, wait 15 minutes |
-| "Paid booking is closed" | Add the InstaPay link in the admin console |
+| "Paid booking is closed" | Set up InstaPay or XPay under **Pay setup** in the admin console |
+| A student paid online, but the booking is not open | Open **Payments** and press **Check with XPay** next to the booking |
 
 ## Where things are
 
@@ -235,6 +268,7 @@ Every page is hidden from search engines on purpose. When you decide the site is
 | `docs/to-confirm.md` | Facts that are still open |
 | `design/` | The approved design |
 | `src/views/`, `src/pages/` | The pages |
-| `src/academy/` | Accounts, booking, payment and video rules |
+| `src/academy/` | Accounts, booking and video rules |
+| `src/payments/` | Online payment through XPay |
 | `migrations/` | The database tables |
 | `server.mjs` | Starts the site on Hostinger |

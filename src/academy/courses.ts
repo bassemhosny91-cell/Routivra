@@ -76,20 +76,21 @@ const codeLetters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode = () =>
   'RA-' + Array.from({ length: 7 }, () => codeLetters[randomInt(codeLetters.length)]).join('');
 
-/** Books a date, or buys the recorded lessons when dateId is null. */
+/** Books a date, or buys the recorded lessons when dateId is null. `online`: this student can pay through XPay. */
 export async function placeOrder(
   db: Db,
   user: User,
   courseId: number,
   dateId: number | null,
   now = Date.now(),
+  online = false,
 ): Promise<{ code: string } | { problem: BookingProblem }> {
   const course = await db
     .prepare('SELECT * FROM courses WHERE id = ? AND published = 1')
     .bind(courseId)
     .first<Course>();
   if (!course || (!course.free && course.price_egp === null)) return { problem: 'unavailable' };
-  if (!course.free && !(await getSetting(db, 'instapay_link'))) return { problem: 'paymentClosed' };
+  if (!course.free && !online && !(await getSetting(db, 'instapay_link'))) return { problem: 'paymentClosed' };
 
   const active = await db
     .prepare(

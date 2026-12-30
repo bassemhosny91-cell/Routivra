@@ -1,5 +1,6 @@
 ---
 /** Read from the database for each visit, so prices and dates are always current. */
+import { payOnline } from '../payments/settings';
 import { env } from '../academy/env';
 import { getSetting, listCourses, upcomingDates } from '../academy/courses';
 import { showDate, showPrice } from '../academy/format';
@@ -25,10 +26,11 @@ const dev = import.meta.env.DEV;
 const waitingList = contactLink('academy-course');
 const colours = ['yellow', 'aqua', 'violet'];
 
-const [listed, dates, instapay] = await Promise.all([
+const [listed, dates, instapay, online] = await Promise.all([
   listCourses(env.DB, false),
   upcomingDates(env.DB),
   getSetting(env.DB, 'instapay_link'),
+  payOnline(env.DB, env.OTP_KEY, Astro.locals.user),
 ]);
 const items = listed.map((course) => ({
   ...course,
@@ -37,7 +39,7 @@ const items = listed.map((course) => ({
 
 // The heading is about the email workshop, so its button books that course once it is open.
 const workshop = items.find(({ slug }) => slug === 'email-authentication-workshop');
-const firstDate = workshop?.price_egp && instapay ? workshop.dates[0] : undefined;
+const firstDate = workshop?.price_egp && (instapay || online) ? workshop.dates[0] : undefined;
 
 // A question is left out of a build until its answer is confirmed.
 const answers = [

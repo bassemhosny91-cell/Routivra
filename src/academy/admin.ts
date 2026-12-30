@@ -294,5 +294,5 @@ export async function saveInstapay(db: Db, form: FormData): Promise<Result> {
     )
     .bind(link)
     .run();
-  return { done: link ? 'InstaPay link saved.' : 'InstaPay link removed. Paid booking is closed.' };
+  return { done: link ? 'InstaPay link saved.' : 'InstaPay link removed. Students cannot pay with InstaPay now.' };
 }

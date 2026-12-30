@@ -4,22 +4,45 @@ import { adminOrders, decideOrder, type Result } from '../../academy/admin';
 import { getSetting } from '../../academy/courses';
 import { showDate, showMoment, showPrice } from '../../academy/format';
 import AdminPage from '../../layouts/AdminPage.astro';
+import { adminPayments, clearAttention, paymentById, refresh, type CardPayment } from '../../payments/card';
+import { findXpay } from '../../payments/settings';
 import { findMailPassword } from '../../support/mail-password';
 
 export const prerender = false;
 let result: Result | null = null;
-if (Astro.request.method === 'POST') result = await decideOrder(env.DB, await Astro.request.formData());
-const [open, closed, link, mail] = await Promise.all([
+const found = await findXpay(env.DB, env.OTP_KEY);
+const xpay = found === 'unreadable' ? null : found;
+
+async function askXpay(id: number): Promise<Result> {
+  const payment = await paymentById(env.DB, id);
+  if (!payment || !xpay || (payment.live === 1) !== xpay.live) return { problem: 'This payment was made with other XPay keys. Look for it in the XPay dashboard.' };
+  const status = await refresh(env.DB, xpay, payment);
+  if (status === 'paid') return { done: 'XPay says it is paid.' };
+  return status === 'ended' ? { done: 'XPay says it was not paid, and it can no longer be paid.' } : { problem: 'Not paid, or XPay did not answer. Nothing was changed.' };
+}
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const id = Number(form.get('payment'));
+  if (form.get('decision') === 'ask') result = await askXpay(id);
+  else if (form.get('decision') === 'solved') {
+    await clearAttention(env.DB, id);
+    result = { done: 'The note was removed.' };
+  } else result = await decideOrder(env.DB, form);
+}
+const [open, closed, link, mail, payments] = await Promise.all([
   adminOrders(env.DB, true),
   adminOrders(env.DB, false),
   getSetting(env.DB, 'instapay_link'),
   findMailPassword(env.DB, env.OTP_KEY, env.SMTP_PASSWORD),
+  adminPayments(env.DB),
 ]);
+const online = Boolean(xpay?.enabled && xpay.live);
+const noted = [...payments.values()].flat().filter(({ attention }) => attention);
 const mailOn = Boolean(mail.password);
 const groups = [
   {
     heading: 'To check',
-    text: 'Find the payment in your InstaPay app first: the amount, the booking code and the reference. Then confirm it.',
+    text: 'Find the InstaPay payment in your app first: the amount, the booking code and the reference. Then confirm it.',
     empty: 'No payments to check.',
     orders: open.filter(({ status }) => status === 'reported'),
   },
@@ -31,12 +54,26 @@ const groups = [
   },
   { heading: 'Finished', text: '', empty: 'Nothing here yet.', orders: closed },
 ];
+const states = { new: '', ended: '', open: 'The XPay page was opened, but not paid.', pending: 'Will pay later with a number from XPay.', paid: 'Paid with XPay.' };
+const attention = {
+  amount: 'Paid with XPay, but the amount or booking does not match. Compare it in the XPay dashboard before you confirm.',
+  twice: 'Paid again with XPay after the booking was already confirmed. Refund one payment in the XPay dashboard.',
+  closed: 'Paid with XPay after the booking was cancelled or rejected. Refund it in the XPay dashboard, or contact the student.',
+  test: 'Paid with a test card, so no money arrived. Access was not opened.',
+};
+/** Paid ones first, and an unpaid page only when nothing else happened. */
+const shown = (list: CardPayment[] = []) => {
+  const settled = list.filter(({ status }) => status !== 'open');
+  return settled.length ? settled : list.slice(0, 1);
+};
 const names = { waiting: 'Not paid', reported: 'Says paid', confirmed: 'Confirmed', rejected: 'Rejected', cancelled: 'Cancelled by student' };
 ---
 
 <AdminPage heading="Payments" result={result}>
   {!mailOn && <p class="message">Emails are off, so nobody is told about new tickets and requests. <a href="/admin/email">Switch them on</a></p>}
-  {!link && <p class="message">Paid booking is closed, because there is no InstaPay link. <a href="/admin/settings">Add the link</a></p>}
+  {!link && !online && <p class="message">Paid booking is closed, because students have no way to pay. <a href="/admin/settings">Set up InstaPay or XPay</a></p>}
+  {noted.length > 0 && <p class="message">Online payments that need a decision from you: {noted.map(({ id }, index) => <Fragment>{index > 0 && ', '}<a href={`#payment-${id}`}>number {id}</a></Fragment>)}.</p>}
+  {found === 'unreadable' && <p class="message">The XPay keys can no longer be read. <a href="/admin/settings">Save them again</a></p>}
   {
     groups.map(({ heading, text, empty, orders }) => (
       <section>
@@ -63,6 +100,18 @@ const names = { waiting: 'Not paid', reported: 'Says paid', confirmed: 'Confirme
                   {order.email}, {order.phone || 'no phone'}. Booked {showMoment(order.created_at, 'en')}. {names[order.status]}.
                   {order.status === 'waiting' && order.starts_on && order.hold_until < Date.now() && ' The seat is no longer held.'}
                 </p>
+                {shown(payments.get(order.id)).map((payment) => (
+                  <form class="online" method="post" id={`payment-${payment.id}`}>
+                    <p class={payment.attention ? 'message' : undefined}>
+                      {!payment.live && <strong>Test, no real money. </strong>}
+                      {payment.attention ? attention[payment.attention] : states[payment.status]}
+                      {payment.payment_intent && <span class="code"> {payment.payment_intent}</span>}
+                    </p>
+                    <input type="hidden" name="payment" value={payment.id} />
+                    {(payment.status === 'open' || payment.status === 'pending') && <button class="push quiet" name="decision" value="ask" aria-label={`Check ${order.code} with XPay`}>Check with XPay</button>}
+                    {payment.attention && <button class="push quiet" name="decision" value="solved" aria-label={`Remove the note on ${order.code}`}>Solved, remove this note</button>}
+                  </form>
+                ))}
                 {order.seats !== null && order.taken > order.seats && <p class="message">More people than seats on this date.</p>}
               </div>
               <form class="row" method="post">
@@ -98,5 +147,14 @@ const names = { waiting: 'Not paid', reported: 'Says paid', confirmed: 'Confirme
   }
   .items {
     margin-block-start: 16px;
+  }
+  .online {
+    display: grid;
+    justify-items: start;
+    gap: 8px;
+    margin-block-start: 8px;
+  }
+  .code {
+    overflow-wrap: anywhere;
   }
 </style>

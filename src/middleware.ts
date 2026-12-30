@@ -28,6 +28,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
   response.headers.set('Cache-Control', 'private, no-store');
   response.headers.set('X-Content-Type-Options', 'nosniff');
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-  response.headers.set('Content-Security-Policy', "frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
+  // Browsers also check where a form's answer leads, so a page that sends students to XPay names it here.
+  const { payPages } = context.locals;
+  response.headers.set('Content-Security-Policy', `frame-ancestors 'none'; base-uri 'self'; form-action 'self'${payPages ? ` ${payPages}` : ''}`);
   return response;
 });

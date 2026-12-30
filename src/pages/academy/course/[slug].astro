@@ -9,6 +9,7 @@ import { loginFirst, notFound } from '../../../academy/links';
 import { contactLink } from '../../../config/topics';
 import { fill, locales } from '../../../i18n';
 import AcademyPage from '../../../layouts/AcademyPage.astro';
+import { payOnline } from '../../../payments/settings';
 
 export const prerender = false;
 const locale = 'en';
@@ -19,11 +20,12 @@ const owns = course ? await ownsCourse(env.DB, user, course.id) : false;
 if (!course || (!course.published && !owns)) return notFound();
 const here = `/academy/course/${course.slug}`;
 
+const online = (await payOnline(env.DB, env.OTP_KEY, user)) !== null;
 let problem: BookingProblem | undefined;
 if (Astro.request.method === 'POST') {
   if (!user) return Astro.redirect(loginFirst(here), 303);
   const chosen = String((await Astro.request.formData()).get('date') ?? '');
-  const result = await placeOrder(env.DB, user, course.id, /^\d+$/.test(chosen) ? Number(chosen) : null);
+  const result = await placeOrder(env.DB, user, course.id, /^\d+$/.test(chosen) ? Number(chosen) : null, Date.now(), online);
   if ('code' in result) return Astro.redirect(`/academy/order/${result.code}`, 303);
   problem = result.problem;
 }
@@ -31,7 +33,7 @@ if (Astro.request.method === 'POST') {
 const dates = (await upcomingDates(env.DB)).filter(({ course_id }) => course_id === course.id);
 const lessons = await courseLessons(env.DB, course.id);
 const priced = Boolean(course.free || course.price_egp);
-const payable = Boolean(course.free || (await getSetting(env.DB, 'instapay_link')));
+const payable = Boolean(course.free || online || (await getSetting(env.DB, 'instapay_link')));
 const bookable = priced && payable;
 const facts = [course.sessions, course.length].filter(Boolean).join(', ');
 ---

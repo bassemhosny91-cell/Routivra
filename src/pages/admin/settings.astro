@@ -3,32 +3,152 @@ import { env } from '../../academy/env';
 import { saveInstapay, type Result } from '../../academy/admin';
 import { checkLogin, tooManyTries } from '../../academy/auth';
 import { getSetting } from '../../academy/courses';
+import { showMoment } from '../../academy/format';
+import { checkCode, otpState } from '../../academy/otp';
+import { site } from '../../config/site';
 import AdminPage from '../../layouts/AdminPage.astro';
+import { findXpay, saveXpay, switchXpay } from '../../payments/settings';
+import { apiUrl, checkAccount, defaultApiUrl, keyMode } from '../../payments/xpay';
 
 export const prerender = false;
 const admin = Astro.locals.user!;
-let result: Result | null = null;
+const key = env.OTP_KEY;
+const webhook = `${site.domain ?? Astro.url.origin}/payments/xpay`;
 let typed: string | null = null;
+let typedUrl: string | null = null;
+
+const refusals = {
+  refused: 'XPay refused this key. Copy it again from the XPay dashboard.',
+  forbidden: 'This key may not open payment pages. Use the secret key, or give the restricted key permission to write checkout sessions.',
+  busy: 'XPay is busy. Try again in a minute.',
+  unreachable: 'XPay did not answer at this address. Check the API address, or try again in a few minutes.',
+  invalid: 'XPay did not accept the check. Check the API address.',
+  mode: 'XPay says this key is for the other mode, test or live. Copy the key again.',
+  notActivated: 'XPay has not approved your account for live payments yet. Use the test key until then.',
+  noEgp: 'This XPay account cannot take payments in EGP. Ask XPay to add it.',
+};
+
+async function saveKeys(form: FormData): Promise<Result> {
+  if (!key) return { problem: 'The keys cannot be saved, because the site cannot keep its own key. See README.md.' };
+  const field = (name: string) => String(form.get(name) ?? '').trim();
+  const nothing = 'Nothing was changed.';
+  typedUrl = field('api_url').slice(0, 300);
+  const address = apiUrl(typedUrl);
+  if (!address) return { problem: `The API address must look like ${defaultApiUrl}. ${nothing}` };
+  const found = await findXpay(env.DB, key);
+  const old = found === 'unreadable' ? null : found;
+  const secret = field('secret_key') || (old?.apiUrl === address ? old.key : '');
+  if (!secret) return { problem: `Paste the secret key. It is needed again when the API address changes. ${nothing}` };
+  if (/^pk_/.test(secret)) return { problem: `This is the publishable key. Paste the secret key, which starts with sk_. ${nothing}` };
+  const mode = keyMode(secret);
+  if (!mode) return { problem: `The key must start with sk_test_, sk_live_, rk_test_ or rk_live_. ${nothing}` };
+  const live = mode === 'live';
+  // Each mode has its own signing secret in XPay.
+  const webhookSecret = field('webhook_secret') || (old?.live === live && old.apiUrl === address ? old.webhookSecret : '');
+  if (webhookSecret && !/^whsec_\S{8,300}$/.test(webhookSecret)) return { problem: `The webhook signing secret must start with whsec_. ${nothing}` };
+  if (live && !webhookSecret) return { problem: `Real payments need the webhook signing secret too. Without it, a payment is missed when a student closes the page early. ${nothing}` };
+  const answer = await checkCode(env.DB, key, admin.id, field('code').slice(0, 40));
+  if (answer === 'slow') return { problem: 'Too many tries. Wait 15 minutes, then try again.' };
+  if (!answer) return { problem: `The code is not right, or it was used before. Each code works once, so wait for the next one. ${nothing}` };
+  const gateway = { apiUrl: address, key: secret, live };
+  const check = await checkAccount(gateway);
+  if (check !== 'ok') return { problem: `${refusals[check]} ${nothing} Wait for a new code before you try again.` };
+  await saveXpay(env.DB, key, { ...gateway, webhookSecret });
+  typedUrl = null;
+  return { done: live ? 'XPay accepted the key. Students can pay online now, with real money.' : 'XPay accepted the test key. Only you see the online payment button until you save a live key.' };
+}
+
+const connected = await otpState(env.DB, admin.id);
+let result: Result | null = null;
 if (Astro.request.method === 'POST') {
   const form = await Astro.request.formData();
-  typed = String(form.get('instapay_link') ?? '');
-  // Students send money here, so an unlocked computer is not enough to change it.
-  if (await tooManyTries(env.DB, `settings ${admin.id}`, 8)) result = { problem: 'Too many tries. Wait 15 minutes.' };
-  else if (!(await checkLogin(env.DB, admin.email, String(form.get('password') ?? '').slice(0, 200))))
-    result = { problem: 'The password is not right, so nothing was changed.' };
-  else result = await saveInstapay(env.DB, form);
+  const action = form.get('action');
+  if (action === 'xpay') {
+    if (connected) result = await saveKeys(form);
+  } else if (action === 'on' || action === 'off') {
+    await switchXpay(env.DB, action === 'on');
+    result = { done: action === 'on' ? 'Online payment is on.' : 'Online payment is off. Payments that were already started still count.' };
+  } else {
+    typed = String(form.get('instapay_link') ?? '');
+    // Students send money here, so an unlocked computer is not enough to change it.
+    if (await tooManyTries(env.DB, `settings ${admin.id}`, 8)) result = { problem: 'Too many tries. Wait 15 minutes.' };
+    else if (!(await checkLogin(env.DB, admin.email, String(form.get('password') ?? '').slice(0, 200))))
+      result = { problem: 'The password is not right, so nothing was changed.' };
+    else result = await saveInstapay(env.DB, form);
+  }
 }
 const link = await getSetting(env.DB, 'instapay_link');
+const saved = await findXpay(env.DB, key);
+const xpay = saved === 'unreadable' ? null : saved;
 ---
 
-<AdminPage heading="InstaPay link" result={result}>
-  <div class="stack">
-    <p>Now in use: <strong class="now">{link ?? 'none, so paid booking is closed'}</strong></p>
+<AdminPage heading="Payment settings" result={result}>
+  <section class="stack">
+    <h2>Online payment with XPay</h2>
+    {
+      saved === 'unreadable' ? (
+        <p class="message">The saved keys can no longer be read, because the site’s key was changed. Save them again.</p>
+      ) : !xpay ? (
+        <p><strong>Not set up.</strong> Save your XPay keys, and students can pay on XPay’s page. Their booking opens by itself.</p>
+      ) : (
+        <Fragment>
+          <p class={xpay.live ? undefined : 'message'}>
+            <strong>{xpay.enabled ? 'On' : 'Off'}, {xpay.live ? 'live mode: real money' : 'test mode: no real money'}.</strong>{' '}
+            {!xpay.live && 'Only you see the payment button. Students do not. '}
+            Address: <span class="now">{xpay.apiUrl}</span>. Saved on {showMoment(xpay.savedAt, 'en')}.
+            {!xpay.webhookSecret && ' There is no webhook signing secret yet, so a payment counts only when the student comes back to the site.'}
+          </p>
+          <form method="post">
+            <button class="push quiet" name="action" value={xpay.enabled ? 'off' : 'on'}>{xpay.enabled ? 'Switch online payment off' : 'Switch online payment on'}</button>
+          </form>
+        </Fragment>
+      )
+    }
+    <h3>{xpay ? 'Change the address or keys' : 'Save the address and keys'}</h3>
+    {
+      !key ? (
+        <p class="message">The keys cannot be saved, because the site cannot keep its own key. See “Login codes for the admin” in README.md.</p>
+      ) : !connected ? (
+        <p class="message">Connect your phone first. Log out and log in again to do that.</p>
+      ) : (
+        <form class="form" method="post">
+          <div class="field">
+            <label for="api_url">API address</label>
+            <input id="api_url" name="api_url" type="url" required maxlength="300" value={typedUrl ?? xpay?.apiUrl ?? defaultApiUrl} aria-describedby="url-help" />
+            <p id="url-help" class="hint">XPay uses {defaultApiUrl} for test and live. Only the start of the address is needed.</p>
+          </div>
+          <div class="field">
+            <label for="secret_key">Secret key or restricted key</label>
+            <input id="secret_key" name="secret_key" type="password" maxlength="320" autocomplete="off" required={!xpay} aria-describedby="key-help" />
+            <p id="key-help" class="hint">
+              It starts with sk_ or rk_. {xpay && 'Leave it empty to keep the saved one. '}It is kept encrypted and never shown again. The publishable key is not needed, because students pay on XPay’s own page.
+            </p>
+          </div>
+          <div class="field">
+            <label for="webhook_secret">Webhook signing secret</label>
+            <input id="webhook_secret" name="webhook_secret" type="password" maxlength="320" autocomplete="off" aria-describedby="webhook-help" />
+            <p id="webhook-help" class="hint">
+              It starts with whsec_. In the XPay dashboard, open Developers, then Webhooks, and add the endpoint <strong class="now">{webhook}</strong> with the events checkout.session.completed, async_payment_succeeded, async_payment_failed and expired. XPay shows the secret once. Test and live each have their own.
+            </p>
+          </div>
+          <div class="field">
+            <label for="code">Code from your app, or a backup code</label>
+            <input id="code" name="code" required maxlength="40" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" aria-describedby="code-help" />
+            <p id="code-help" class="hint">Use a new code, not the one you logged in with.</p>
+          </div>
+          <button class="push" name="action" value="xpay">Check and save</button>
+        </form>
+      )
+    }
+  </section>
+  <section class="stack">
+    <h2>InstaPay</h2>
+    <p>Now in use: <strong class="now">{link ?? 'none'}</strong></p>
     <form class="form" method="post">
       <div class="field">
         <label for="instapay_link">Payment link from the InstaPay app</label>
         <input id="instapay_link" name="instapay_link" type="url" value={typed ?? link ?? ''} aria-describedby="help" />
-        <p id="help" class="hint">It starts with https://ipn.eg/. Leave it empty to close paid booking.</p>
+        <p id="help" class="hint">It starts with https://ipn.eg/. Leave it empty to stop taking InstaPay.</p>
       </div>
       <div class="field">
         <label for="password">Your admin password</label>
@@ -37,7 +157,7 @@ const link = await getSetting(env.DB, 'instapay_link');
       <button class="push">Save link</button>
     </form>
     <p>After saving, open <a href="/pay">the payment page</a> and check that InstaPay shows your name.</p>
-  </div>
+  </section>
 </AdminPage>
 
 <style>

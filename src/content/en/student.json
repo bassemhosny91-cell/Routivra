@@ -123,6 +123,25 @@
     "description": "Your {company} Academy booking.",
     "heading": "Booking {code}",
     "amount": "Amount",
+    "online": {
+      "heading": "Pay online",
+      "text": "You pay on XPay’s secure page, and your booking opens as soon as the payment is confirmed. We never see your card details.",
+      "button": "Pay {amount} online",
+      "again": "Go back to the payment page",
+      "test": "Test mode. Only the admin sees this. No real money is taken.",
+      "checking": "Your payment is not confirmed yet. If you have just paid, please don’t pay again. Wait a minute, then check once more.",
+      "check": "Check my payment",
+      "pending": "We are waiting for your payment. Pay with the number that XPay gave you, and your booking opens after that. Please don’t pay another way.",
+      "number": "Show the payment number",
+      "received": "We received your payment and are checking it. Please don’t pay again. We will contact you.",
+      "problems": {
+        "closed": "This booking can no longer be paid.",
+        "lost": "The hold on your seat ended and the date is now fully booked. Nothing was charged.",
+        "pending": "There is already a payment waiting for this booking.",
+        "busy": "The payment page is still opening. Try again in a few seconds.",
+        "unreachable": "The payment page did not open, and nothing was charged. Try again in a few minutes, or contact us."
+      }
+    },
     "steps": "Pay with InstaPay",
     "step1": "Open the InstaPay link and send exactly {amount}.",
     "step2": "Write the booking code {code} in the InstaPay note.",

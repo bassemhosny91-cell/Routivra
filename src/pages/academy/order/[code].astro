@@ -5,7 +5,11 @@ import { showDate, showMoment, showPrice } from '../../../academy/format';
 import { loginFirst, notFound } from '../../../academy/links';
 import { contactLink } from '../../../config/topics';
 import { fill, locales } from '../../../i18n';
+import { site } from '../../../config/site';
 import AcademyPage from '../../../layouts/AcademyPage.astro';
+import { closePages, currentPayment, refresh, startPayment } from '../../../payments/card';
+import { payOnline, savedXpay } from '../../../payments/settings';
+import { payPages } from '../../../payments/xpay';
 
 export const prerender = false;
 const locale = 'en';
@@ -14,22 +18,43 @@ const { user } = Astro.locals;
 const code = Astro.params.code!;
 const here = `/academy/order/${code}`;
 if (!user) return Astro.redirect(loginFirst(here), 303);
-const order = await studentOrder(env.DB, user, code);
+let order = await studentOrder(env.DB, user, code);
 if (!order) return notFound();
+const online = await payOnline(env.DB, env.OTP_KEY, user);
+const xpay = await savedXpay(env.DB, env.OTP_KEY);
+if (online) Astro.locals.payPages = payPages(online);
 
 let problem = '';
 if (Astro.request.method === 'POST') {
   const form = await Astro.request.formData();
-  if (form.get('action') === 'cancel') {
+  if (form.get('action') === 'pay') {
+    // XPay sends the student back here. The page then asks XPay whether the payment arrived.
+    const started = online
+      ? await startPayment(env.DB, online, user, code, `${site.domain ?? Astro.url.origin}${here}?paid=check`)
+      : { problem: 'closed' as const };
+    if ('url' in started) return Astro.redirect(started.url, 303);
+    problem = text.online.problems[started.problem];
+  } else if (form.get('action') === 'cancel') {
+    await closePages(env.DB, xpay, order.id);
     await cancelOrder(env.DB, user, code);
     return Astro.redirect(here, 303);
   }
-  const reference = String(form.get('reference') ?? '').replace(/\s+/g, ' ').trim().slice(0, 80);
-  if (reference) {
-    await reportPayment(env.DB, user, code, reference);
-    return Astro.redirect(here, 303);
+  if (!problem) {
+    const reference = String(form.get('reference') ?? '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    if (reference) {
+      await closePages(env.DB, xpay, order.id);
+      await reportPayment(env.DB, user, code, reference);
+      return Astro.redirect(here, 303);
+    }
+    problem = text.referenceProblem;
   }
-  problem = text.referenceProblem;
+}
+
+let payment = await currentPayment(env.DB, order.id);
+const back = Astro.url.searchParams.get('paid') === 'check';
+if (back && xpay && (payment?.status === 'open' || payment?.status === 'pending')) {
+  await refresh(env.DB, xpay, payment);
+  [order, payment] = [(await studentOrder(env.DB, user, code))!, await currentPayment(env.DB, order.id)];
 }
 
 const { status } = order;
@@ -37,6 +62,8 @@ const link = status === 'waiting' ? await getSetting(env.DB, 'instapay_link') : 
 const lost = seatIsLost(order);
 const amount = showPrice(order.amount_egp);
 const held = order.date_id !== null && order.hold_until > Date.now();
+const waiting = status === 'waiting' && payment?.status === 'pending';
+const received = status === 'waiting' && payment?.status === 'paid';
 ---
 
 <AcademyPage locale={locale} title={fill(text.title, { code })} description={text.description} heading={fill(text.heading, { code })} text={order.title}>
@@ -72,9 +99,46 @@ const held = order.date_id !== null && order.hold_until > Date.now();
       )
     }
 
+    {received && <p class="message">{text.online.received}</p>}
     {
-      status === 'waiting' && (
+      waiting && (
         <Fragment>
+          <p class="message">{text.online.pending}</p>
+          <a class="push button" href={payment!.url} rel="noreferrer">
+            {text.online.number}
+          </a>
+          <a class="tap" href={`${here}?paid=check`}>
+            {text.online.check}
+          </a>
+        </Fragment>
+      )
+    }
+
+    {
+      status === 'waiting' && !waiting && !received && (
+        <Fragment>
+          {problem && (
+            <p class="message" role="alert" id="problem">
+              {problem}
+            </p>
+          )}
+          {online && !lost && (
+            <Fragment>
+              <h2>{text.online.heading}</h2>
+              {!online.live && <p class="message">{text.online.test}</p>}
+              {back && payment && (
+                <p class="message">
+                  {text.online.checking} <a href={`${here}?paid=check`}>{text.online.check}</a>
+                </p>
+              )}
+              <p>{text.online.text}</p>
+              <form method="post" action={here}>
+                <button class="push" name="action" value="pay">
+                  {payment ? text.online.again : fill(text.online.button, { amount })}
+                </button>
+              </form>
+            </Fragment>
+          )}
           {lost ? (
             <p class="message">{text.lost}</p>
           ) : link ? (
@@ -89,24 +153,21 @@ const held = order.date_id !== null && order.hold_until > Date.now();
                 {text.pay}
               </a>
               <p class="hint">{text.egyptOnly}</p>
-              {held && <p>{fill(text.held, { time: showMoment(order.hold_until, locale) })}</p>}
             </Fragment>
           ) : (
-            <p class="message">{text.closed}</p>
+            !online && <p class="message">{text.closed}</p>
           )}
-          {problem && (
-            <p class="message" role="alert" id="problem">
-              {problem}
-            </p>
+          {!lost && held && (link || online) && <p>{fill(text.held, { time: showMoment(order.hold_until, locale) })}</p>}
+          {(link || lost || !online) && (
+            <form class="form" method="post" action={here}>
+              <div class="field">
+                <label for="reference">{text.reference}</label>
+                <input id="reference" name="reference" type="text" required maxlength="80" autocomplete="off" />
+              </div>
+              <button class="push quiet">{text.report}</button>
+            </form>
           )}
-          <form class="form" method="post">
-            <div class="field">
-              <label for="reference">{text.reference}</label>
-              <input id="reference" name="reference" type="text" required maxlength="80" autocomplete="off" />
-            </div>
-            <button class="push quiet">{text.report}</button>
-          </form>
-          <form method="post">
+          <form method="post" action={here}>
             <input type="hidden" name="action" value="cancel" />
             <button class="link">{text.cancel}</button>
           </form>

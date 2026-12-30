@@ -6,6 +6,7 @@ Bassem chose Hostinger on 23 December 2026, and approved publishing the unfinish
 | --- | --- | --- |
 | Site, student login and booking | Hostinger, as a Node.js app | None: every web plan includes Node.js |
 | Student accounts and bookings | Hostinger MySQL | None: included in the plan |
+| Online payment | XPay, set up in the admin console | XPay's own fees. Ask XPay for your rates |
 | Free videos | YouTube | None |
 | Paid videos, when the first lesson is recorded | Cloudflare Stream | $5 a month for each 1,000 minutes stored, $1 for each 1,000 minutes watched |
 
