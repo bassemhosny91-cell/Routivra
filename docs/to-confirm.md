@@ -78,7 +78,7 @@ Prices, mailboxes and storage are set in the admin console under **Services**. U
 
 ## Leave off the site
 
-- FortiWeb: hands-on experience not confirmed.
+- FortiWeb: hands-on experience not confirmed. On 1 January 2027 Bassem listed it as a course topic, so only the Academy page names it.
 - Bassem's Cisco certification: exact title and date not confirmed.
 - Names of employers and clients.
 - An engineer on call 24/7: no night or weekend cover yet.

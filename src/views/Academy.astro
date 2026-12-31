@@ -6,6 +6,7 @@ import { showPrice } from '../academy/format';
 import Tabs from '../components/academy/Tabs.astro';
 import AcademyDrawing from '../components/AcademyDrawing.astro';
 import Button from '../components/Button.astro';
+import Features from '../components/Features.astro';
 import Hero from '../components/Hero.astro';
 import ToConfirm from '../components/ToConfirm.astro';
 import { site } from '../config/site';
@@ -106,6 +107,8 @@ const answers = [
     }
   </section>
 
+  <section class="wrap academy-section topics"><Features {...text.topics} /></section>
+
   <section class="band-aqua">
     <div class="wrap band-section">
       <div class="words">
@@ -142,6 +145,9 @@ const answers = [
   }
   h2 {
     margin-block-end: 12px;
+  }
+  .topics {
+    padding-block-start: 0;
   }
   .intro {
     max-width: 40em;

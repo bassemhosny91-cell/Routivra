@@ -1,16 +1,17 @@
 {
-  "title": "Network security courses | {company} Academy",
-  "description": "Live network security courses in small groups, taught by working engineers: firewalls, VPN, access control and email security.",
+  "title": "Network and security courses | {company} Academy",
+  "description": "Live network and security courses, taught by working engineers: firewalls, access control, data centre networks, load balancing and web application protection.",
   "hero": {
-    "heading": "Network security courses, taught by working engineers",
-    "text": "Learn to secure a real network: firewalls and VPN, access control and email security. Live courses in small groups, with practical work in every one.",
+    "heading": "Network and security courses, taught by working engineers",
+    "text": "Firewalls, access control, data centre networks, load balancing and web application protection. Live courses in small groups, with practical work in every one.",
     "button": "See the courses",
     "drawing": {
-      "alt": "A student’s route through firewalls and VPN, access control and email security, ending with a certificate",
+      "alt": "A student’s route through firewalls and VPN, access control, data centre networks, and load balancing with a web application firewall, ending with a certificate",
       "student": "You",
       "firewall": "Firewalls and VPN",
       "access": "Access control",
-      "email": "Email security",
+      "dataCentre": "Data centre",
+      "balancing": "Load balancing and WAF",
       "certificate": "Certificate"
     }
   },
@@ -26,6 +27,36 @@
       "online": "Online",
       "offline": "In person"
     }
+  },
+  "topics": {
+    "heading": "What our courses cover",
+    "intro": "We are adding courses on these technologies step by step. The list above shows the courses that are published now.",
+    "items": [
+      {
+        "title": "Firewalls and VPN",
+        "text": "FortiGate and Palo Alto firewalls."
+      },
+      {
+        "title": "Access control",
+        "text": "Cisco ISE for wired, wireless and VPN users."
+      },
+      {
+        "title": "Data centre and campus",
+        "text": "Cisco ACI in the data centre and Cisco DNA Center (Catalyst Center) on campus."
+      },
+      {
+        "title": "Load balancing",
+        "text": "FortiADC, F5 and Citrix ADC."
+      },
+      {
+        "title": "Web application firewall",
+        "text": "FortiWeb and the protection of public web applications."
+      },
+      {
+        "title": "Email security",
+        "text": "SPF, DKIM and DMARC for your own domain."
+      }
+    ]
   },
   "teacher": {
     "heading": "Taught by engineers who do the work",

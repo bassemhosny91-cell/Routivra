@@ -1,6 +1,6 @@
 ---
 interface Props {
-  text: { alt: string; student: string; firewall: string; access: string; email: string; certificate: string };
+  text: { alt: string; student: string; firewall: string; access: string; dataCentre: string; balancing: string; certificate: string };
 }
 const { text } = Astro.props;
 ---
@@ -8,11 +8,12 @@ const { text } = Astro.props;
 <svg role="img" aria-label={text.alt} viewBox="0 0 560 420">
   <path d="M90 90 H430 Q480 90 480 140 V160 Q480 210 430 210 H130 Q80 210 80 260 V280 Q80 330 130 330 H420" fill="none" stroke="var(--yellow)" stroke-width="16" stroke-linecap="round"></path>
   <g><rect x="38" y="46" width="104" height="70" rx="6" fill="var(--white)"></rect><rect x="50" y="58" width="80" height="46" fill="var(--navy)"></rect><rect x="24" y="116" width="132" height="14" rx="6" fill="var(--white)"></rect><path d="M64 72 L74 81 L64 90 M82 91 H102" fill="none" stroke="var(--yellow)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path></g>
-  <g fill="var(--navy)"><rect x="252" y="50" width="112" height="76" rx="6"></rect><rect x="224" y="170" width="112" height="76" rx="6"></rect><rect x="196" y="290" width="112" height="76" rx="6"></rect></g>
+  <g fill="var(--navy)"><rect x="252" y="50" width="112" height="76" rx="6"></rect><rect x="312" y="170" width="112" height="76" rx="6"></rect><rect x="144" y="170" width="112" height="76" rx="6"></rect><rect x="150" y="290" width="112" height="76" rx="6"></rect></g>
   <path d="M308 62 L332 71 V88 Q332 107 308 116 Q284 107 284 88 V71 Z" fill="var(--white)"></path>
   <path d="M297 88 L305 97 L320 79" fill="none" stroke="var(--navy)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path>
-  <path d="M268 204 V196 Q268 184 280 184 Q292 184 292 196 V204" fill="none" stroke="var(--white)" stroke-width="6"></path><rect x="258" y="203" width="44" height="32" rx="4" fill="var(--white)"></rect><circle cx="280" cy="219" r="5" fill="var(--navy)"></circle>
-  <rect x="222" y="308" width="60" height="42" rx="4" fill="var(--white)"></rect><path d="M225 312 L252 332 L279 312" fill="none" stroke="var(--navy)" stroke-width="5" stroke-linejoin="round"></path>
+  <path d="M356 204 V196 Q356 184 368 184 Q380 184 380 196 V204" fill="none" stroke="var(--white)" stroke-width="6"></path><rect x="346" y="203" width="44" height="32" rx="4" fill="var(--white)"></rect><circle cx="368" cy="219" r="5" fill="var(--navy)"></circle>
+  <g fill="var(--white)"><rect x="168" y="184" width="64" height="12" rx="3"></rect><rect x="168" y="202" width="64" height="12" rx="3"></rect><rect x="168" y="220" width="64" height="12" rx="3"></rect></g>
+  <path d="M176 328 H196 M196 328 L222 309 M196 328 H222 M196 328 L222 347" fill="none" stroke="var(--white)" stroke-width="6" stroke-linecap="round"></path><g fill="var(--white)"><circle cx="176" cy="328" r="8"></circle><circle cx="228" cy="307" r="7"></circle><circle cx="228" cy="328" r="7"></circle><circle cx="228" cy="349" r="7"></circle></g>
   <g><rect x="420" y="284" width="112" height="92" rx="6" fill="var(--aqua)"></rect><path d="M444 332 L468 354 L508 308" fill="none" stroke="var(--navy)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"></path></g>
-  <g fill="var(--white)" font-size="17" font-weight="500"><text x="24" y="156">{text.student}</text><text x="252" y="152">{text.firewall}</text><text x="224" y="272">{text.access}</text><text x="196" y="392">{text.email}</text><text x="420" y="402">{text.certificate}</text></g>
+  <g fill="var(--white)" font-size="17" font-weight="500"><text x="24" y="156">{text.student}</text><text x="252" y="152">{text.firewall}</text><text x="312" y="272">{text.access}</text><text x="144" y="272">{text.dataCentre}</text><text x="150" y="392">{text.balancing}</text><text x="420" y="402">{text.certificate}</text></g>
 </svg>
