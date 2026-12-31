@@ -11,10 +11,6 @@
     "text": "Examples from our team’s careers in enterprise networks. Client names are left out on purpose.",
     "items": [
       {
-        "title": "Email security migration for a university",
-        "text": "One domain and 22 subdomains moved to a new platform, including sender authentication and encrypted delivery with Microsoft 365."
-      },
-      {
         "title": "Network access control for an enterprise",
         "text": "Cisco ISE for wired, wireless and VPN users, with device posture checks, so that only known devices connect."
       },

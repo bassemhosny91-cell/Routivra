@@ -74,12 +74,6 @@
     "heading": "Managed service plans",
     "button": "Compare what is included"
   },
-  "proof": {
-    "number": "23",
-    "heading": "A university domain and its 22 subdomains, moved to a new email security platform",
-    "text": "From our team’s career experience: 12+ years in enterprise networks.",
-    "link": "Read more about {company}"
-  },
   "academy": {
     "heading": "Training from working engineers",
     "text": "{company} Academy runs small live courses in networking and security, with practical work in every one.",

@@ -147,16 +147,6 @@ const structuredData = site.domain && {
     <p class="compare"><Button href="/managed-services#plans" look="navy">{text.plans.button}</Button></p>
   </section>
 
-  <section class="band-yellow">
-    <div class="wrap proof">
-      <p class="number" aria-hidden="true">{text.proof.number}</p>
-      <div>
-        <h2>{text.proof.heading}</h2>
-        <p>{text.proof.text} <a href="/about">{withCompany(text.proof.link)}</a></p>
-      </div>
-    </div>
-  </section>
-
   <section class="band-violet academy">
     <CallToAction heading={text.academy.heading} text={withCompany(text.academy.text)} large>
       <Button href="/academy" look="white">{text.academy.button}</Button>
@@ -210,32 +200,6 @@ const structuredData = site.domain && {
 
   .compare {
     margin-block-start: 32px;
-  }
-
-  .proof {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 20px 56px;
-    padding-block: 56px;
-  }
-  .proof div {
-    flex: 1 1 420px;
-    min-width: 0;
-  }
-  .proof h2 {
-    margin-block-end: 10px;
-    font-size: clamp(24px, 2.6vw, 32px);
-    line-height: 1.2;
-  }
-  .proof div p {
-    max-width: 40em;
-  }
-  .number {
-    font-size: clamp(90px, 12vw, 150px);
-    font-weight: 700;
-    letter-spacing: -0.04em;
-    line-height: 0.9;
   }
 
   .academy {

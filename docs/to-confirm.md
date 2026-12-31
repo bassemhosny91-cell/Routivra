@@ -53,7 +53,6 @@ These lines come from the approved design. Bassem has not yet said that they are
 
 | Page | Line | Question | Answer |
 | --- | --- | --- | --- |
-| Home, About | "23" and "A university domain and its 22 subdomains" | Fine to publish, or could someone recognise the client? | |
 | About | "including banking and managed services" | Fine to publish? | |
 | Academy | "Ask for an invoice when you reserve your seat" | Can you issue invoices? | |
 | Services, IT partners | The named products | Will you take paid work on all of them? | |
