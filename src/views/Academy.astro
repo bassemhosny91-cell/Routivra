@@ -1,9 +1,8 @@
 ---
 /** Read from the database for each visit, so prices and dates are always current. */
-import { payOnline } from '../payments/settings';
 import { env } from '../academy/env';
-import { openInstapay, listCourses, upcomingDates } from '../academy/courses';
-import { showDate, showPrice } from '../academy/format';
+import { listCourses, upcomingDates } from '../academy/courses';
+import { showPrice } from '../academy/format';
 import Tabs from '../components/academy/Tabs.astro';
 import AcademyDrawing from '../components/AcademyDrawing.astro';
 import Button from '../components/Button.astro';
@@ -26,20 +25,14 @@ const dev = import.meta.env.DEV;
 const waitingList = contactLink('academy-course');
 const colours = ['yellow', 'aqua', 'violet'];
 
-const [listed, dates, instapay, online] = await Promise.all([
+const [listed, dates] = await Promise.all([
   listCourses(env.DB, false),
   upcomingDates(env.DB),
-  openInstapay(env.DB),
-  payOnline(env.DB, env.OTP_KEY, Astro.locals.user),
 ]);
 const items = listed.map((course) => ({
   ...course,
   dates: dates.filter(({ course_id }) => course_id === course.id),
 }));
-
-// The heading is about the email workshop, so its button books that course once it is open.
-const workshop = items.find(({ slug }) => slug === 'email-authentication-workshop');
-const firstDate = workshop?.price_egp && (instapay || online) ? workshop.dates[0] : undefined;
 
 // A question is left out of a build until its answer is confirmed.
 const answers = [
@@ -63,20 +56,7 @@ const answers = [
   section="academy"
 >
   <Hero slot="hero" heading={text.hero.heading} text={text.hero.text} side="1 1 440px" large>
-    <Fragment slot="actions">
-      {
-        firstDate ? (
-          <Fragment>
-            <Button href={`/academy/course/${workshop!.slug}`}>{text.hero.bookButton}</Button>
-            <span class="date">
-              {text.hero.firstDate} {showDate(firstDate.starts_on, locale)}
-            </span>
-          </Fragment>
-        ) : (
-          <Button href={waitingList}>{text.hero.button}</Button>
-        )
-      }
-    </Fragment>
+    <Button slot="actions" href="#courses">{text.hero.button}</Button>
     <AcademyDrawing slot="side" text={text.hero.drawing} />
   </Hero>
 
@@ -157,9 +137,6 @@ const answers = [
 </Base>
 
 <style>
-  .date {
-    font-weight: 500;
-  }
   .academy-section {
     padding-block: 88px;
   }

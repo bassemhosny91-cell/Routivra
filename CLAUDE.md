@@ -48,7 +48,7 @@ Why not WordPress: this site is mostly fixed pages, so a static site is faster, 
 | `/noc-monitoring` | `noc-monitoring.html` | Ask about monitoring |
 | `/web-email` | none, asked for by Bassem on 28 December 2026 | Send a request |
 | `/it-partners` | `it-partners.html` | Request engineering hours |
-| `/academy` | `academy.html` | Join the waiting list |
+| `/academy` | `academy.html`, with a general heading since 31 December 2026 | See the courses |
 | `/about` | `about.html` | Contact us |
 | `/contact` | `contact.html` | Send message |
 | `/privacy`, `/terms`, `/refunds` | none | Placeholder pages; Bassem supplies the legal text |

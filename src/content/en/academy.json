@@ -1,19 +1,18 @@
 {
-  "title": "Live network and security courses | {company} Academy",
-  "description": "Small live courses in networking and security, taught by working engineers. Start with a three-hour workshop on SPF, DKIM and DMARC.",
+  "title": "Network security courses | {company} Academy",
+  "description": "Live network security courses in small groups, taught by working engineers: firewalls, VPN, access control and email security.",
   "hero": {
-    "heading": "Stop other people sending email in your company’s name",
-    "text": "A three-hour live workshop on SPF, DKIM and DMARC. Bring your own domain, and leave with a plan to protect it.",
-    "button": "Join the waiting list",
-    "firstDate": "First date:",
+    "heading": "Network security courses, taught by working engineers",
+    "text": "Learn to secure a real network: firewalls and VPN, access control and email security. Live courses in small groups, with practical work in every one.",
+    "button": "See the courses",
     "drawing": {
-      "alt": "An email passes three checks, SPF, DKIM and DMARC, before reaching the inbox",
-      "spf": "Is the server allowed?",
-      "dkim": "Is it unchanged?",
-      "dmarc": "What if a check fails?",
-      "inbox": "Inbox"
-    },
-    "bookButton": "Book your seat"
+      "alt": "A student’s route through firewalls and VPN, access control and email security, ending with a certificate",
+      "student": "You",
+      "firewall": "Firewalls and VPN",
+      "access": "Access control",
+      "email": "Email security",
+      "certificate": "Certificate"
+    }
   },
   "courses": {
     "heading": "Courses",

@@ -1,16 +1,18 @@
 ---
 interface Props {
-  text: { alt: string; spf: string; dkim: string; dmarc: string; inbox: string };
+  text: { alt: string; student: string; firewall: string; access: string; email: string; certificate: string };
 }
 const { text } = Astro.props;
 ---
 
 <svg role="img" aria-label={text.alt} viewBox="0 0 560 420">
   <path d="M90 90 H430 Q480 90 480 140 V160 Q480 210 430 210 H130 Q80 210 80 260 V280 Q80 330 130 330 H420" fill="none" stroke="var(--yellow)" stroke-width="16" stroke-linecap="round"></path>
-  <g><rect x="24" y="46" width="132" height="88" rx="6" fill="var(--white)"></rect><path d="M30 54 L90 98 L150 54" fill="none" stroke="var(--navy)" stroke-width="7" stroke-linejoin="round"></path></g>
-  <g fill="var(--navy)"><rect x="252" y="58" width="112" height="64" rx="6"></rect><rect x="224" y="178" width="112" height="64" rx="6"></rect><rect x="196" y="298" width="126" height="64" rx="6"></rect></g>
-  <g fill="var(--white)" font-size="24" font-weight="700" text-anchor="middle"><text x="308" y="99">SPF</text><text x="280" y="219">DKIM</text><text x="259" y="339">DMARC</text></g>
-  <g fill="var(--white)" font-size="16"><text x="252" y="146">{text.spf}</text><text x="224" y="266">{text.dkim}</text><text x="196" y="386">{text.dmarc}</text></g>
+  <g><rect x="38" y="46" width="104" height="70" rx="6" fill="var(--white)"></rect><rect x="50" y="58" width="80" height="46" fill="var(--navy)"></rect><rect x="24" y="116" width="132" height="14" rx="6" fill="var(--white)"></rect><path d="M64 72 L74 81 L64 90 M82 91 H102" fill="none" stroke="var(--yellow)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path></g>
+  <g fill="var(--navy)"><rect x="252" y="50" width="112" height="76" rx="6"></rect><rect x="224" y="170" width="112" height="76" rx="6"></rect><rect x="196" y="290" width="112" height="76" rx="6"></rect></g>
+  <path d="M308 62 L332 71 V88 Q332 107 308 116 Q284 107 284 88 V71 Z" fill="var(--white)"></path>
+  <path d="M297 88 L305 97 L320 79" fill="none" stroke="var(--navy)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path>
+  <path d="M268 204 V196 Q268 184 280 184 Q292 184 292 196 V204" fill="none" stroke="var(--white)" stroke-width="6"></path><rect x="258" y="203" width="44" height="32" rx="4" fill="var(--white)"></rect><circle cx="280" cy="219" r="5" fill="var(--navy)"></circle>
+  <rect x="222" y="308" width="60" height="42" rx="4" fill="var(--white)"></rect><path d="M225 312 L252 332 L279 312" fill="none" stroke="var(--navy)" stroke-width="5" stroke-linejoin="round"></path>
   <g><rect x="420" y="284" width="112" height="92" rx="6" fill="var(--aqua)"></rect><path d="M444 332 L468 354 L508 308" fill="none" stroke="var(--navy)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"></path></g>
-  <text x="420" y="402" fill="var(--white)" font-size="16">{text.inbox}</text>
+  <g fill="var(--white)" font-size="17" font-weight="500"><text x="24" y="156">{text.student}</text><text x="252" y="152">{text.firewall}</text><text x="224" y="272">{text.access}</text><text x="196" y="392">{text.email}</text><text x="420" y="402">{text.certificate}</text></g>
 </svg>
