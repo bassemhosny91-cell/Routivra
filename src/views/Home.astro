@@ -8,7 +8,6 @@ import Features from '../components/Features.astro';
 import Hero from '../components/Hero.astro';
 import HomeDrawing from '../components/HomeDrawing.astro';
 import PlanPrices from '../components/PlanPrices.astro';
-import ReachUs from '../components/ReachUs.astro';
 import SampleReport from '../components/SampleReport.astro';
 import { site } from '../config/site';
 import { takeoverSteps } from '../facts';
@@ -169,8 +168,6 @@ const structuredData = site.domain && {
       <Button href="/contact">{text.closing.button}</Button>
     </CallToAction>
   </section>
-
-  <ReachUs locale={locale} />
 </Base>
 
 <style>

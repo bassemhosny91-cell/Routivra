@@ -95,14 +95,6 @@
     "text": "Tell us what you have and what you need. We will reply with questions or a time to talk.",
     "button": "Contact us"
   },
-  "reach": {
-    "heading": "Reach us or pay an invoice",
-    "whatsapp": "WhatsApp",
-    "phone": "Call us",
-    "instagram": "Instagram",
-    "facebook": "Facebook",
-    "pay": "Pay with InstaPay"
-  },
   "why": {
     "heading": "Why {company}",
     "items": [
