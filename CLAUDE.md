@@ -1,8 +1,8 @@
 # ROUTIVRA website
 
-Build the public website for ROUTIVRA, a network and security company. The site must get visitors to ask for a firewall health check, a monthly plan or engineering hours.
+Build the public website for ROUTIVRA, a network and security company. The site must get visitors to ask for a project quote, a monthly plan or engineering hours.
 
-Do not name a country, a region or a company size as the market on any page. Practical notes, such as Cairo time and the InstaPay bank rule, may stay.
+Do not name a country, a region or a company size as the market on any page. Do not offer a firewall health check as a service; Bassem removed it on 31 December 2026. Practical notes, such as Cairo time and the InstaPay bank rule, may stay.
 
 The design is approved. Rebuild it as a real site; do not redesign it.
 
@@ -55,7 +55,7 @@ Why not WordPress: this site is mostly fixed pages, so a static site is faster, 
 
 Also build a 404 page that links to Home and Contact.
 
-Buttons that lead to `/contact` pass the topic, for example `/contact?topic=health-check`, and the form preselects it. Reject unknown topics.
+Buttons that lead to `/contact` pass the topic, for example `/contact?topic=monthly-plan`, and the form preselects it. Reject unknown topics.
 
 ## Components to share
 

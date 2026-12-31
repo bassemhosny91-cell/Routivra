@@ -1,6 +1,6 @@
 {
   "title": "Contact {company}",
-  "description": "Ask for a firewall health check, a project quote, a monthly plan, monitoring or engineering hours. A few lines are enough.",
+  "description": "Ask for a project quote, a monthly plan, monitoring or engineering hours. A few lines are enough.",
   "hero": {
     "heading": "Tell us what is slowing you down",
     "text": "A few lines are enough. We will reply with questions or a time to talk."
@@ -21,7 +21,6 @@
     "message": "Tell us a little more",
     "website": "Leave this field empty",
     "topics": {
-      "health-check": "Firewall health check",
       "project-quote": "A project quote",
       "monthly-plan": "A monthly plan",
       "noc-monitoring": "NOC monitoring",

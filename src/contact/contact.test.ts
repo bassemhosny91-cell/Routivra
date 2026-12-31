@@ -7,7 +7,7 @@ const good = {
   name: 'Test Person',
   company: '',
   email: 'test@example.com',
-  topic: 'health-check',
+  topic: 'project-quote',
   message: 'Hello',
 };
 const post = (body: unknown, headers: Record<string, string> = {}, method = 'POST') =>
@@ -29,7 +29,7 @@ test('accepts a complete message, company optional', () => {
   assert.deepEqual(validate(good), { ok: true, message: good });
 });
 test('requires name, email and message', () => {
-  assert.deepEqual(validate({ topic: 'health-check', name: ' ' }), {
+  assert.deepEqual(validate({ topic: 'project-quote', name: ' ' }), {
     ok: false,
     problems: { name: 'required', email: 'required', message: 'required' },
   });
@@ -39,7 +39,7 @@ test('rejects bad email addresses', () => {
     assert.equal(validate({ ...good, email }).ok, false, email);
 });
 test('rejects unknown topics', () => {
-  for (const topic of ['nope', '', undefined, '__proto__', ['health-check']])
+  for (const topic of ['nope', '', undefined, '__proto__', ['project-quote']])
     assert.deepEqual(validate({ ...good, topic }), { ok: false, problems: { topic: 'invalid' } });
 });
 test('rejects text that is too long', () => {

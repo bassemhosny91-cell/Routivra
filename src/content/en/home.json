@@ -15,13 +15,8 @@
   },
   "start": {
     "heading": "Our services",
-    "intro": "Start with a single review, hand us one project, or give us the daily care of your network.",
+    "intro": "Hand us one project, or give us the daily care of your network.",
     "items": [
-      {
-        "title": "Firewall health check",
-        "text": "A review of your rules, VPNs, backups and software versions, carried out with your written approval.",
-        "receive": "You receive a ranked list of risks and how to fix each one."
-      },
       {
         "title": "Network and security projects",
         "text": "Firewalls, Cisco ISE, data centre and campus networks, voice, email security and load balancing: designed, upgraded, migrated and documented.",

@@ -1,6 +1,5 @@
 /** The only topics the contact form accepts. Labels live with the contact page text. */
 export const topics = [
-  'health-check',
   'project-quote',
   'monthly-plan',
   'noc-monitoring',
