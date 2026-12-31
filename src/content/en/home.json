@@ -4,8 +4,7 @@
   "hero": {
     "heading": "Managed network and security services",
     "text": "We design, secure and manage networks for small and mid-sized companies, with a senior engineer responsible for your service.",
-    "button": "Book a firewall health check",
-    "link": "See monthly plans",
+    "button": "See monthly plans",
     "drawing": {
       "alt": "Three sites connected by cables through one firewall",
       "headOffice": "Head office",
@@ -94,7 +93,7 @@
   "closing": {
     "heading": "Talk to us about your network",
     "text": "Tell us what you have and what you need. We will reply with questions or a time to talk.",
-    "button": "Book a firewall health check"
+    "button": "Contact us"
   },
   "reach": {
     "heading": "Reach us or pay an invoice",

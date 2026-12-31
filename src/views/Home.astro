@@ -11,7 +11,6 @@ import PlanPrices from '../components/PlanPrices.astro';
 import ReachUs from '../components/ReachUs.astro';
 import SampleReport from '../components/SampleReport.astro';
 import { site } from '../config/site';
-import { contactLink } from '../config/topics';
 import { takeoverSteps } from '../facts';
 import { locales, withCompany, type Locale } from '../i18n';
 import Base from '../layouts/Base.astro';
@@ -68,8 +67,7 @@ const structuredData = site.domain && {
   {structuredData && <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(structuredData).replaceAll('<', '\\u003c')} />}
   <Hero slot="hero" heading={text.hero.heading} text={text.hero.text} drawingToEdge side="1 1 440px">
     <Fragment slot="actions">
-      <Button href={contactLink('health-check')}>{text.hero.button}</Button>
-      <a class="plain" href="/managed-services#plans">{text.hero.link}</a>
+      <Button href="/managed-services#plans">{text.hero.button}</Button>
     </Fragment>
     <HomeDrawing slot="side" text={text.hero.drawing} />
   </Hero>
@@ -168,7 +166,7 @@ const structuredData = site.domain && {
 
   <section class="band-section">
     <CallToAction heading={text.closing.heading} text={text.closing.text}>
-      <Button href={contactLink('health-check')}>{text.closing.button}</Button>
+      <Button href="/contact">{text.closing.button}</Button>
     </CallToAction>
   </section>
 

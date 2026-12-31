@@ -40,7 +40,7 @@ Why not WordPress: this site is mostly fixed pages, so a static site is faster, 
 
 | Address | Design file | Main button |
 | --- | --- | --- |
-| `/` | `home.html` | Book a firewall health check |
+| `/` | `home.html` | See monthly plans |
 | `/services` | `services.html` | Ask for a quote |
 | `/managed-services` | `managed-services.html` | Ask about a plan |
 | `/managed-services/order` | none, asked for by Bassem on 30 December 2026 | Order and pay, or send a request |
