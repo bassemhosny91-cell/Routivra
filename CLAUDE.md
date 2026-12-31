@@ -1,8 +1,8 @@
 # ROUTIVRA website
 
-Build the public website for ROUTIVRA, a network and security company for small and mid-sized companies. The site must get visitors to ask for a firewall health check, a monthly plan or engineering hours.
+Build the public website for ROUTIVRA, a network and security company. The site must get visitors to ask for a firewall health check, a monthly plan or engineering hours.
 
-Do not name a country or region as the market on any page. Practical notes, such as Cairo time and the InstaPay bank rule, may stay.
+Do not name a country, a region or a company size as the market on any page. Practical notes, such as Cairo time and the InstaPay bank rule, may stay.
 
 The design is approved. Rebuild it as a real site; do not redesign it.
 

@@ -1,9 +1,9 @@
 {
   "title": "{company} | Managed network and security services",
-  "description": "Managed firewall, network and monitoring services for small and mid-sized companies, led by a senior engineer.",
+  "description": "Managed firewall, network and monitoring services for companies, led by a senior engineer.",
   "hero": {
     "heading": "Managed network and security services",
-    "text": "We design, secure and manage networks for small and mid-sized companies, with a senior engineer responsible for your service.",
+    "text": "We design, secure and manage company networks, with a senior engineer responsible for your service.",
     "button": "See monthly plans",
     "drawing": {
       "alt": "Three sites connected by cables through one firewall",
@@ -50,14 +50,14 @@
     "heading": "How we take over your network"
   },
   "audience": {
-    "heading": "Built for companies with a small IT team",
-    "text": "You depend on your offices, branches and firewall, but do not need a full-time network engineer. We provide that experience as a service.",
+    "heading": "Network experience as a service",
+    "text": "You depend on your offices, branches and firewall, but do not need a full-time network engineer.",
     "engineer": "You speak directly to our engineering team.",
     "prices": "Starting prices are on the website.",
     "items": [
       {
-        "who": "Growing companies",
-        "text": "that need to connect and protect several sites"
+        "who": "Companies with several sites",
+        "text": "that need to connect and protect all of them"
       },
       {
         "who": "Clinics, hotels and shops",
