@@ -8,7 +8,8 @@
   "details": {
     "email": "Email:",
     "whatsapp": "WhatsApp:",
-    "hours": "Hours:"
+    "hours": "Hours:",
+    "address": "Address:"
   },
   "form": {
     "label": "Contact form",

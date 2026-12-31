@@ -12,7 +12,7 @@ interface Props {
 }
 const { locale } = Astro.props;
 const text = locales[locale].contact;
-const { email, whatsapp, supportHours } = site;
+const { email, whatsapp, supportHours, address } = site;
 const details = [
   { label: text.details.email, value: email, href: `mailto:${email}`, name: 'business email' },
   {
@@ -22,6 +22,7 @@ const details = [
     name: 'WhatsApp number',
   },
   { label: text.details.hours, value: supportHours, href: undefined, name: 'working hours' },
+  { label: text.details.address, value: address, href: undefined, name: 'address' },
 ].filter(({ value }) => value !== null || import.meta.env.DEV);
 ---
 

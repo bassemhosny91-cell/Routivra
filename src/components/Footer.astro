@@ -13,7 +13,10 @@ const { footerText, footerLinks, showEmail } = locales[locale].common[section];
 
 <footer class="band-navy">
   <div class="wrap">
-    <p class="about">{withCompany(footerText)}</p>
+    <div class="about">
+      <p>{withCompany(footerText)}</p>
+      {site.address && <address>{site.address}</address>}
+    </div>
     {
       showEmail && (site.email || import.meta.env.DEV) && (
         <p>
@@ -48,6 +51,10 @@ const { footerText, footerLinks, showEmail } = locales[locale].common[section];
   }
   .about {
     flex: 1 1 380px;
+  }
+  address {
+    margin-block-start: 6px;
+    font-style: normal;
   }
   ul {
     display: flex;

@@ -11,6 +11,7 @@ Bassem fills in the last column. Claude Code keeps each value `null` in `src/con
 | Business email | [YOUR BUSINESS EMAIL] | Missing | |
 | WhatsApp number | [YOUR NUMBER] | Missing | |
 | Phone number to call | None | Asked for by Bassem on 23 December 2026. Missing | |
+| Company address | None | Given by Bassem on 31 December 2026. Shown on the Contact page and in the footer | Galleria Moon Valley, Cairo, Egypt |
 | Instagram page address | None | Asked for by Bassem. Missing | |
 | Facebook page address | None | Asked for by Bassem. Missing | |
 | Working and support hours, with time zone | [YOUR WORKING HOURS] | Missing | |

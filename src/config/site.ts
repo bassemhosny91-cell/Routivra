@@ -26,6 +26,8 @@ export interface SiteFacts {
   whatsapp: string | null;
   /** The number to call, in international format. */
   phone: string | null;
+  /** The company's place, as visitors read it. */
+  address: string | null;
   /** Full address of the page, starting with 'https://'. */
   instagram: string | null;
   facebook: string | null;
@@ -74,6 +76,7 @@ export const site: SiteFacts = {
   email: null,
   whatsapp: null,
   phone: null,
+  address: 'Galleria Moon Valley, Cairo, Egypt',
   instagram: null,
   facebook: null,
   supportHours: null,
